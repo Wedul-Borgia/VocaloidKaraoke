@@ -1,0 +1,276 @@
+export const states = ["想学", "练习中", "能跟唱", "能独唱"];
+export const grades = ["还会卡", "能跟唱", "已唱顺"];
+export const uid = () => crypto.randomUUID();
+export interface Line {
+  id: string;
+  a: number;
+  b: number;
+  jp: string;
+  cues?: [number, number][];
+  kana: string;
+  zh: string;
+  note: string;
+  grammar: string;
+  word: boolean;
+  grade: string;
+  date: number;
+}
+export interface Version {
+  key: string;
+  url: string;
+  label: string;
+  pos: number;
+  visited: number;
+  lines: Line[];
+}
+export interface Entry {
+  date: number;
+  key: string;
+  line: string;
+  title: string;
+  note: string;
+  ref: string;
+}
+export interface Song {
+  id: string;
+  name: string;
+  alias: string;
+  author: string;
+  singer: string;
+  state: string;
+  versions: Version[];
+  history: Entry[];
+}
+export const empty = (a = 0): Line => ({
+  id: uid(),
+  a,
+  b: 0,
+  jp: "",
+  kana: "",
+  zh: "",
+  note: "",
+  grammar: "",
+  word: false,
+  grade: "",
+  date: 0,
+});
+export function sample(): Song {
+  const lines = [
+    [
+      "駅の時計が鳴る",
+      "えきのとけいがなる",
+      "车站的钟响了",
+      "時計（とけい）是钟表。が 标记发声的主体。",
+    ],
+    [
+      "夕焼けを追いかけて",
+      "ゆうやけをおいかけて",
+      "追着晚霞",
+      "夕焼け 是晚霞。追いかける 的て形连接下一句。注意「ゆう」的长音。",
+    ],
+    [
+      "次の街へ行こう",
+      "つぎのまちへいこう",
+      "去下一座城吧",
+      "行こう 是 行く 的意向形，在这里表示邀请。",
+    ],
+  ].map(([jp, kana, zh, grammar], i) => ({
+    ...empty(i * 5000),
+    id: "demo" + i,
+    b: (i + 1) * 5000,
+    jp,
+    kana,
+    zh,
+    grammar,
+  }));
+  return {
+    id: "demo",
+    name: "夕暮れの駅",
+    alias: "黄昏的车站",
+    author: "うたノート",
+    singer: "示例曲",
+    state: states[0],
+    history: [],
+    versions: [
+      { key: "demo", url: "", label: "合成伴奏", pos: 0, visited: 0, lines },
+    ],
+  };
+}
+export function videoKey(raw: string) {
+  const u = new URL(raw),
+    h = u.hostname.replace(/^(www|m|music)\./, "");
+  if (!["https:", "http:"].includes(u.protocol)) throw Error("链接格式错误");
+  if (h === "bilibili.com") {
+    const id = u.pathname.match(/^\/video\/(BV\w{10}|av\d+)(?:\/|$)/)?.[1];
+    const p = u.searchParams.get("p") || "1";
+    if (id && /^[1-9]\d{0,4}$/.test(p)) return id + ":" + p;
+  }
+  const id =
+    h === "youtu.be"
+      ? u.pathname.split("/")[1]
+      : h === "youtube.com"
+        ? u.pathname === "/watch"
+          ? u.searchParams.get("v")
+          : u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
+        : "";
+  if (id && /^[\w-]{11}$/.test(id)) return "yt:" + id;
+  throw Error("请使用完整视频网址");
+}
+export function source(k: string) {
+  return k === "demo"
+    ? "本地示例"
+    : k.startsWith("yt:")
+      ? "YouTube"
+      : "哔哩哔哩 P" + k.split(":")[1];
+}
+export function bilibili(key: string, t: number) {
+  const [id, p] = key.split(":");
+  return (
+    "https://player.bilibili.com/player.html?" +
+    (id.startsWith("BV") ? "bvid=" + id : "aid=" + id.slice(2)) +
+    "&page=" +
+    p +
+    "&p=" +
+    p +
+    "&autoplay=1&muted=0&t=" +
+    Math.floor(t / 1000)
+  );
+}
+export function clock(ms: number, precise = false) {
+  const n = Math.floor(ms / 1000),
+    pad = (x: number) => String(x).padStart(2, "0");
+  return (
+    pad(Math.floor(n / 60)) +
+    ":" +
+    pad(n % 60) +
+    (precise && ms % 1000
+      ? "." + String(Math.floor(ms % 1000)).padStart(3, "0")
+      : "")
+  );
+}
+export function time(raw: string) {
+  const m = raw
+    .trim()
+    .match(/^(?:(\d{1,5}):([0-5]?\d)|(\d+))(?:[.](\d{1,3}))?$/);
+  if (!m) throw Error("时间请填 分:秒 或秒数");
+  return (
+    (Number(m[1] || 0) * 60 + Number(m[2] || m[3])) * 1000 +
+    Number((m[4] || "").padEnd(3, "0"))
+  );
+}
+export function lrc(s: string) {
+  const lines = s
+    .split(/\r?\n/)
+    .flatMap((row) => {
+      const stamps = [...row.matchAll(/\[(\d{1,5}:[0-5]?\d(?:\.\d{1,3})?)\]/g)];
+      if (!stamps.length) return [];
+      const body = row.replace(/\[[^\]]*\]/g, "").trim();
+      const start = time(stamps[0][1]);
+      const cues: [number, number][] = [];
+      let removed = 0;
+      const raw = body.replace(
+        /<(\d{1,5}:[0-5]?\d(?:\.\d{1,3})?)>/g,
+        (tag, stamp, index) => {
+          const ms = time(stamp) - start;
+          const at = index - removed;
+          removed += tag.length;
+          const prev = cues.at(-1);
+          if (ms >= 0 && (!prev || ms >= prev[1])) {
+            if (prev && prev[0] === at) prev[1] = ms;
+            else cues.push([at, ms]);
+          }
+          return "";
+        },
+      );
+      const jp = raw.trim();
+      const leading = raw.length - raw.trimStart().length;
+      const adjusted = cues
+        .map(([at, ms]): [number, number] => [
+          Math.max(0, Math.min(jp.length, at - leading)),
+          ms,
+        ])
+        .filter(([at], i, a) => a[i + 1]?.[0] !== at);
+      return jp
+        ? stamps.map((m) => ({
+            ...empty(time(m[1])),
+            jp,
+            ...(adjusted.length ? { cues: adjusted } : {}),
+          }))
+        : [];
+    })
+    .sort((x, y) => x.a - y.a);
+  lines.forEach((l, i) => {
+    l.b = lines[i + 1]?.a || 0;
+  });
+  return lines.filter((l) => !l.b || l.b > l.a);
+}
+export function validate(data: { version: number; songs: Song[] }) {
+  const keys = new Set<string>(),
+    ids = new Set<string>();
+  const str = (...args: unknown[]) => args.every((v) => typeof v === "string");
+  const num = (...args: number[]) =>
+    args.every((v) => Number.isSafeInteger(v) && v >= 0);
+  if (data.version !== 1 || !Array.isArray(data.songs)) throw Error();
+  for (const s of data.songs) {
+    if (
+      !str(s.name, s.alias, s.author, s.singer, s.id) ||
+      !states.includes(s.state) ||
+      !s.id ||
+      ids.has(s.id) ||
+      !Array.isArray(s.versions) ||
+      !s.versions.length ||
+      !Array.isArray(s.history)
+    )
+      throw Error();
+    ids.add(s.id);
+    for (const v of s.versions) {
+      if (
+        !str(v.label, v.url, v.key) ||
+        keys.has(v.key) ||
+        !num(v.pos, v.visited) ||
+        !Array.isArray(v.lines)
+      )
+        throw Error();
+      if (
+        v.key === "demo"
+          ? s.id !== "demo" || v.url !== ""
+          : videoKey(v.url) !== v.key
+      )
+        throw Error();
+      keys.add(v.key);
+      const lineIds = new Set();
+      for (const l of v.lines) {
+        if (
+          !str(l.id, l.jp, l.kana, l.zh, l.note, l.grammar, l.grade) ||
+          (l.cues !== undefined &&
+            (!Array.isArray(l.cues) ||
+              l.cues.some(
+                (c, i) =>
+                  !Array.isArray(c) ||
+                  c.length !== 2 ||
+                  !num(...c) ||
+                  c[0] > l.jp.length ||
+                  (i > 0 &&
+                    (c[0] <= l.cues![i - 1][0] || c[1] < l.cues![i - 1][1])),
+              ))) ||
+          !l.id ||
+          lineIds.has(l.id) ||
+          !num(l.a, l.b, l.date) ||
+          (l.b && l.b <= l.a) ||
+          typeof l.word !== "boolean" ||
+          (l.grade && !grades.includes(l.grade))
+        )
+          throw Error();
+        lineIds.add(l.id);
+      }
+    }
+    for (const e of s.history)
+      if (
+        !num(e.date) ||
+        !str(e.key, e.line, e.title, e.note, e.ref) ||
+        !s.versions.some((v) => v.key === e.key)
+      )
+        throw Error();
+  }
+  return data.songs;
+}
