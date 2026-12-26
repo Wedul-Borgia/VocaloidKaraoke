@@ -1,0 +1,119 @@
+.analysisDialog[open] {
+  width: min(740px, 96vw);
+  max-height: 90dvh;
+  padding: 0 clamp(12px, 2vw, 22px) 16px;
+  scrollbar-width: thin;
+}
+.analysisDialog > .row:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.analysisDialog > .row h3 {
+  margin: 0;
+}
+.analysisDialog .batchOptions,
+.draftInfo,
+.batchPlan {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.batchPlan,
+.draftInfo,
+.repairBox {
+  border-radius: 9px;
+  background: #12303b;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.draftInfo {
+  margin: 12px 0;
+  justify-content: space-between;
+}
+.draftInfo .link {
+  padding: 0;
+  min-height: 30px;
+}
+.batchPlan span {
+  color: #a7e7d8;
+}
+.batchPlan small {
+  width: 100%;
+}
+.analysisDialog .repairBox {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.analysisDialog .repairBox [role="alert"] {
+  color: #ffae96;
+}
+.analysisDialog .tools button:has(svg) {
+  gap: 6px;
+}
+.analysisDialog textarea[aria-label="AI 解析结果"] {
+  min-height: 100px;
+  resize: vertical;
+}
+.analysisDialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-width: 540px) {
+  .analysisDialog[open] section {
+    padding: 10px;
+  }
+  .analysisDialog .tools {
+    gap: 6px;
+  }
+  .analysisDialog .tools > * {
+    flex: auto;
+    min-height: 40px;
+  }
+  .analysisDialog .tools select {
+    padding-inline: 5px;
+  }
+  .analysisDialog .batchOptions label {
+    font-size: 13px;
+  }
+}
+
+.deepRead {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 10px;
+}
+.deepRead label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.deepRead small,
+.deepRead .tools {
+  grid-column: 1/-1;
+}
+.analysisDialog .studyTabs {
+  margin: 0;
+}
+.analysisDialog .draftInfo[role="status"] {
+  position: sticky;
+  top: 62px;
+  z-index: 4;
+}
+@media (max-width: 520px) {
+  .deepRead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.analysisDialog section[hidden] {
+  display: none;
+}
+.analysisDialog [inert] {
+  opacity: 0.65;
+}

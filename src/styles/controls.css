@@ -1,0 +1,460 @@
+:root {
+  --control-bg: var(--surface);
+  --control-border: #30455b;
+  --control-hover: #1d3043;
+  --control-radius: var(--radius);
+  --control-height: var(--button-lg);
+  --accent-bg: var(--accent-soft);
+  --accent-border: #21847f;
+  --focus-ring: 2px solid var(--mint);
+}
+button:disabled,
+.btn:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+button,
+.btn,
+select,
+summary {
+  touch-action: manipulation;
+}
+button:focus-visible,
+.btn:has(input:focus-visible),
+summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.panel > .song:focus-visible,
+.list .song:focus-visible {
+  outline-offset: -3px;
+}
+.importButton {
+  position: relative;
+}
+.importButton input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.pageHeading {
+  min-height: var(--control-height);
+  gap: 12px;
+}
+.pageHeading h2 svg,
+.columns h2 svg {
+  width: 22px;
+  height: 22px;
+}
+.pageHeading .libraryActions > * {
+  min-height: var(--control-height);
+}
+.pageHeading .libraryActions .primary,
+.primary.big {
+  box-shadow: 0 5px 20px #11d8c015;
+}
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 0 6px 0 13px;
+  border-radius: var(--control-radius);
+  background: #0d1b29;
+  border: 1px solid var(--control-border);
+  color: var(--muted);
+}
+.searchField:focus-within {
+  color: var(--mint);
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #39e5cf19;
+}
+.searchField input[type="search"],
+.proof .cueSearch .searchField input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 6px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  height: calc(var(--control-height) - 2px);
+  color: #edf5ff;
+}
+.searchField input::placeholder {
+  color: var(--muted);
+}
+.searchField input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.searchField .clearSearch,
+.proof .cueSearch .clearSearch {
+  border: none;
+  background: none;
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .searchField .clearSearch:hover {
+    background: var(--control-hover);
+    color: white;
+  }
+}
+.proof .cueSearch .searchField {
+  --control-height: 38px;
+  flex-basis: 126px;
+  padding-left: 9px;
+  gap: 5px;
+}
+.proof .cueSearch svg {
+  width: 16px;
+}
+.libraryFilters select {
+  min-height: var(--control-height);
+}
+.libraryFilters {
+  margin-bottom: 8px;
+}
+.resultLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  margin: 0 0 10px;
+  min-height: 34px;
+}
+.resultLine .link {
+  color: var(--mint);
+  min-height: 34px;
+}
+.segmented {
+  position: relative;
+  isolation: isolate;
+}
+.segmented::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 64px;
+  transform-origin: left;
+  transform: var(--selection, scaleX(0));
+  background: var(--accent-bg);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+.segmented button {
+  border-radius: 8px;
+  font-weight: 600;
+}
+.studyTabs.segmented button.active {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mint);
+}
+.segmented button:focus-visible {
+  outline-offset: -2px;
+}
+.panel > .song:focus-visible {
+  background: #162b3b;
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel > .song:hover {
+    background: #162b3b;
+  }
+}
+.panel > .song:focus-visible > svg {
+  color: var(--mint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .panel > .song:hover > svg {
+    color: var(--mint);
+  }
+}
+.panel > .song > .grow > small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.songState {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.songState::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.songState[data-state="想学"] {
+  background: #1c3044;
+  color: #b3c9dc;
+}
+.songState[data-state="练习中"] {
+  background: #362e25;
+  color: #ffca85;
+}
+.songState[data-state="能独唱"] {
+  background: #2b2742;
+  color: #d6baff;
+}
+.emptyState {
+  padding: 30px 12px;
+  gap: 6px;
+  min-height: 200px;
+  overflow-wrap: anywhere;
+}
+.emptyState > svg {
+  width: 30px;
+  height: 30px;
+  color: var(--mint);
+  margin: 0 0 6px;
+}
+.emptyState small {
+  color: #a5b8cb;
+  font-size: 14px;
+}
+.emptyState button {
+  margin-top: 8px;
+}
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+.appModal {
+  --modal-padding: 24px;
+  padding: 0 var(--modal-padding) var(--modal-padding);
+  border-color: #344d65;
+  box-shadow: var(--sheet-shadow);
+  overscroll-behavior: contain;
+  scroll-padding-block: 90px;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.appModal > .modalHeading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 18px;
+  padding: 12px 0;
+}
+.modalHeading > .row {
+  min-height: 40px;
+  flex-wrap: nowrap;
+}
+.appModal .modalHeading h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.modalHeading h2 svg {
+  color: var(--mint);
+  width: 21px;
+  height: 21px;
+}
+.appModal .modalHeading > .row > button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex: none;
+  background: transparent;
+  border-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .appModal .modalHeading > .row > button:hover {
+    background: var(--surface);
+    border-color: var(--control-border);
+  }
+}
+.appModal form {
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.appModal form label {
+  line-height: 1.6;
+}
+.appModal form input:not([type="checkbox"]),
+.appModal form select,
+.appModal form textarea {
+  width: 100%;
+  margin-top: 5px;
+}
+.appModal form input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  accent-color: var(--mint);
+}
+.appModal [role="alert"]:empty {
+  display: none;
+}
+.appModal [role="alert"] {
+  color: #ffb2bf;
+}
+.appModal .modalActions {
+  position: sticky;
+  bottom: calc(-1 * var(--modal-padding));
+  z-index: 1;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  padding: 16px 0 var(--modal-padding);
+  margin: 4px 0 calc(-1 * var(--modal-padding));
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.appModal .modalActions button {
+  min-height: 42px;
+}
+.appModal button[data-variant="destructive"],
+.confirmActions button[data-variant="destructive"] {
+  color: #ffd3d9;
+  border-color: #854457;
+  background: #522937;
+}
+@media (hover: hover) and (pointer: fine) {
+  .appModal button[data-variant="destructive"]:hover,
+  .confirmActions button[data-variant="destructive"]:hover {
+    background: #77344a;
+  }
+}
+.appModal .modalActions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.appModal .importSummary {
+  font-size: 17px;
+  font-weight: 600;
+}
+.importConflicts {
+  margin: 0 0 18px;
+}
+.importConflicts p {
+  color: var(--warning);
+  font-size: 14px;
+}
+.importConflicts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--inset);
+}
+.importConflicts li {
+  padding: 10px 0;
+}
+.importConflicts li + li {
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 601px) {
+  dialog.songFormDialog {
+    width: min(570px, 94vw);
+  }
+  .songFormDialog form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .songFormDialog form > :not(label),
+  .songFormDialog label:has(input:is([name="url"], [name="name"])) {
+    grid-column: 1/-1;
+  }
+  .songFormDialog form label:only-of-type,
+  .songFormDialog form label:has(input[name="url"]) + label:last-of-type {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  .libraryFilters .searchField {
+    flex-basis: 100%;
+  }
+  .libraryFilters select {
+    flex: 1;
+  }
+  .appModal {
+    --modal-padding: 16px;
+  }
+  .appModal .modalActions {
+    gap: 7px;
+    bottom: calc(-18px - env(safe-area-inset-bottom));
+    margin-bottom: calc(-18px - env(safe-area-inset-bottom));
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .appModal .modalActions button {
+    flex: 1;
+    min-height: 44px;
+    padding-inline: 9px;
+  }
+  .appModal > .modalHeading > .row > button {
+    width: 42px;
+    height: 42px;
+  }
+  .searchField input,
+  .appModal form input:not([type="checkbox"]),
+  .appModal form textarea {
+    font-size: 16px;
+  }
+  .songState::before {
+    display: none;
+  }
+}
+.columns .row {
+  min-height: var(--control-height);
+}
+.appModal form .primary {
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .appModal input,
+  .appModal select {
+    min-height: 44px;
+  }
+  .appModal input[type="checkbox"] {
+    min-height: 0;
+  }
+  .appModal input[type="file"] {
+    min-height: 0;
+  }
+}
+
+.saveWarning {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #35242d;
+  border: 1px solid #93435b;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.saveWarning > div {
+  flex: 1 1 320px;
+}
+.saveWarning strong,
+.saveWarning small {
+  display: block;
+  color: #ffcfda;
+}

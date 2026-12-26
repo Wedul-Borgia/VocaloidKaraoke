@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { align, annotate } from "../reading-parts.ts";
+import { align, annotate } from "../src/domain/reading/reading-parts.ts";
 test("汉字与送假名分开", () => {
   assert.deepEqual(align("追いかけて", "オイカケテ"), [
     { base: "追", reading: "お" },

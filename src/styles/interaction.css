@@ -1,0 +1,257 @@
+:root {
+  --sheet-shadow: 0 24px 68px #020816a6, 0 2px 10px #02081640;
+}
+.confirmShade {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #030912b8;
+  backdrop-filter: blur(5px);
+}
+.confirmBox,
+.songFinder {
+  border: 1px solid #344d65;
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--foreground);
+  box-shadow: var(--sheet-shadow);
+}
+.confirmBox {
+  position: fixed;
+  z-index: 3001;
+  inset: 0;
+  margin: auto;
+  width: min(420px, 92vw);
+  height: fit-content;
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 22px;
+  overscroll-behavior: contain;
+}
+.confirmBox h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+}
+.confirmBox h2 svg {
+  color: #ffb276;
+}
+.confirmBox p {
+  white-space: pre-line;
+  line-height: 1.7;
+  font-size: 14px;
+  color: #cad8e9;
+  overflow-wrap: anywhere;
+}
+.confirmActions,
+.finderHead,
+.finderItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.confirmActions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+[data-sonner-toaster] .utaToast {
+  --normal-bg: #122739;
+  --normal-border: #315266;
+  --normal-text: #e8f5ff;
+  box-shadow: var(--sheet-shadow);
+  font-size: 14px;
+}
+.utaToast[data-type="success"] svg {
+  color: var(--mint);
+}
+.utaToast[data-type="error"] svg {
+  color: #ff99a6;
+}
+.siteHeader .finderTrigger {
+  padding: 7px 10px;
+  background: #101f2f;
+  color: #b1c5d9;
+  font-size: 13px;
+}
+.finderTrigger kbd {
+  font:
+    11px/18px "Segoe UI",
+    sans-serif;
+  border: 1px solid #374f62;
+  padding: 0 5px;
+  border-radius: 5px;
+  color: #bed1e3;
+}
+.siteHeader .finderTrigger[data-state="open"] {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.songFinder {
+  z-index: 1550;
+  width: min(480px, calc(100vw - 20px));
+  padding: 14px;
+  max-height: var(--radix-popover-content-available-height);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+.finderHead .searchField {
+  flex: 1;
+}
+.finderResults {
+  max-height: min(52dvh, 460px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-inline: -4px;
+  scrollbar-width: thin;
+}
+.finderResults .finderItem {
+  width: 100%;
+  text-align: left;
+  padding: 11px;
+  background: none;
+  border: 1px solid transparent;
+}
+.finderResults .finderItem[data-selected="true"],
+.finderResults .finderItem:focus-visible {
+  background: #10363e;
+  border-color: #257773;
+  outline-offset: -2px;
+}
+.songFinder .finderHead .searchField {
+  min-width: 0;
+}
+.songFinder .finderHead button[aria-label="关闭快速切歌"] {
+  padding: 9px;
+}
+.songFinder .finderResults p {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px 8px;
+  font-size: 14px;
+}
+.finderResults .finderItem > svg:first-child {
+  width: 38px;
+  height: 38px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 9px;
+}
+.finderItem > span {
+  flex: 1;
+  min-width: 0;
+}
+.finderItem strong,
+.finderItem small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.finderItem img {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.finderItem svg {
+  color: var(--mint);
+}
+.finderKeys {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 12px;
+}
+@media (max-width: 1050px) {
+  .finderTrigger kbd {
+    display: none;
+  }
+}
+@media (max-width: 880px), (pointer: coarse) {
+  .finderTrigger span,
+  .finderKeys,
+  .finderTrigger kbd {
+    display: none;
+  }
+  .siteHeader .finderTrigger {
+    width: 40px;
+    padding: 0;
+  }
+}
+@media (max-width: 600px) {
+  dialog.appModal[open] {
+    margin: auto 0 0;
+    inset: auto 0 0;
+    position: fixed;
+    width: 100%;
+    max-width: none;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    max-height: 90dvh;
+    box-shadow: var(--sheet-shadow);
+  }
+  dialog.appModal .modalHeading {
+    padding-top: 16px;
+  }
+  dialog.appModal .modalHeading::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 16px);
+    top: 7px;
+    height: 4px;
+    width: 32px;
+    border-radius: 4px;
+    background: #48627a;
+  }
+  .confirmActions .uiButton {
+    flex: 1;
+    min-height: 44px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .finderResults .finderItem:hover {
+    background: #1a3447;
+  }
+}
+@keyframes pulseBar {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.resultLine .link {
+  margin-right: auto;
+}
+.viewSwitch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: #0b1724;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.viewSwitch .uiButton {
+  width: 34px;
+  height: 30px;
+  border-radius: 7px;
+}
+.viewSwitch .uiButton[aria-pressed="true"] {
+  color: var(--mint);
+  background: #174047;
+}
+@media (max-width: 600px) {
+  .viewSwitch .uiButton {
+    width: 39px;
+    height: 36px;
+  }
+}

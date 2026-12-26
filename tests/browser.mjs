@@ -33,21 +33,26 @@ try {
   await click("暂停");
   await p.screenshot({ path: ".test-room.png", fullPage: true });
   assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await click("我的曲库");
   await click("添加歌曲");
   await fill("name", "テスト曲");
   await fill("url", "https://www.bilibili.com/video/BV1234567890?p=2");
   await click("保存");
-  await click("记时间点");
+  await click("编辑模式");
+  await click("新增首句");
   await fill("a", "01:20");
   await fill("b", "01:25");
-  await fill("note", "长音");
   await fill("jp", "テスト");
-  await p.locator("[name=word]").check();
-  await click("保存记录");
+  await click("保存新句");
+  await click("练歌模式");
+  await p.locator(".list button").first().click();
+  await click("还会卡");
+  await click("歌曲管理");
   await click("心得 / 翻唱");
   await fill("ref", "demo.wav");
   await click("保存记录");
-  await click("版本");
+  await click("歌曲管理");
+  await click("添加版本");
   await fill("url", "https://youtu.be/12345678901");
   await fill("label", "原唱");
   await click("保存");
@@ -66,12 +71,12 @@ try {
   await q.getByRole("navigation").getByText("练习手帐").click();
   await q.locator("input[type=file]").setInputFiles(await download.path());
   await q.getByText("导入并覆盖冲突").click();
-  await q.getByText(/demo.wav/).waitFor();
-  await q.getByRole("navigation").getByText("生词本").click();
   await q
-    .locator("summary")
-    .getByText(/テスト曲/)
+    .locator(".reviewList")
+    .getByText("demo.wav", { exact: true })
     .waitFor();
+  await q.getByRole("navigation").getByText("生词本").click();
+  await q.getByText("还没有收藏单词").waitFor();
   assert.equal(errors.length, 0);
   console.log(
     "PASS mobile, loop, Bilibili, notes, versions, resume and backup",

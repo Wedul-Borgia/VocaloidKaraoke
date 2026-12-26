@@ -1,0 +1,560 @@
+body:has(.stage.ktv) {
+  overflow: hidden;
+}
+/* Preserve the player and the page's scroll position while hiding sticky chrome. */
+body:has(.stage.ktv) .siteHeader,
+.practice:has(.stage.ktv) > aside,
+.practice:has(.stage.ktv) > .readingHeader {
+  visibility: hidden;
+}
+.stage.ktv {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: #040a11;
+  padding: 0;
+  overflow: hidden;
+  outline: none;
+  --gutter: max(var(--safe-side), clamp(14px, 4vw, 80px));
+  --bottom: calc(115px + env(safe-area-inset-bottom));
+}
+.stage.ktv .screen {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 0;
+}
+/* Keep the iframe's own transport reachable when its controls are enabled. */
+.ktv.overlay .screen:has(iframe:not([inert])) {
+  margin-bottom: var(--bottom);
+}
+.ktv.overlay:has(iframe:not([inert])) .ktvLyrics {
+  padding-bottom: calc(var(--bottom) + min(7vh, 56px));
+}
+.ktvHead,
+.ktv .transport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  transition: opacity var(--fast) ease;
+}
+.ktvHead {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 32px;
+  background: linear-gradient(#040b15ef, transparent);
+}
+.ktvHead .ktvPosition {
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #d8e8f7;
+  text-shadow: 0 1px 4px #000;
+  margin-right: 10px;
+}
+.ktvQuick {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+.ktv.idle .ktvQuick {
+  pointer-events: none;
+}
+.ktvHead .ktvQuick button {
+  font-size: 14px;
+  min-height: 42px;
+  padding: 8px 14px;
+}
+.ktvHead .ktvQuick button[aria-pressed="true"] {
+  background: #103d40ee;
+  color: var(--mint);
+  border-color: #359b94;
+}
+.ktvHead strong {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(15px, 1.5vw, 23px);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 6px #000;
+}
+.ktvHead strong svg {
+  color: var(--mint);
+  vertical-align: middle;
+  margin: 0 12px;
+}
+.ktvHead button,
+.ktv .transport button:not(.primary, .active),
+.ktv .transport select {
+  background: #0f1c2bd9;
+  border: 1px solid #ffffff26;
+  backdrop-filter: blur(10px);
+}
+.ktv .transport {
+  bottom: 0;
+  padding: 20px var(--gutter) calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #040a11f2 27%);
+}
+.ktvHead,
+.ktv .transport {
+  pointer-events: none;
+}
+.ktvHead button,
+.ktv .transport > * {
+  pointer-events: auto;
+}
+.ktv.idle .ktvHead button,
+.ktv.idle .transport > * {
+  pointer-events: none;
+}
+.ktv .transport:empty {
+  display: none;
+}
+.ktv .timeline {
+  margin: 0 auto 10px;
+  flex-wrap: nowrap;
+  max-width: 1350px;
+}
+.ktv .timeline input {
+  min-width: 0;
+  width: 0;
+}
+.ktv .tools {
+  justify-content: center;
+  margin: 0;
+}
+.ktv button:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ktv button:hover:not(:disabled) {
+    border-color: var(--mint);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-keyboard]) .ktvSettings {
+    transform-origin: top right;
+    transition:
+      opacity var(--fast) ease,
+      transform var(--fast) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ktv .ktvHead,
+  .ktv .transport {
+    transition: none;
+  }
+}
+html[data-keyboard] .ktv .ktvHead,
+html[data-keyboard] .ktv .transport {
+  transition: none;
+}
+.ktv .playbackButtons > * {
+  min-height: 44px;
+}
+.ktv .playbackButtons .primary {
+  min-width: 102px;
+}
+.ktv .playbackButtons [data-action="loop"][aria-pressed="true"] {
+  background: #143f43;
+  color: var(--mint);
+  border-color: #37958d;
+}
+
+.ktv.idle .ktvHead,
+.ktv.idle .transport {
+  pointer-events: none;
+  opacity: 0;
+}
+.ktv.idle,
+.ktv.idle .biliGuard {
+  cursor: none;
+}
+.ktv .ktvLyrics {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--gutter) var(--bottom);
+  pointer-events: none;
+  min-height: 0;
+  background: #050d17;
+  line-height: 1.2;
+}
+.ktv.overlay .ktvLyrics {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding-top: 6vh;
+  background: linear-gradient(transparent, #03091088 22%, #030910cf);
+}
+.ktv .ktvLyrics:has(ruby) {
+  line-height: 1.2;
+}
+.ktvSlot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: clamp(16px, calc(min(4.1vw, 6vh) * var(--scale)), 112px);
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  padding: 0.09em 0;
+  max-width: 100%;
+  min-width: 0;
+}
+.ktvSlot:nth-child(2) {
+  align-items: flex-end;
+  text-align: right;
+}
+.ktvLine {
+  font-size: min(1em, max(16px, var(--fit)));
+  max-width: 100%;
+  transform-origin: left center;
+  text-align: left;
+}
+.ktvSlot:nth-child(2) .ktvLine {
+  transform-origin: right center;
+  text-align: right;
+}
+.ktvLine [data-offset] {
+  display: inline-block;
+  white-space: pre;
+}
+.ktvLine.waiting {
+  scale: 0.94;
+  opacity: 0.8;
+}
+.ktvLine.departing {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .ktvLine.live {
+    transition:
+      scale 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ktvLine.departing {
+    animation: ktv-depart 150ms ease-out;
+  }
+  .ktvRest .cueTime {
+    animation: cue-time 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes ktv-depart {
+  from {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+  to {
+    opacity: 0;
+    translate: 0 calc(-50% - 0.32em);
+  }
+}
+@keyframes cue-time {
+  from {
+    opacity: 0.6;
+    translate: 0 0.12em;
+  }
+}
+.ktvText,
+.ktvSlot .ktvRest {
+  line-height: 1.38;
+  --inverse: calc(0px - var(--outline));
+  filter: drop-shadow(var(--outline) 0 #050810)
+    drop-shadow(var(--inverse) 0 #050810) drop-shadow(0 var(--outline) #050810)
+    drop-shadow(0 var(--inverse) #050810) drop-shadow(0 2px 3px #000);
+  max-width: 100%;
+}
+.ktvText:has(ruby) {
+  line-height: 1.86;
+}
+.ktvText rt {
+  font-size: 0.48em;
+  letter-spacing: 0.04em;
+}
+.ktvText .karaoke {
+  font-weight: inherit;
+}
+.ktvText .sung-char,
+.ktvText .karaoke rt .sung-char {
+  background-image: linear-gradient(
+    to right,
+    var(--sung) 0 50%,
+    white 50% 100%
+  );
+}
+.ktvLine.waiting .sung-char,
+.ktvLine.waiting .karaoke rt .sung-char {
+  background-image: none;
+  color: #d2e3ee;
+}
+.ktvLine.waiting .karaoke rt .sung-char {
+  color: #c2e7ee;
+}
+.ktvSlot .ktvZh {
+  font-size: clamp(13px, 0.47em, 30px);
+  min-height: 1.4em;
+  color: white;
+  line-height: 1.4;
+  text-shadow: 0 1px 4px black;
+}
+.lyrics .ktvRest {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+  font-size: 0.94em;
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+.ktvRest svg,
+.ktvRing {
+  width: 1em;
+  height: 1em;
+  color: var(--mint);
+}
+.ktvRing,
+.ktvRing span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.ktvRing {
+  background: conic-gradient(var(--mint) var(--progress), #315361 0);
+}
+.ktvRing span {
+  font-size: 0.66em;
+  width: 84%;
+  height: 84%;
+  background: #0c212b;
+  color: var(--mint);
+}
+.ktvSettings {
+  position: absolute;
+  top: calc(74px + env(safe-area-inset-top));
+  right: var(--gutter);
+  z-index: 5;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  width: min(340px, 92vw);
+  max-height: calc(100% - 88px - env(safe-area-inset-top));
+  overflow: auto;
+  background: #0b1828f7;
+  border: 1px solid #3c5365;
+  box-shadow: 0 20px 80px #0009;
+  border-radius: 18px;
+}
+.ktvSettings label,
+.ktvPalette,
+.ktvOptions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.ktvSettings input {
+  min-width: 0;
+  width: 0;
+  padding: 0;
+  flex: 1;
+  accent-color: var(--mint);
+}
+.ktvSettings small {
+  line-height: 1.9;
+}
+.ktvOptions button {
+  flex: 1;
+  padding: 8px;
+}
+.ktvOptions [aria-pressed="true"] {
+  background: #123d43;
+  color: var(--mint);
+  border-color: #269889;
+}
+.ktvPalette button {
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin-left: 5px;
+}
+.ktvPalette [aria-pressed="true"] {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.ktvNotice {
+  position: absolute;
+  top: 80px;
+  left: 4vw;
+  z-index: 3;
+  background: #071624;
+  padding: 8px;
+}
+.ktv.overlay .screen.art:not(:has(iframe)) {
+  background-size: cover;
+}
+.ktv .biliSync {
+  max-width: 800px;
+  margin: auto;
+  max-height: 24vh;
+  overflow: auto;
+  background: #08111cdf;
+  padding: 6px;
+}
+.ktv .biliSync .tools {
+  margin: 4px;
+}
+@media (max-width: 700px), (max-height: 540px) {
+  .stage.ktv {
+    --bottom: calc(108px + env(safe-area-inset-bottom));
+  }
+  .ktvHead {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    gap: 6px;
+  }
+  .ktvHead .ktvPosition,
+  .ktvHead strong svg {
+    display: none;
+  }
+  .ktvHead button,
+  .ktv .tools button,
+  .ktv .tools select {
+    padding: 8px;
+    font-size: 13px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    gap: 4px;
+  }
+  .ktv .transport {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .ktv .transport .tools {
+    justify-content: safe center;
+    overflow: auto;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .ktvSlot {
+    font-size: clamp(16px, calc(min(6vw, 6vh) * var(--scale)), 42px);
+  }
+  .ktvSettings {
+    top: calc(58px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 700px) {
+  .ktv .ktvHead button {
+    min-width: 40px;
+    min-height: 42px;
+    padding: 6px;
+    white-space: nowrap;
+  }
+  .ktvHead .ktvQuick button {
+    font-size: 13px;
+    min-width: 42px;
+  }
+  .ktv .playbackButtons .primary {
+    min-width: 72px;
+  }
+  .ktv .transport .playbackButtons > * {
+    min-width: 40px;
+  }
+  .ktvHead strong {
+    min-width: 0;
+  }
+  .ktvHead button:first-child > svg {
+    display: none;
+  }
+  .ktvSettings {
+    max-height: calc(
+      100dvh - 74px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+  }
+}
+@media (max-width: 420px) {
+  .ktv .transport .playbackButtons {
+    gap: 4px;
+  }
+  .ktv .transport .playbackButtons > button {
+    padding: 6px;
+    min-width: 40px;
+  }
+  .ktv .transport .playbackButtons button:is(.primary, [data-action="loop"]) {
+    font-size: 0;
+    gap: 0;
+    width: 42px;
+  }
+  .ktv .transport .playbackButtons button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .ktv .transport .playbackButtons > select {
+    width: 66px;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .ktv .transport .playbackButtons .rewindButton svg {
+    display: none;
+  }
+}
+@media (max-width: 560px) and (min-height: 540px) {
+  .stage.ktv:has([data-action="guard"]) {
+    --bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+  .ktv .transport .playbackButtons:has([data-action="guard"]) {
+    flex-wrap: wrap;
+    max-width: 360px;
+    margin: auto;
+  }
+}
+@media (orientation: portrait) {
+  .ktv.overlay .ktvLyrics {
+    bottom: 4vh;
+  }
+  .ktv.below .screen {
+    max-height: 55vh;
+    margin: auto 0;
+  }
+  .ktv .ktvLyrics {
+    row-gap: 10px;
+  }
+}
+@media (max-height: 440px) {
+  .ktv.below .ktvLyrics {
+    grid-template-rows: auto auto;
+  }
+  .ktv.below .ktvSlot {
+    font-size: clamp(14px, calc(4.6vh * var(--scale)), 24px);
+  }
+}
+@media (forced-colors: active) {
+  .ktvText .sung-char {
+    color: CanvasText;
+    background: none;
+    -webkit-text-stroke: 0;
+  }
+}

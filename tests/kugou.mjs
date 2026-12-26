@@ -81,7 +81,8 @@ try {
   await click("查找歌词");
   assert.equal(await source.inputValue(), "酷狗音乐");
   if (!live) {
-    await p.locator(".list button").nth(1).click();
+    await p.locator(".list button").first().click();
+    await click("播放器设置");
     await click("中文");
     await p.locator(".lyrics").getByText("向天空").waitFor();
     await p.route("**/api/lyrics/kugou**", (r) =>

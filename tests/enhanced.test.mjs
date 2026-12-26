@@ -4,10 +4,45 @@ import {
   candidate,
   rank,
   mergePreview,
+  replaceLyrics,
   parseYrc,
   pairTranslation,
-} from "../enhanced.ts";
-import { parseTimed, serialize, shift } from "../lyrics.ts";
+} from "../src/domain/lyrics/enhanced.ts";
+import { parseTimed, serialize, shift } from "../src/domain/lyrics/lyrics.ts";
+
+test("覆盖更新整条时间轴，清理旧译文产生的重复行，保留副歌和校音", () => {
+  const old = parseTimed(
+    "[00:00]二人\n[00:00.40]二人\n[00:01]二人\n[00:54]二人",
+  );
+  for (const l of old) l.zh = "两人";
+  old[1].note = "练发音";
+  old[1].ruby = [{ start: 0, end: 2, source: "manual", reading: "ふたり" }];
+  old[3].grade = "已唱顺";
+  const draft = parseTimed("[00:01.2]二人\n[00:55]二人");
+  const { merged, lost } = replaceLyrics(old, draft);
+  assert.equal(lost, 0);
+  assert.deepEqual(
+    merged.map((l) => [l.id, l.a, l.b]),
+    [
+      [old[1].id, 1200, 55000],
+      [old[3].id, 55000, 0],
+    ],
+  );
+  assert.equal(merged[0].note, "练发音");
+  assert.deepEqual(merged[0].ruby, old[1].ruby);
+  assert.equal(merged[1].grade, "已唱顺");
+  assert.deepEqual(replaceLyrics(merged, draft).merged, merged);
+});
+test("同时间更换原文，独立时间点保留，无法匹配的个人记录计入提醒", () => {
+  const [old, marker] = parseTimed("[00:01]雨\n[00:03]空");
+  old.note = "练习";
+  marker.jp = "";
+  marker.note = "间奏";
+  const [next] = parseTimed("[00:01]風");
+  const result = replaceLyrics([old, marker], [next]);
+  assert.equal(result.lost, 1);
+  assert.deepEqual(result.merged, [next, marker]);
+});
 const raw =
   "[1200,2000](1200,800,0)雨(2000,1200,0)だ\n[4100,500](4100,500,0)空";
 test("网易云 YRC 逐字转换、翻译与导出", () => {

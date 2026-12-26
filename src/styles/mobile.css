@@ -1,0 +1,745 @@
+/* Keep editable text and Japanese lyrics selectable. Only controls with
+   their own press feedback replace the browser tap highlight. */
+@media (pointer: coarse) {
+  :is(button, .btn, summary):not(
+    .wordRow,
+    .song,
+    .cueTime,
+    .sentenceTokens button,
+    .cueWords button
+  ) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  @media (hover: none) {
+    button,
+    .btn,
+    summary {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+  /* Prevent focus zoom on iOS without restricting pinch zoom. */
+  body
+    :is(
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"]
+      ),
+      select,
+      textarea
+    ) {
+    font-size: 16px !important;
+  }
+  html:has(.roomTop, dialog:modal, .wordCard) {
+    overscroll-behavior-y: contain;
+  }
+  .appModal .modalHeading button,
+  .headerActions button,
+  .libraryActions > *,
+  .viewSwitch button.uiButton {
+    min-height: 44px;
+  }
+  .study .wordStrip button {
+    min-width: 36px;
+    padding-inline: 6px;
+  }
+  .study .readingJump button,
+  .reviewList summary,
+  .entryActions button,
+  .readingGroup .markTerm,
+  .reviewBody .link {
+    min-height: 44px;
+  }
+  .cuePanel .cueActions button {
+    min-height: 38px;
+    min-width: 36px;
+  }
+  .study .wordCard .readActions button,
+  .study .termBody .link,
+  .study .wordCard .dictionaryLinks button {
+    min-height: 44px;
+  }
+  .study .wordStrip,
+  .termBody,
+  .appModal,
+  .finderResults,
+  .cueList {
+    overscroll-behavior: contain;
+  }
+  .timeline input[type="range"] {
+    min-height: 28px;
+    margin-block: 0;
+  }
+}
+@media (max-width: 940px) {
+  main.wrap {
+    padding-bottom: calc(24px + var(--safe-bottom));
+  }
+  .siteHeader .bar nav button {
+    white-space: nowrap;
+  }
+  .appModal[open] {
+    max-width: calc(100vw - 2 * var(--safe-side));
+    margin-inline: auto;
+  }
+  .appModal[open] .modalHeading {
+    padding-top: 12px;
+  }
+  .roomTop .modeSwitch button,
+  .roomTop button.manageSong {
+    min-height: 44px;
+  }
+  .roomTop > .link {
+    min-height: 36px;
+  }
+  .wrap:has(.roomTop) > .roomTop h2 {
+    display: block;
+  }
+  .practice:is(.singingRoom, .learningRoom) {
+    --dock-top: calc(var(--header-height) + var(--screen-h, 52vw));
+    --dock-bottom: calc(var(--dock-top) + var(--controls-h, 80px));
+  }
+  .practice .stage:not(.ktv) .transport .playbackButtons {
+    margin: 0;
+    padding-block: 4px 6px;
+    gap: 4px;
+  }
+  .practice .stage:not(.ktv) .playbackButtons .playerExtras {
+    gap: 4px;
+  }
+  .practice .stage:not(.ktv) .transport .playbackButtons button {
+    min-height: 44px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .practice .stage:not(.ktv) .transport .playbackButtons > select {
+    min-height: 44px;
+    padding-inline: 5px;
+    min-width: 66px;
+    flex: 1 0 66px;
+  }
+  .practice .stage:not(.ktv) .transport .playbackButtons > .playerExtras {
+    flex: 0 0 auto;
+  }
+  .practice
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > .playerExtras
+    button {
+    min-width: 42px;
+  }
+}
+@media (max-width: 760px) {
+  .siteHeader .bar nav button {
+    min-height: 40px;
+  }
+  body:has(.roomTop) .bar nav button {
+    min-height: 44px;
+  }
+  .siteHeader .bar .headerActions {
+    gap: 5px;
+  }
+  .wrap:has(.roomTop) > .roomTop {
+    flex-wrap: wrap;
+  }
+  .wrap:has(.roomTop) > .roomTop h2 {
+    min-width: 0;
+  }
+  .roomTop.row .modeSwitch {
+    order: 3;
+    margin: 0;
+  }
+  .roomTop.row .manageSong {
+    order: 4;
+    margin-top: 0;
+  }
+  .roomTop.row .link {
+    gap: 4px;
+    padding-right: 9px;
+  }
+  .practice .stage:not(.ktv) .transport .playbackButtons > button {
+    flex: 1 0 42px;
+    min-width: 42px;
+    padding: 5px;
+  }
+  .practice .stage:not(.ktv) .transport .playbackButtons > button.rewindButton {
+    flex-basis: 50px;
+  }
+  .practice
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > .playerExtras
+    button {
+    padding: 6px;
+  }
+  .practice
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:has([data-action="guard"])
+    > select {
+    flex-basis: 33%;
+  }
+  .practice
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:has([data-action="guard"])
+    > button {
+    flex-basis: auto;
+  }
+  .practice
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:has([data-action="guard"])
+    .playText {
+    display: none;
+  }
+  .practice
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:not(:has([data-action="guard"]))
+    > button:has(.playText) {
+    flex-basis: auto;
+  }
+  .practice .stage:not(.ktv) .playbackButtons > button svg {
+    flex-shrink: 0;
+  }
+  .practice .stage:not(.ktv) .transport .timeline {
+    margin: 0;
+  }
+  .wrap:has(.roomTop) .roomTop .modeSwitch {
+    flex: 1 1 68%;
+  }
+  .wrap:has(.roomTop) .roomTop .manageSong {
+    flex: 0 0 auto;
+  }
+  .wrap:has(.roomTop) .roomTop h2 {
+    flex-basis: 65%;
+  }
+  .wrap:has(.roomTop) .roomTop .modeSwitch button {
+    padding-inline: 3px;
+  }
+  .reviewBar .reviewTabs button,
+  .reviewActions button {
+    min-height: 44px;
+  }
+  .wordCard .termBody {
+    scroll-padding-bottom: 12px;
+  }
+  .songEntry .entryActions button {
+    min-width: 42px;
+  }
+  .homeLinks button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 400px) {
+  body:has(.roomTop) .bar .logo {
+    display: none;
+  }
+  body:has(.roomTop) .siteHeader .bar nav {
+    justify-content: space-between;
+  }
+  body:has(.roomTop) .siteHeader .bar nav button {
+    min-width: 36px;
+  }
+}
+@media (max-width: 360px) {
+  .wrap:has(.roomTop) .roomTop .modeSwitch {
+    gap: 2px;
+  }
+  .wrap:has(.roomTop) .roomTop .manageSong {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}
+/* Use a single thumb row when the seven practice actions fit. If the
+   extension brings extra controls, keep those in a second row. */
+@media (min-width: 375px) and (max-width: 485px) {
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:not(:has([data-action="guard"])) {
+    gap: 2px;
+  }
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:not(:has([data-action="guard"]))
+    > button {
+    min-width: 36px;
+    flex: 1 0 36px;
+    padding-inline: 2px;
+  }
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:not(:has([data-action="guard"]))
+    > button.rewindButton {
+    flex-basis: 46px;
+  }
+  .practice.singingRoom .stage:not(.ktv) .playbackButtons .playText {
+    display: none;
+  }
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > .playerExtras
+    button {
+    min-width: 36px;
+  }
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > .playerExtras {
+    gap: 2px;
+  }
+}
+@media (max-width: 374px) {
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons:not(:has([data-action="guard"]))
+    > select {
+    flex-basis: 48%;
+  }
+  .practice.singingRoom
+    .stage:not(.ktv)
+    .playbackButtons
+    button[data-action="loop"]
+    .playText,
+  .practice.learningRoom .stage:not(.ktv) .playbackButtons .playText {
+    display: none;
+  }
+  .practice.learningRoom .stage:not(.ktv) .transport .playbackButtons {
+    gap: 3px;
+  }
+  .practice.learningRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > .playerExtras
+    button {
+    min-width: 38px;
+  }
+  .practice.learningRoom
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > button.rewindButton {
+    flex-basis: 46px;
+  }
+}
+@media (max-width: 374px) and (max-height: 640px) and (orientation: portrait) {
+  .roomTop
+    ~ .practice:is(.singingRoom, .learningRoom)
+    .stage:not(.ktv)
+    .dualCaptions {
+    font-size: 17px;
+    height: 100px;
+  }
+}
+/* Pin the transport immediately under the screen after scrolling past
+   the two-line caption. Leave enough room to read below the pinned area. */
+@media (max-width: 940px) and (min-height: 650px) {
+  .practice:is(.singingRoom, .learningRoom)
+    .stage:not(.ktv):not(:fullscreen)
+    > .transport {
+    position: sticky;
+    top: var(--dock-top);
+    z-index: 3;
+    background: var(--background);
+    display: flow-root;
+  }
+  .roomTop ~ .practice.learningRoom > aside.panel {
+    height: max(
+      340px,
+      calc(100dvh - var(--dock-bottom) - var(--safe-bottom) - 28px)
+    );
+    scroll-margin-top: calc(var(--dock-bottom) - var(--header-height));
+  }
+  .learningRoom .study .wordCard {
+    height: min(
+      65dvh,
+      max(305px, calc(100dvh - var(--dock-bottom) - var(--safe-bottom) - 4px))
+    );
+  }
+}
+@media (max-width: 940px) and (min-width: 560px) and (max-height: 540px) and (orientation: landscape) {
+  html body:has(.roomTop) {
+    --header-height: calc(48px + var(--safe-top));
+  }
+  body:has(.roomTop) .siteHeader .bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body:has(.roomTop) .siteHeader .bar .logo {
+    display: none;
+  }
+  body:has(.roomTop) .bar nav {
+    flex: 1;
+    justify-content: space-around;
+  }
+  main.wrap:has(.roomTop) {
+    padding: 6px 0 max(6px, var(--safe-bottom));
+  }
+  .wrap:has(.roomTop) > .roomTop.row {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0 0 6px;
+  }
+  .wrap:has(.roomTop) > .roomTop.row h2 {
+    flex: 1;
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wrap:has(.roomTop) > .roomTop.row .modeSwitch {
+    flex: 0 1 auto;
+    margin: 0;
+    gap: 2px;
+  }
+  .wrap:has(.roomTop) > .roomTop.row .modeSwitch button {
+    padding-inline: 6px;
+    min-height: 36px;
+  }
+  .wrap:has(.roomTop) > .roomTop.row .manageSong {
+    margin: 0;
+    min-height: 40px;
+  }
+  .roomTop ~ .practice:is(.learningRoom, .singingRoom) {
+    --side-height: max(
+      248px,
+      calc(100dvh - var(--header-height) - max(6px, var(--safe-bottom)) - 58px)
+    );
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    margin-top: 0;
+  }
+  .roomTop ~ .practice:is(.learningRoom, .singingRoom) > section {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-height) + 6px);
+    min-width: 0;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv):not(:fullscreen) {
+    display: flex;
+    flex-direction: column;
+    height: var(--side-height);
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv):not(:fullscreen)
+    > .screen {
+    position: relative;
+    top: auto;
+    clip-path: none;
+    box-shadow: none;
+    flex: 1;
+    min-height: 82px;
+    width: 100%;
+    margin: 0;
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .dualCaptions {
+    font-size: 17px;
+    height: 90px;
+    flex: none;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport {
+    flex: none;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons {
+    padding: 2px 0;
+    gap: 3px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > button {
+    min-width: 34px;
+    padding: 4px;
+    flex: auto;
+    min-height: 40px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    .playText {
+    display: none;
+  }
+  .roomTop ~ .practice:is(.learningRoom, .singingRoom) > aside.panel {
+    height: var(--side-height);
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .learningRoom .study {
+    position: relative;
+  }
+  .learningRoom .study .studyWorkspace {
+    position: static;
+  }
+  .learningRoom .study .wordCard {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > .playerExtras
+    button {
+    min-height: 40px;
+    min-width: 36px;
+    padding: 6px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > select {
+    min-height: 40px;
+    padding-block: 5px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .timeline {
+    margin: 0;
+  }
+  .learningRoom .study .studySentence {
+    max-height: 59%;
+    padding-block: 3px;
+  }
+  .learningRoom .study .studySentence .sentenceTokens {
+    font-size: 20px;
+  }
+  .learningRoom .study .studySentence .sentenceZh {
+    margin: 0;
+    font-size: 14px;
+  }
+  .learningRoom .study .studySentence .sentenceText {
+    flex: none;
+    min-height: 0;
+  }
+  .learningRoom .study .studyNavigator button,
+  .learningRoom .study .sentenceActions button {
+    min-height: 36px;
+  }
+  .learningRoom .study .readingJump button {
+    min-height: 34px;
+  }
+  .learningRoom .study .wordCard .termFooter button {
+    min-height: 38px;
+  }
+  .learningRoom .study .wordStrip button {
+    min-height: 38px;
+  }
+
+  .learningRoom .study .wordCard .termSense {
+    padding-block: 5px;
+    margin: 0;
+  }
+  .learningRoom .study .wordCard .readDetail {
+    margin-block: 4px;
+    padding-block: 4px;
+  }
+  .learningRoom .study .wordCard .readBeats {
+    margin-block: 0;
+  }
+  .learningRoom .study .wordCard .readActions {
+    margin-block: 5px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scroll-padding-inline: 6px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > button {
+    flex: 1 0 38px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > button.rewindButton {
+    flex-basis: 48px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .playbackButtons
+    button:focus-visible {
+    outline-offset: -2px;
+  }
+  .singingRoom .practiceHeading {
+    padding-block: 6px;
+  }
+  .singingRoom .lyricTool {
+    margin-block: 4px;
+  }
+  .singingRoom .followBar {
+    padding-block: 2px;
+  }
+  .singingRoom .lyricActions button {
+    min-height: 36px;
+  }
+  .roomTop ~ .practice.singingRoom .list {
+    max-height: unset;
+  }
+
+  .learningRoom .study .studySentence .sentenceText {
+    margin-block: 4px;
+  }
+  .learningRoom .study .readingJump {
+    padding-block: 2px;
+  }
+  .learningRoom .study .wordCard .termHeading {
+    padding-block: 0;
+  }
+  .learningRoom .study .termFooter {
+    padding-block: 4px;
+  }
+}
+
+@media (min-width: 560px) and (max-width: 730px) and (max-height: 540px) and (orientation: landscape) {
+  .learningRoom .study .wordCard .termFooter small,
+  .learningRoom .wordCard .termHeading .tag {
+    display: none;
+  }
+  .learningRoom .study .wordCard .termFooter button {
+    flex: 1;
+  }
+  .learningRoom .study .wordCard .termHeading h2 {
+    font-size: 17px;
+  }
+  .learningRoom .study .wordCard .termHeading button {
+    width: 38px;
+    min-width: 38px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > button {
+    flex-basis: 36px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > select {
+    flex: 1 0 66px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .transport
+    .playbackButtons
+    > button.rewindButton {
+    flex-basis: 46px;
+  }
+  .learningRoom .study .studyNavigator {
+    gap: 2px;
+  }
+  .learningRoom .study .studyNavigator button {
+    min-width: 32px;
+  }
+  .roomTop
+    ~ .practice:is(.learningRoom, .singingRoom)
+    .stage:not(.ktv)
+    .dualCaptions {
+    height: 84px;
+  }
+}
+@media (max-width: 940px) {
+  html[data-keyboard-inset] dialog[open] {
+    position: fixed;
+    inset: var(--visible-top) 0 var(--hidden-bottom);
+    margin: auto;
+    max-height: calc(var(--visible-height) - 8px);
+  }
+  html[data-keyboard-inset] .study .wordCard {
+    position: fixed;
+    inset: auto 0 var(--hidden-bottom);
+    max-height: calc(var(--visible-height) - 8px);
+  }
+  html[data-keyboard-inset] .confirmBox {
+    inset: var(--visible-top) 0 var(--hidden-bottom);
+    max-height: calc(var(--visible-height) - 8px);
+  }
+  html[data-keyboard-inset] .finderResults {
+    max-height: calc(var(--visible-height) - var(--header-height) - 130px);
+  }
+}
+@media (max-width: 600px) {
+  html[data-keyboard-inset] dialog.appModal[open] {
+    margin-bottom: 0;
+  }
+}
+@media (max-height: 440px) {
+  dialog.appModal[open] > .modalHeading {
+    padding-block: 6px;
+    margin-bottom: 10px;
+  }
+  dialog.appModal[open] > .modalHeading::before {
+    display: none;
+  }
+  dialog.appModal[open] .modalActions {
+    padding-top: 6px;
+  }
+  .settingsDialog .prefTabs {
+    margin-top: 2px;
+  }
+}

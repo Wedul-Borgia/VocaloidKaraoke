@@ -57,7 +57,8 @@ try {
     await p.getByText(/已加入 1 句/).waitFor();
     await p.reload();
     await click("继续练习");
-    await p.locator(".list button").nth(1).click();
+    await p.locator(".list button").first().click();
+    await click("播放器设置");
     await click("中文");
     await p.locator(".lyrics").getByText("下雨了").waitFor();
   }

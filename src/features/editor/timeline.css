@@ -1,0 +1,1184 @@
+.editingTime.practice {
+  grid-template-columns: minmax(0, 1.12fr) minmax(410px, 1fr);
+  gap: 14px;
+}
+.editingTime > section:first-child > .tools {
+  display: none;
+}
+.editingTime .screen {
+  max-height: 32vh;
+  margin: auto;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.editingTime .lyrics {
+  min-height: 48px;
+  padding: 6px;
+  font-size: 20px;
+}
+.editingTime .transport .tools,
+.editingTime .timeline {
+  margin: 6px 0;
+}
+.editingTime .transport .tools > * {
+  padding: 7px 10px;
+}
+.editingTime .cuePanel,
+.editingTime .timelineEditor {
+  padding: 12px 16px;
+  min-width: 0;
+}
+.timelineEditor {
+  grid-column: 1/-1;
+}
+.cueBar,
+.cueBar form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+.cueBar + .cueBar {
+  margin-top: 9px;
+}
+.cueBar strong {
+  font-size: 15px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.cueBar button,
+.cueBar input {
+  font-size: 13px;
+  padding: 6px 9px;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.cueBar input[type="number"] {
+  width: 76px;
+}
+.cueBar button:disabled {
+  opacity: 0.45;
+}
+.cueBar svg {
+  width: 16px;
+  height: 16px;
+}
+.cueSearch,
+.cueFilters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 7px;
+  flex-wrap: wrap;
+}
+.proof .cueSearch input {
+  min-width: 110px;
+  font-size: 14px;
+}
+.proof .cueSearch select {
+  max-width: 50%;
+  font-size: 13px;
+}
+.proof .cueFilters button {
+  flex: none;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  min-height: 29px;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 4px 6px;
+  gap: 5px;
+}
+.cueFilters span {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.cueList {
+  position: relative;
+  overflow: auto;
+  height: clamp(200px, 34vh, 420px);
+  min-height: 68px;
+  scrollbar-width: thin;
+  margin: 0;
+  border-block: 1px solid var(--border);
+}
+.cueRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  border-radius: 5px;
+  padding: 6px 6px 6px 10px;
+  min-height: 55px;
+  user-select: none;
+}
+.cueList .inRange {
+  background: #10333d;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cueRow:hover {
+    background: #10333d;
+  }
+}
+.cueList .selected {
+  background: var(--accent-soft);
+  border-left-color: var(--mint);
+}
+.cueList .selected time {
+  color: var(--mint);
+}
+.cueList button.cueTime,
+.cueWords button[data-kind] {
+  border: 0;
+  padding: 0;
+  background: none;
+  min-height: 0;
+  display: inline;
+  color: inherit;
+  border-radius: 4px;
+  line-height: 1.35;
+}
+.cueList button.cueTime {
+  position: relative;
+  min-height: 38px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cueList .cueTime:hover time {
+    text-decoration: underline;
+    color: var(--mint);
+  }
+}
+.cueText {
+  flex: 1;
+  min-width: 0;
+}
+.cueTranslation {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.proof:has(.rubyEditor) .cueTranslation {
+  display: none;
+}
+.cueWords {
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 600;
+  line-height: 2.15;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.cueWords button[data-kind] {
+  font-size: inherit;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  vertical-align: baseline;
+  padding-inline: 1px;
+}
+.cueWords rt {
+  color: var(--mint);
+  font-size: 0.62em;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.cueWords [data-kind="手动"] rt {
+  color: #80c6ff;
+}
+.cueWords [data-kind="导入"] rt {
+  color: #d3aeff;
+}
+.cueWords [data-kind="多读音"] rt {
+  color: #ffcf70;
+}
+.cueWords [data-kind="未注音"] rt {
+  color: #ff879d;
+}
+.cueWords button.marked[data-kind],
+.cueWords span.marked {
+  background: #27616b;
+  outline: 1px solid var(--mint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cueWords button[data-kind]:hover {
+    background: #27616b;
+    outline: 1px solid var(--mint);
+  }
+}
+.cueList em {
+  font-size: 11px;
+  font-style: normal;
+  color: #ffc884;
+  max-width: 24%;
+}
+.batchShift summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-size: 13px;
+  padding: 5px 0;
+}
+.batchShift[open] summary {
+  margin-bottom: 5px;
+}
+.cuePanel .linePanel:has(.rubyEditor) .cueList {
+  height: 86px;
+}
+.cuePanel .rubyEditor {
+  max-height: 42vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 470px) {
+  .cueWords {
+    font-size: 14px;
+  }
+  .cueRow {
+    padding-inline: 3px;
+    gap: 5px;
+  }
+  .cueList .cueTime time {
+    font-size: 10px;
+  }
+  .proof .cueFilters button {
+    padding-inline: 3px;
+    gap: 3px;
+  }
+  .cuePanel .cueBar strong {
+    min-width: auto;
+  }
+}
+.cueBar time,
+.cueList time,
+.ruler time,
+.inspector input {
+  font:
+    12px ui-monospace,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  color: #a0b9cd;
+}
+.timelineEditor .audioSource {
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+.timelineEditor .audioSource input {
+  max-width: 100%;
+  padding: 5px;
+}
+.trackGrid {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  border-radius: 10px;
+  background: #081421;
+  overflow: hidden;
+  border: 1px solid #233649;
+}
+.trackScroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.laneNames,
+.trackBody {
+  display: grid;
+  grid-template-rows: var(--ruler-size, 28px) var(--wave-size, 54px) repeat(
+      3,
+      var(--lane-size, 41px)
+    );
+  position: relative;
+}
+.laneNames {
+  background: #142537;
+  text-align: center;
+  font-size: 12px;
+  color: #b7cde1;
+}
+.laneNames span {
+  align-content: center;
+  border-bottom: 1px solid var(--border);
+}
+.trackBody {
+  background: repeating-linear-gradient(
+    90deg,
+    #789abb18 0 1px,
+    transparent 1px 12.5%
+  );
+}
+.ruler {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  cursor: crosshair;
+}
+.ruler time {
+  flex: 1;
+  font-size: 11px;
+  padding-left: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+.audioTrack {
+  position: relative;
+  overflow: hidden;
+  background: #081521;
+  border-block: 1px solid var(--border);
+}
+.trackGrid:has(.audioTrack:empty) {
+  --wave-size: 0px;
+}
+.trackGrid:has(.audioTrack:empty)
+  :is(.audioTrack, .laneNames span:nth-child(2)) {
+  visibility: hidden;
+}
+.audioTrack canvas {
+  height: 100%;
+  display: block;
+}
+.lane {
+  position: relative;
+  --tone: #37dfc7;
+  --fill: #103f46;
+  display: grid;
+  place-items: center;
+}
+.characters {
+  --tone: #78baff;
+  --fill: #153557;
+}
+.readings {
+  --tone: #f29abb;
+  --fill: #482a42;
+}
+.lane button {
+  position: absolute;
+  min-width: 0;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: none;
+}
+.lane .clip {
+  height: calc(var(--lane-size, 41px) - 6px);
+  background: var(--fill);
+  color: #ecfaff;
+  border: 1px solid #ffffff13;
+  border-radius: 5px;
+}
+.lane .clip.picked {
+  border-color: var(--tone);
+  color: var(--tone);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lane .clip:hover {
+    border-color: var(--tone);
+    color: var(--tone);
+  }
+}
+.lane .cut,
+.lane .cut:hover {
+  width: 13px;
+  top: 2px;
+  bottom: 2px;
+  transform: translateX(-50%);
+  background: none;
+  border: 0;
+  cursor: ew-resize;
+  touch-action: none;
+  border-radius: 0;
+  z-index: 1;
+}
+.lane .cut.atStart {
+  transform: none;
+  justify-content: flex-start;
+}
+.lane .cut:before {
+  content: "";
+  width: 2px;
+  height: 100%;
+  background: var(--tone);
+  opacity: 0.75;
+}
+.lane .cut.picked:before {
+  width: 4px;
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lane .cut:hover:before {
+    width: 4px;
+    opacity: 1;
+  }
+}
+.lane .cut:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+.playhead {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #ffcc68;
+  pointer-events: none;
+  z-index: 2;
+}
+.playhead:before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top: 9px solid #ffcc68;
+}
+.inspector {
+  margin: 7px 0 0;
+}
+.inspector strong {
+  color: var(--mint);
+}
+.inspector time {
+  color: #ffcc68;
+}
+.inspector form {
+  flex-wrap: nowrap;
+}
+.inspector form input[name="timestamp"] {
+  margin-top: 0;
+  width: 112px;
+  color: white;
+  font-size: 14px;
+}
+.timelineEditor p {
+  margin: 6px 0;
+}
+@media (max-width: 940px) {
+  .editingTime.practice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editingTime .screen {
+    width: 100%;
+    max-height: 32vh;
+  }
+  .cueList {
+    height: clamp(220px, 40dvh, 380px);
+  }
+}
+@media (max-width: 760px) {
+  .modeSwitch button {
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+  .editingTime .cuePanel,
+  .editingTime .timelineEditor {
+    padding: 10px;
+  }
+  .trackGrid {
+    grid-template-columns: 35px minmax(0, 1fr);
+  }
+  .ruler time:nth-child(even) {
+    display: none;
+  }
+  .ruler time {
+    font-size: 10px;
+  }
+  .cueBar strong {
+    min-width: 100px;
+  }
+  .timelineEditor .cueBar:first-child strong {
+    min-width: 36%;
+  }
+  .trackBody {
+    min-width: 540px;
+  }
+}
+.editingTime:fullscreen {
+  background: #09131f;
+  padding: 16px 3vw;
+  overflow: auto;
+  align-content: start;
+  grid-auto-rows: max-content;
+}
+.cuePanel [aria-controls="editorTracks"] {
+  margin-left: auto;
+  color: var(--mint);
+  background: transparent;
+  border-color: #225653;
+}
+.linePanel select {
+  margin-left: auto;
+  max-width: 100%;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+dialog.lineForm {
+  margin: auto;
+  width: min(540px, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+.lineForm form {
+  gap: 14px;
+}
+.lineForm label {
+  min-width: 0;
+}
+.lineForm .pair input {
+  font-variant-numeric: tabular-nums;
+}
+.lineForm .ktvCuts {
+  margin: 0;
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+}
+.cueActions,
+.ktvCuts div {
+  display: flex;
+  gap: 4px;
+}
+.cueActions button,
+.ktvCuts button {
+  padding: 6px;
+  min-width: 28px;
+  border-radius: 7px;
+}
+.cueActions button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.selected .cueActions button {
+  background: #102537;
+  border-color: #2a4559;
+  color: var(--mint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cueActions button:hover {
+    background: #102537;
+    border-color: #2a4559;
+    color: var(--mint);
+  }
+}
+.cueActions svg {
+  width: 15px;
+  height: 15px;
+}
+.selected .cueActions button[data-action="删除"] {
+  color: #ff9aaa;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cueActions button[data-action="删除"]:hover {
+    color: #ff9aaa;
+  }
+}
+.lineForm .row {
+  margin-bottom: 14px;
+}
+.lineForm .row button {
+  padding: 6px;
+}
+.lineForm .studyTabs {
+  margin: 12px 0;
+}
+.lineForm small {
+  display: block;
+  margin: 6px 0;
+}
+.ktvCuts {
+  margin: 8px 0;
+}
+.ktvCuts summary {
+  color: var(--mint);
+}
+.ktvCuts div {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.ktvCuts p {
+  margin: 3px 0;
+  border-left: 2px solid var(--mint);
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+.ktvCuts button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 540px) {
+  .cueRow {
+    flex-wrap: wrap;
+  }
+  .cueRow .cueText {
+    flex: 1 0 60%;
+  }
+  .cueActions {
+    margin-left: auto;
+  }
+  .cueActions button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 420px) {
+  .cuePanel .cueBar button {
+    padding-inline: 6px;
+  }
+  .cuePanel [aria-controls="editorTracks"] svg {
+    display: none;
+  }
+}
+
+/* The list and reading editor share the space below the fixed controls. */
+.editorHeading strong,
+.editorHeading small,
+.rubyHeading,
+.trackExtras summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.editorHeading strong svg,
+.editorHeading .saved,
+.cueTime svg,
+.editorStart > svg {
+  color: var(--mint);
+}
+.editorHeading small {
+  font-size: 12px;
+  gap: 3px;
+}
+.editorHeading button[aria-label] {
+  padding: 5px;
+  min-width: 32px;
+  background: transparent;
+  border-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .editorHeading button[aria-label]:enabled:hover {
+    background: var(--accent-soft);
+  }
+}
+.editorStart {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: clamp(20px, 7vh, 80px) 0 16px;
+}
+.editorStart h3,
+.emptyEditor p {
+  margin: 0;
+}
+.emptyEditor p {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.cuePanel .lyricTool {
+  margin: 8px 0;
+}
+.cuePanel .lyricActions button {
+  min-height: 32px;
+  padding: 5px 2px;
+  font-size: 13px;
+}
+.cuePanel .cueSearch .searchField {
+  --control-height: 34px;
+}
+.proof .cueFilters button.active {
+  color: var(--mint);
+  border-color: #236361;
+  background: var(--accent-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .proof .cueFilters button:enabled:hover {
+    background: #1c3546;
+    color: var(--foreground);
+  }
+}
+.cueFilters .matchCount {
+  font-size: 12px;
+  color: var(--muted);
+  padding-inline: 4px;
+}
+.cueFilters svg,
+.rubyHeading svg {
+  width: 16px;
+  height: 16px;
+}
+.proof .cueFilters .locatePlaying {
+  margin-left: auto;
+  color: var(--mint);
+}
+.cueTime svg {
+  width: 15px;
+  height: 15px;
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+}
+.cueRow[data-playing] .cueTime time {
+  color: var(--mint);
+  display: block;
+  translate: 0 -5px;
+}
+.cuePanel .proof {
+  container-type: inline-size;
+}
+.cuePanel .cueList {
+  overscroll-behavior: contain;
+  scroll-padding: 4px;
+}
+.cuePanel .rubyEditor {
+  padding: 10px 12px;
+  margin: 6px 0 0;
+  border: 1px solid #29485d;
+}
+.rubyHeading strong {
+  font-size: 15px;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rubyHeading small {
+  color: var(--muted);
+}
+.rubyHeading button {
+  padding: 4px 7px;
+}
+.rubyEditor form {
+  margin: 8px 0;
+}
+.rubyEditor .tools {
+  gap: 5px;
+}
+.rubyEditor .tools button {
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.proof:has(.rubyEditor) :is(.cueSearch, .cueFilters) {
+  display: none;
+}
+.rubyEditor .letters {
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+@container (max-width: 450px) {
+  .proof .cueFilters {
+    gap: 3px;
+  }
+  .proof .cueFilters .locatePlaying span {
+    display: none;
+  }
+  .proof .cueFilters button {
+    padding-inline: 4px;
+  }
+  .proof .cueRow {
+    gap: 6px;
+    padding-inline: 4px;
+  }
+}
+@container (max-width: 355px) {
+  .proof .cueFilters {
+    flex-wrap: nowrap;
+  }
+  .proof .cueFilters button {
+    font-size: 11px;
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .proof .cueFilters .locatePlaying {
+    min-width: 26px;
+  }
+  .proof .cueSearch select {
+    max-width: 43%;
+  }
+  .proof .cueSearch input {
+    min-width: 0;
+  }
+}
+@media (min-width: 941px) and (min-height: 560px) {
+  .roomTop ~ .practice.editingTime > .cuePanel:has(.linePanel) {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 9px 12px;
+  }
+  .cuePanel .lyricTool {
+    flex: none;
+  }
+  .cuePanel .linePanel,
+  .cuePanel .proof {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .cuePanel .cueList {
+    flex: 1;
+    height: auto;
+  }
+  .cuePanel .proof:has(.rubyEditor) .cueList {
+    flex: 0 0 62px;
+    min-height: 0;
+  }
+  .cuePanel .rubyEditor {
+    min-height: 0;
+    flex: 1;
+    max-height: none;
+  }
+  .cuePanel .batchShift {
+    flex: none;
+    max-height: 36%;
+    overflow: auto;
+  }
+  .cuePanel .batchShift summary {
+    padding-bottom: 0;
+  }
+  .cuePanel .lyricTool:has(.workbench) {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .cuePanel:has(.workbench) .linePanel {
+    display: none;
+  }
+  .cuePanel .lyricActions {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+  .cuePanel .lyricActions button {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+}
+@media (min-width: 941px) and (min-height: 560px) and (max-height: 720px) {
+  .cuePanel .lyricTool {
+    margin: 4px 0;
+  }
+  .cuePanel .cueFilters,
+  .cuePanel .cueSearch {
+    margin-bottom: 3px;
+  }
+  .cuePanel .proof:has(.rubyEditor) .cueList {
+    flex-basis: 55px;
+  }
+}
+@media (max-width: 940px) {
+  .cuePanel .rubyEditor {
+    max-height: none;
+  }
+  .cuePanel .cueFilters button {
+    min-height: 36px;
+  }
+  .editingTime.practice {
+    gap: 10px;
+  }
+  .cuePanel .editorHeading strong svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .cuePanel .editorHeading {
+    gap: 3px;
+  }
+  .cuePanel .editorHeading strong {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .cuePanel .editorHeading small {
+    font-size: 11px;
+  }
+}
+.timelineNavigation {
+  display: contents;
+}
+.timelineToolbar .trackIndex,
+.timelineToolbar .lineDuration {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.timelineToolbar .trackIndex {
+  margin-inline: 3px;
+}
+.timelineToolbar .lineDuration {
+  margin-right: 8px;
+}
+.timelineToolbar .hearLine {
+  border-color: #276361;
+  background: #10373c;
+  color: var(--mint);
+}
+.timelineToolbar .zoomValue {
+  background: transparent;
+  border: none;
+  padding-inline: 2px;
+  min-width: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.timelineToolbar .zoomValue:disabled {
+  opacity: 0.8;
+}
+.timelineEditor .trackExtras:not([hidden]) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+}
+.trackExtras details {
+  min-width: 0;
+  max-width: 100%;
+}
+.trackExtras details[open] {
+  flex-basis: 100%;
+}
+.trackExtras summary {
+  font-size: 12px;
+  cursor: pointer;
+  min-height: 22px;
+  overflow-wrap: anywhere;
+}
+.trackExtras summary svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.trackExtras details[open] summary {
+  color: var(--mint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .trackExtras summary:hover {
+    color: var(--mint);
+  }
+}
+.trackExtras details[open] small {
+  display: block;
+  margin-block: 6px;
+}
+.trackExtras .audioSource {
+  color: var(--muted);
+}
+.laneNames[data-lane="line"] :nth-child(3),
+.inspector [data-lane="line"] {
+  color: var(--mint);
+}
+.laneNames[data-lane="char"] :nth-child(4),
+.inspector [data-lane="char"] {
+  color: #8ac9ff;
+}
+.laneNames[data-lane="kana"] :nth-child(5),
+.inspector [data-lane="kana"] {
+  color: #ffabcd;
+}
+.lane .clip.picked {
+  box-shadow: inset 0 -2px var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, var(--fill));
+}
+.chosenMarker {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+  border-left: 1px dashed #d7effc88;
+}
+.inspector time {
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.timelineEditor .inspector strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timelineEditor .inspector button,
+.timelineEditor .inspector input {
+  min-height: 32px;
+}
+.timelineEditor .inspector form input {
+  text-align: center;
+}
+.timelineEditor p[role="alert"] {
+  font-size: 13px;
+  margin: 0;
+}
+@media (min-width: 941px) and (min-height: 560px) and (max-height: 700px) {
+  .editingTime .trackGrid {
+    --lane-size: 28px;
+    --wave-size: 27px;
+    --ruler-size: 18px;
+  }
+  .practice.editingTime .timelineEditor {
+    gap: 4px 8px;
+  }
+  .editingTime .timelineEditor .inspector {
+    margin-top: 4px;
+  }
+  .timelineEditor .cueBar :is(button, input),
+  .timelineEditor .alignButton {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+}
+@media (max-width: 940px) {
+  .editingTime .timelineEditor {
+    padding: 10px;
+  }
+  .editingTime .timelineToolbar {
+    margin-bottom: 8px;
+  }
+  .timelineEditor .timelineToolbar strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .timelineToolbar .lineDuration {
+    display: none;
+  }
+  .editingTime .timelineEditor .cueBar button {
+    min-height: 38px;
+  }
+  .timelineEditor .inspector {
+    gap: 5px;
+  }
+  .timelineEditor .inspector strong {
+    flex-basis: 50%;
+  }
+  .timelineEditor .inspector time {
+    order: -1;
+  }
+  .timelineEditor .trackExtras {
+    margin-top: 8px;
+  }
+  .editingTime .timelineEditor .inspector form input {
+    width: 100px;
+  }
+}
+
+@media (min-width: 941px) and (min-height: 560px) and (max-height: 720px) {
+  .cuePanel .proof:has(.rubyEditor) .cueList {
+    flex-basis: 46px;
+  }
+  .proof:has(.rubyEditor) .cueRow {
+    min-height: 46px;
+    padding-block: 3px;
+  }
+  .cuePanel .rubyEditor {
+    padding: 4px 8px;
+    margin: 3px 0 0;
+  }
+  .cuePanel .rubyEditor form {
+    margin: 3px 0;
+  }
+  .cuePanel .rubyEditor input {
+    padding-block: 5px;
+  }
+  .cuePanel .cueTranslation {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .proof .cueRow {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+  .proof .cueRow .cueText {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .proof .cueRow em {
+    max-width: none;
+    grid-column: 1;
+  }
+  .proof .cueRow .cueActions {
+    grid-column: 2;
+  }
+  .proof .cueRow:not(.selected) .cueActions {
+    display: none;
+  }
+  .cuePanel .linePanel:has(.rubyEditor) .cueList {
+    height: 96px;
+  }
+}
+
+.timelineEditor .editorNotice {
+  color: var(--mint);
+  font-size: 13px;
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .editingTime .timelineToolbar {
+    gap: 4px;
+  }
+  .editingTime .timelineToolbar button {
+    padding-inline: 6px;
+  }
+  .editingTime .timelineNavigation {
+    display: flex;
+    align-items: center;
+    flex: 0 0 100%;
+    gap: 4px;
+    min-width: 0;
+  }
+  .editingTime .timelineNavigation strong {
+    min-width: 0;
+  }
+  .editingTime .timelineToolbar .hearLine {
+    flex: 1 0 80px;
+  }
+  .editingTime .timelineToolbar .zoomValue {
+    padding-inline: 0;
+    min-width: 24px;
+  }
+  .editingTime .timelineEditor .inspector {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .editingTime .inspector strong {
+    grid-column: span 2;
+    min-width: 0;
+  }
+  .editingTime .inspector time {
+    padding: 0;
+    font-size: 11px;
+  }
+  .editingTime .inspector :is(form, .primary, .primary + button) {
+    grid-column: span 2;
+  }
+  .editingTime .timelineEditor .inspector form {
+    gap: 3px;
+  }
+  .editingTime .timelineEditor .inspector form input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+  .editingTime .timelineEditor .inspector button {
+    padding-inline: 5px;
+  }
+  .timelineEditor .trackExtras summary {
+    min-height: 34px;
+  }
+  .timelineEditor .trackExtras .editorHelp,
+  .timelineEditor .trackExtras .audioSource {
+    margin: 0;
+    padding: 0;
+  }
+}

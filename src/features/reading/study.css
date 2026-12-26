@@ -1,0 +1,522 @@
+/* Keep the sentence and transport available while the reader or word detail scrolls. */
+.study {
+  --inset-x: clamp(16px, 1.65vw, 30px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.studyEmpty {
+  padding: var(--space-6);
+}
+.wordStrip {
+  display: none;
+}
+.studySentence {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 12px var(--inset-x) 16px;
+  background: linear-gradient(112deg, #142738, #122032 70%);
+  border-bottom: 1px solid var(--border);
+  max-height: 53%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  flex: none;
+}
+.studySentence > .link {
+  margin-bottom: 8px;
+}
+.studyNavigator,
+.sentenceActions,
+.readingJump,
+.wordStepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.studyNavigator button,
+.sentenceActions button,
+.readingJump button,
+.wordStepper button {
+  padding: 5px 10px;
+  min-height: var(--button-sm);
+  border-radius: var(--radius-sm);
+  gap: 6px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  white-space: nowrap;
+}
+.studyNavigator button:not(.sentenceIndex, .lockReading, .readTool),
+.wordStepper button {
+  width: var(--button-sm);
+  padding: 0;
+  border-color: var(--control-border);
+}
+.studyNavigator .sentenceIndex {
+  font-size: 14px;
+  gap: 12px;
+  padding-inline: 4px;
+}
+.sentenceIndex strong {
+  color: var(--foreground);
+}
+.sentenceIndex time {
+  font-size: 13px;
+}
+.studyNavigator .readTool {
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.studyNavigator .readTool:has(+ .readTool) {
+  margin-left: auto;
+}
+.studyNavigator .lockReading {
+  font-size: 13px;
+  color: var(--mint);
+}
+.studyNavigator .lockReading[aria-pressed="true"] {
+  color: var(--warning);
+  background: #3a3224;
+}
+.studySentence > :not(.sentenceText) {
+  flex: none;
+}
+.study .sentenceText {
+  min-height: 50px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+  margin-block: 12px 18px;
+}
+.study .sentenceText .sentenceTokens {
+  display: block;
+  padding: 0;
+  font: 600 clamp(25px, 2.1vw, 34px)/1.9 var(--font-ja);
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.study .sentenceText .sentenceTokens button {
+  display: inline-block;
+  padding: 0 2px;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  vertical-align: baseline;
+  border-radius: 6px;
+  transition: none;
+  transform: none;
+}
+.sentenceTokens rt {
+  color: #b6cddd;
+  font-size: 0.49em;
+  font-weight: 500;
+}
+.study .sentenceText .sentenceTokens button[aria-pressed="true"] {
+  background: #154248;
+  color: #77f4df;
+  box-shadow: inset 0 -2px var(--mint);
+}
+.sentenceTokens [aria-pressed="true"] rt {
+  color: #91edde;
+}
+.study .sentenceText .sentenceZh {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.6;
+  margin: 6px 0 0;
+  color: #c5d5e6;
+}
+.sentenceActions button {
+  min-height: 38px;
+  padding-inline: 13px;
+  border-color: #355066;
+  color: var(--foreground);
+}
+.sentenceActions button.listenLine {
+  color: #082a29;
+  background: var(--mint);
+  border-color: transparent;
+}
+.sentenceActions button[aria-pressed="true"],
+.wordCard button.replayWord {
+  background: var(--accent-soft);
+  color: var(--mint);
+  border-color: #2b716f;
+}
+.studySentence .readingWarning {
+  color: var(--warning);
+  margin-top: 8px;
+}
+.studyWorkspace {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.studyPages {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.studyPages[inert] {
+  visibility: hidden;
+}
+.readingJump {
+  flex: none;
+  gap: 12px;
+  padding: 7px var(--inset-x);
+  border-bottom: 1px solid var(--border);
+  background: #0d1825;
+}
+.readingJump button {
+  padding-inline: 4px;
+}
+.readingJump .readingHeading[aria-expanded="true"] {
+  color: var(--mint);
+}
+.readingJump .autoPause {
+  margin: 0 0 0 auto;
+}
+.studyContent,
+.study .termBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+.studyContent {
+  padding: 0 var(--inset-x) 16px;
+}
+.study .sentenceBody {
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--border);
+}
+.study :is(.grammarBody, .sentenceBody) p {
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.8;
+}
+.study :is(.grammarBody, .sentenceBody) p + p {
+  margin-top: 8px;
+}
+.study .readingGroup .readingHeading {
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 650;
+  padding: 11px 0;
+}
+.readingGroup .readingHeading svg {
+  color: var(--muted);
+}
+.readingGroup .wordFilters {
+  padding: 0 0 10px 2px;
+}
+.readingGroup .readingWord {
+  padding: 0;
+  border-color: #213244;
+}
+.readingGroup .wordLine .wordRow {
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  align-items: center;
+  padding: 10px 4px;
+  gap: 18px;
+  line-height: 1.5;
+  transition: none;
+  transform: none;
+}
+.readingGroup .wordRow span:last-child {
+  font-size: 15px;
+}
+.readingGroup .wordRow strong {
+  color: #e1eef9;
+  font-size: 19px;
+}
+.readingGroup .wordRow small {
+  color: var(--muted);
+}
+.wordLine .markTerm {
+  width: 42px;
+  min-height: 42px;
+}
+.study .wordCard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  overflow: hidden;
+  padding-inline: var(--inset-x);
+  outline: none;
+}
+.wordCard .termHeading {
+  gap: 6px;
+}
+.termHeading h2 {
+  flex: 1;
+  font-family: var(--font-ja);
+  max-height: 3em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.termHeading .wordStepper {
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.termHeading .wordStepper button {
+  padding: 0;
+}
+.study .termSense {
+  font-size: 16px;
+}
+.study .termSense strong {
+  font-weight: 600;
+}
+.study .termBody p {
+  font-size: 15px;
+}
+.study .wordCard .readDetail {
+  background: var(--inset);
+  border: none;
+}
+.study .wordCard .readBeats span {
+  min-width: 28px;
+  text-align: center;
+}
+.study .wordCard .replayWord[data-playing="true"] {
+  background: var(--mint);
+  color: #082a29;
+}
+.study .wordCard .termFooter {
+  justify-content: space-between;
+  margin: 0;
+}
+.study .termFooter button {
+  flex: none;
+  min-width: 120px;
+  padding-inline: 14px;
+}
+.study .termFooter button:disabled {
+  color: var(--mint);
+  background: var(--accent-soft);
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .study
+    :is(.studyNavigator, .sentenceActions, .wordStepper, .readingJump)
+    button:enabled:hover {
+    background: #22394c;
+    color: var(--foreground);
+  }
+  .study .sentenceActions button.listenLine:hover {
+    background: #70efdb;
+    color: #082a29;
+  }
+  .study .sentenceTokens button:not([aria-pressed="true"]):hover {
+    background: #1e3a49;
+    color: var(--mint);
+  }
+  .readingGroup .wordLine:hover {
+    background: #142535;
+  }
+  .readingGroup .wordLine:hover strong {
+    color: var(--mint);
+  }
+}
+@media (min-width: 941px) and (max-height: 740px) {
+  .studySentence {
+    padding-block: 8px 10px;
+  }
+  .study .sentenceText {
+    margin-block: 7px 10px;
+  }
+  .wordCard .termHeading,
+  .study .wordCard .termFooter {
+    padding-block: 7px;
+  }
+}
+@container (max-width: 570px) {
+  .studyNavigator .readTool span {
+    display: none;
+  }
+  .studyNavigator .readTool {
+    width: var(--button-sm);
+    border-color: var(--control-border);
+  }
+}
+@container (max-width: 415px) {
+  .studyNavigator .lockReading span {
+    display: none;
+  }
+}
+@container (max-width: 334px) {
+  .studyNavigator .sentenceIndex time {
+    display: none;
+  }
+  .study .studyNavigator button {
+    min-width: 36px;
+  }
+  .study .studyNavigator .sentenceIndex {
+    padding-inline: 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 940px) {
+  .study {
+    --inset-x: 14px;
+  }
+  .study .wordStrip {
+    display: flex;
+    position: relative;
+    align-items: center;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+  .wordStrip button {
+    flex: none;
+    border: 0;
+    border-radius: 0;
+    padding: 4px;
+    min-height: 44px;
+    background: none;
+    font: 500 17px var(--font-ja);
+    transition: none;
+    transform: none;
+  }
+  .wordStrip button[aria-pressed="true"] {
+    color: var(--mint);
+    box-shadow: inset 0 -2px var(--mint);
+  }
+  .study .wordCard .termHeading > button,
+  .study .wordStepper button {
+    width: 44px;
+    height: 44px;
+  }
+  .study .wordCard .termHeading {
+    padding: 4px 0;
+  }
+  .studySentence {
+    max-height: 57%;
+    padding-block: 8px 10px;
+  }
+  .study .sentenceText {
+    margin-block: 8px 12px;
+  }
+  .study .sentenceText .sentenceTokens {
+    font-size: 23px;
+  }
+  .study .sentenceText .sentenceTokens button {
+    padding-inline: 3px;
+  }
+  .studyPages[inert] {
+    visibility: visible;
+  }
+  .study .wordCard {
+    position: fixed;
+    z-index: 60;
+    inset: auto 0 env(safe-area-inset-bottom);
+    margin: auto;
+    width: min(100%, 520px);
+    height: min(
+      60dvh,
+      calc(
+        100dvh - var(--header-height) - min(53vw, 38.25dvh) - 12px -
+          env(safe-area-inset-bottom)
+      )
+    );
+    border: 1px solid #395367;
+    border-radius: 18px 18px 0 0;
+    box-shadow:
+      0 -12px 42px #03091570,
+      0 0 0 100vmax #03091255;
+  }
+  .study .wordCard .termHeading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  .termHeading h2 {
+    font-size: 20px;
+    gap: 4px 8px;
+  }
+  .study .termFooter small {
+    flex: 1;
+    font-size: 12px;
+  }
+  .study .termFooter button {
+    min-height: 44px;
+  }
+  .study .wordStepper button,
+  .studyNavigator button,
+  .sentenceActions button,
+  .study .wordCard .termHeading > button,
+  .study .wordCard .dictionaryLinks > button {
+    min-width: 40px;
+    min-height: 42px;
+  }
+  .study .sentenceActions button {
+    padding-inline: 8px;
+    min-height: 42px;
+  }
+  .study .wordCard .termFooter {
+    flex-wrap: nowrap;
+  }
+  .study .readingJump {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .study .readingJump .autoPause {
+    font-size: 12px;
+  }
+  .study .sentenceActions,
+  .studyNavigator {
+    gap: 4px;
+  }
+  .study .studyNavigator button {
+    padding-inline: 5px;
+  }
+  .study .wordStepper span {
+    display: none;
+  }
+  .readingGroup .wordLine .wordRow {
+    gap: 8px;
+  }
+}
+@media (max-width: 940px) and (max-height: 540px) {
+  .study .wordCard {
+    height: 96dvh;
+  }
+}
+@media (max-width: 760px) {
+  .learningRoom .stage:not(.ktv) .playbackButtons > * {
+    padding-inline: 4px;
+  }
+  .practice.learningRoom .stage:not(.ktv) .playerExtras button {
+    min-width: 36px;
+  }
+  .practice.learningRoom > aside.panel {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .study .sentenceActions button {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .study .wordCard .termHeading h2 {
+    font-size: 18px;
+  }
+  .study .wordCard .termHeading .tag {
+    display: none;
+  }
+}

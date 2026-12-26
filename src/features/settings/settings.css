@@ -1,0 +1,247 @@
+dialog.settingsDialog {
+  width: min(534px, 94vw);
+  scroll-padding-top: 144px;
+}
+/* Keep tabs under the pointer when switching between the form and the
+   longer shortcut list. The native dialog remains the scroll container. */
+dialog.settingsDialog[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(620px, 90dvh);
+}
+.settingsDialog > .modalHeading {
+  flex: none;
+}
+.settingsDialog[open] > :is(.settingsForm, .readingSettings) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.settingsDialog[open] > :is(.settingsForm, .readingSettings) > .modalActions {
+  margin-top: auto;
+}
+.settingsDialog > .modalHeading {
+  padding-bottom: 16px;
+}
+.settingsDialog .prefTabs {
+  display: flex;
+  width: 100%;
+  margin: 8px 0 0;
+  gap: 4px;
+}
+.settingsDialog .prefTabs button {
+  flex: 1;
+  min-height: 38px;
+  font-size: 14px;
+  padding: 6px;
+}
+.settingsDialog .prefStatus,
+.prefStatus > div,
+.readingSettings label,
+.shortcutGuide dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.prefStatus > div svg,
+.settingsDialog .prefNote svg {
+  color: var(--mint);
+}
+.prefStatus small {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.prefStatus small[data-configured="true"] {
+  color: var(--mint);
+  background: var(--accent-soft);
+}
+.settingsDialog .settingsForm {
+  gap: 17px;
+}
+.settingsDialog .settingsForm select {
+  min-height: 46px;
+}
+.secretControl > div {
+  position: relative;
+  margin-top: 5px;
+}
+.settingsDialog form .secretControl input[name="secret"] {
+  margin: 0;
+  padding-right: 50px;
+  min-height: 46px;
+}
+.secretControl button {
+  position: absolute;
+  inset: 3px 3px 3px auto;
+  width: 40px;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.secretControl button:disabled {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .secretControl button:hover {
+    background: var(--control-hover);
+  }
+}
+.prefPrivacy {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--inset);
+}
+.settingsDialog .remember {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--foreground);
+  cursor: pointer;
+  font-weight: 550;
+}
+.settingsDialog .remember input {
+  margin: 0;
+  flex: none;
+}
+.prefPrivacy p,
+.settingsDialog .prefNote {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.prefPrivacy p {
+  margin: 6px 0 0 26px;
+}
+.settingsDialog .prefNote {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.settingsDialog .prefNote svg {
+  margin-top: 2px;
+  width: 16px;
+}
+.settingsForm .modalActions .clearProfile {
+  background: transparent;
+  color: #ffadb6;
+  border-color: transparent;
+  margin-right: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .settingsForm .modalActions .clearProfile:hover {
+    background: #432534;
+  }
+}
+.readingSettings fieldset {
+  border: 0;
+  min-width: 0;
+  margin: 20px 0 12px;
+  padding: 0;
+}
+.readingSettings legend,
+.shortcutGuide h3 {
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+}
+.readingSettings label {
+  min-height: 48px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.readingSettings label + label,
+.shortcutGuide dl > div + div {
+  border-top: 1px solid var(--border);
+}
+.readingSettings input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  cursor: pointer;
+  border-radius: 30px;
+  width: 39px;
+  height: 23px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  background: #30445b;
+}
+.readingSettings input::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  top: 3px;
+  left: 3px;
+  border-radius: 50%;
+  background: #d2e3f1;
+}
+.readingSettings input:checked {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.readingSettings input:checked::after {
+  transform: translateX(16px);
+  background: #043c38;
+}
+.shortcutGuide section {
+  margin-top: 22px;
+}
+.shortcutGuide h3,
+.shortcutGuide dl,
+.shortcutGuide dd {
+  margin: 0;
+}
+.shortcutGuide dl > div {
+  min-height: 44px;
+  font-size: 14px;
+}
+.shortcutGuide kbd {
+  font: 13px var(--font-ui);
+  color: #d6e9f4;
+  padding: 3px 8px;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+}
+.shortcutGuide dd {
+  flex: none;
+}
+@media (max-width: 600px) {
+  .settingsDialog .prefTabs button {
+    padding-inline: 3px;
+    min-height: 42px;
+    font-size: 13px;
+  }
+  .settingsDialog .settingsForm {
+    gap: 14px;
+  }
+  .prefPrivacy {
+    padding: 12px;
+  }
+  .prefPrivacy p {
+    margin-left: 0;
+  }
+  .settingsDialog .modalActions button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .shortcutGuide kbd {
+    font-size: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .readingSettings input[type="checkbox"] {
+    appearance: auto;
+  }
+  .readingSettings input::after {
+    display: none;
+  }
+}

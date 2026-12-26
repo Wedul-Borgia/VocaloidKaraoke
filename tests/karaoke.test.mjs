@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseTimed, serialize, shift } from "../lyrics.ts";
-import { timings } from "../karaoke.ts";
-import { empty } from "../model.ts";
+import { parseTimed, serialize, shift } from "../src/domain/lyrics/lyrics.ts";
+import { timings } from "../src/domain/lyrics/karaoke.ts";
+import { empty } from "../src/domain/model.ts";
 test("普通歌词按读音长度分配时间", () => {
   const line = { ...empty(1000), jp: "空が", b: 4000 };
   assert.deepEqual(

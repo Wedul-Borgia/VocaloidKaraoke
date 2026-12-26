@@ -5,7 +5,14 @@ let tokenizer;
 function read(text) {
   const words = tokenizer
     .tokenize(text)
-    .map((t) => [t.surface_form, t.reading || ""]);
+    .map((t) => [
+      t.surface_form,
+      t.reading || "",
+      t.basic_form || t.surface_form,
+      t.pos || "",
+      t.conjugated_form || "",
+      t.conjugated_type || "",
+    ]);
   self.postMessage({ text, words });
 }
 self.onmessage = ({ data }) => (tokenizer ? read(data) : queue.push(data));

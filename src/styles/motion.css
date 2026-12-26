@@ -1,0 +1,167 @@
+/* Interface feedback only. Caption timing, playback and drag geometry live
+   with their features and must not inherit delays from a page transition. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :where(html:not([data-keyboard])) {
+    :where(button, .btn, .link):not(:disabled) {
+      transition:
+        color var(--fast) ease,
+        background-color var(--fast) ease,
+        border-color var(--fast) ease,
+        box-shadow var(--fast) ease;
+    }
+    /* Only standalone actions compress. Lyrics, time controls and text
+       selections keep their exact pointer coordinates. */
+    :is(
+      .uiButton,
+      .modalActions button,
+      .reviewActions button,
+      .heroActions button,
+      .ratingChoices button
+    ):enabled {
+      transition-property:
+        color, background-color, border-color, box-shadow, scale;
+      transition-duration:
+        var(--fast), var(--fast), var(--fast), var(--fast), var(--press);
+      transition-timing-function: ease, ease, ease, ease, var(--ease-out);
+      &:active {
+        scale: 0.97;
+      }
+    }
+
+    .bar nav::after,
+    .collectionTabs::after,
+    .segmented::before {
+      transition:
+        transform var(--enter) var(--ease-out),
+        opacity var(--fast) ease;
+    }
+    .reviewList summary,
+    .cueRow,
+    .songEntry {
+      transition:
+        background-color var(--fast) ease,
+        border-color var(--fast) ease;
+    }
+    .reviewList summary > svg,
+    .readingHeading svg,
+    .readingSettings input::after {
+      transition: transform var(--fast) var(--ease-out);
+    }
+    .readingSettings input,
+    .searchField {
+      transition:
+        background-color var(--fast) ease,
+        border-color var(--fast) ease,
+        box-shadow var(--fast) ease;
+    }
+
+    /* Starting styles apply once on insertion, never when the input device
+       changes or the playhead refreshes the parent component. */
+    main[data-screen]:not([data-screen="4"])
+      > :is(.hero, .homeColumns, .pageHeading, .catalogToolbar, .panel),
+    .reviewSpace > .reviewBar,
+    .roomTop {
+      transition:
+        opacity var(--enter) var(--ease-out),
+        transform var(--enter) var(--ease-out);
+      @starting-style {
+        opacity: 0.55;
+        transform: translateY(4px);
+      }
+    }
+    .reviewBody,
+    .settingsDialog :is(.readingSettings, .settingsForm, .shortcutGuide),
+    .cuePanel .rubyEditor {
+      transition: opacity var(--fast) var(--ease-out);
+      @starting-style {
+        opacity: 0.65;
+      }
+    }
+    :is(
+      .appModal[open],
+      .confirmBox,
+      .songFinder[data-state="open"],
+      .uiHint,
+      .analysisDialog[open],
+      .alignDialog[open]
+    ) {
+      transition:
+        opacity var(--fast) var(--ease-out),
+        transform var(--enter) var(--ease-out);
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.97);
+      }
+    }
+    .uiHint {
+      transform-origin: var(--radix-tooltip-content-transform-origin);
+    }
+    .songFinder[data-state="open"],
+    .uiHint {
+      transition-duration: var(--fast);
+    }
+    dialog::backdrop,
+    .confirmShade,
+    .playerOptions:popover-open {
+      transition: opacity var(--fast) var(--ease-out);
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    @media (max-width: 600px) {
+      dialog.appModal[open] {
+        transition:
+          opacity var(--fast) var(--ease-out),
+          transform var(--enter) var(--ease-drawer);
+        @starting-style {
+          opacity: 0.5;
+          transform: translateY(30px);
+        }
+      }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .panel > .song .cover,
+      .panel > .song > svg {
+        transition: transform var(--enter) var(--ease-out);
+      }
+      .panel > .song:hover .cover {
+        transform: scale(1.04);
+      }
+      .panel > .song:hover > svg {
+        transform: translateX(3px);
+      }
+    }
+  }
+  .skeletonBar {
+    animation: pulseBar 1.35s ease-in-out infinite alternate;
+  }
+}
+
+/* Keep touch feedback visible without depending on emulated :hover. */
+@media (hover: none) {
+  :is(button:enabled, .btn, summary):active {
+    opacity: 0.78;
+  }
+}
+@media (forced-colors: active) {
+  :is(.segmented, .collectionTabs) button[aria-pressed="true"],
+  .bar nav button[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .segmented::before,
+  .collectionTabs::after,
+  .bar nav::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  [data-sonner-toaster] [data-sonner-toast] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+html[data-keyboard] [data-sonner-toaster] [data-sonner-toast] {
+  transition: none !important;
+  animation: none !important;
+}

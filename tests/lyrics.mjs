@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseTimed } from "../lyrics.ts";
+import { parseTimed } from "../src/domain/lyrics/lyrics.ts";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -44,6 +44,8 @@ try {
     await click("搜索");
     await p.locator(".results button").first().click();
     assert.equal(await p.locator(".results button").count(), 1);
+    assert.equal(await p.getByRole("button", { name: "生成 LRC" }).count(), 0);
+    await click("编辑模式");
     await click("生成 LRC");
     await p.getByLabel("歌词文本").fill("あ\nい\nう");
     await p.getByLabel("结束时间").fill("00:12");
@@ -65,16 +67,72 @@ try {
     );
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     await click("加入当前版本");
-    assert.equal(await p.locator(".list button").count(), 5);
-    await p.getByText(/已加入 2 句歌词/).waitFor();
+    await p.getByText(/已加入 3 句歌词/).waitFor();
+    assert.equal(await p.locator(".cueTime").count(), 3);
+    await click("撤销");
+    assert.equal(await p.locator(".cueTime").first().innerText(), "00:00.000");
+    await click("重做");
+    assert.equal(await p.locator(".cueTime").first().innerText(), "00:01.000");
     await p.reload();
     await click("继续练习");
-    assert.equal(await p.locator(".list button").count(), 5);
+    await p.locator(".list button").first().waitFor();
+    assert.equal(await p.locator(".list button").count(), 3);
     await p
       .locator(".lyricTool input[type=file]")
       .setInputFiles(await file.path());
     await p.locator(".results button").first().waitFor();
+    const overwrite = p.getByLabel(/覆盖当前版本的旧歌词/);
+    assert(await overwrite.isChecked());
+    await overwrite.uncheck();
     assert(await p.getByRole("button", { name: "加入当前版本" }).isDisabled());
+    await p.getByLabel("偏移秒数").fill("0.4");
+    await click("加入当前版本");
+    await p.getByText(/已加入 3 句歌词/).waitFor();
+    assert.equal(await p.locator(".list button").count(), 6);
+    await p
+      .locator(".lyricTool input[type=file]")
+      .setInputFiles(await file.path());
+    assert(await overwrite.isChecked());
+    await p.getByLabel("偏移秒数").fill("0.8");
+    await click("加入当前版本");
+    await p.getByText(/已覆盖旧歌词/).waitFor();
+    assert.equal(await p.locator(".list button").count(), 3);
+    await p.reload();
+    await click("继续练习");
+    await p.locator(".list button").first().waitFor();
+    assert.equal(await p.locator(".list button").count(), 3);
+    await click("导出 LRC");
+    const [original] = await Promise.all([
+      p.waitForEvent("download"),
+      click("原文 LRC"),
+    ]);
+    assert.equal(
+      parseTimed(await readFile(await original.path(), "utf8")).length,
+      3,
+    );
+    await click("我的曲库");
+    await click("添加歌曲");
+    await p.locator("[name=name]").fill("空白测试");
+    await p.locator("[name=url]").fill("https://youtu.be/12345678901");
+    await click("保存");
+    await p.locator(".lyricTool input[type=file]").setInputFiles({
+      name: "plain.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("空\n海"),
+    });
+    await p.getByLabel("歌词文本").waitFor();
+    assert.equal(await p.getByLabel("歌词文本").inputValue(), "空\n海");
+    assert.equal(await p.locator(".cueTime").count(), 0);
+    await click("当前进度设为起点");
+    await p.getByLabel("结束时间").fill("00:10");
+    await click("生成预览");
+    await click("加入当前版本");
+    await p.locator(".cueTime").nth(1).waitFor();
+    assert.equal(await p.locator(".cueTime").nth(1).innerText(), "00:05.000");
+    await click("撤销");
+    assert.equal(await p.locator(".cueTime").count(), 0);
+    await click("重做");
+    assert.equal(await p.locator(".cueTime").count(), 2);
     console.log(
       "PASS search, generation, download, merge, refresh, duplicate protection",
     );

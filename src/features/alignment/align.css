@@ -1,0 +1,272 @@
+.needAudio,
+.captureStatus {
+  display: grid;
+  gap: 14px;
+}
+.needAudio p {
+  margin: 0;
+}
+.captureStatus progress {
+  width: 100%;
+  accent-color: var(--mint);
+}
+.alignButton {
+  border-color: #21847f;
+  background: #123d41;
+  color: var(--mint);
+  font-size: 13px;
+  padding: 7px 12px;
+  float: right;
+  margin: 3px 0 7px;
+}
+.timelineEditor .audioSource {
+  min-height: 38px;
+  padding: 6px 0;
+  margin: 5px 0;
+}
+.alignDialog {
+  width: min(940px, 95vw);
+  padding: 20px;
+}
+.alignDialog[open] {
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.alignDialog button,
+.alignDialog select {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.alignDialog button:disabled,
+.alignButton:disabled {
+  opacity: 0.48;
+}
+.alignDialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--mint);
+}
+.alignHeading,
+.alignControls,
+.alignActions,
+.alignAudition,
+.alignDialog label,
+.alignCues {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.alignHeading strong {
+  flex: 1;
+  font-size: 19px;
+}
+.alignHeading > svg {
+  color: var(--mint);
+}
+.alignControls {
+  gap: 12px 18px;
+  font-size: 13px;
+}
+.alignDialog label {
+  cursor: pointer;
+}
+.alignActions {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.alignActions small {
+  flex: 1;
+  min-width: 135px;
+}
+.alignList {
+  overflow: auto;
+  min-height: 76px;
+  background: #091522;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  scrollbar-width: thin;
+}
+.alignRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 197px minmax(105px, 155px) 148px;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  border-left: 3px solid transparent;
+}
+.alignRow + .alignRow {
+  border-top: 1px solid var(--border);
+}
+.alignRow label {
+  flex-wrap: nowrap;
+  overflow-wrap: anywhere;
+}
+.alignRow input {
+  flex: none;
+}
+.alignRow.proposed {
+  border-left-color: var(--mint);
+}
+.alignRow.conflict {
+  border-left-color: #ff799c;
+}
+.alignRow.conflict small {
+  color: #ff99b4;
+}
+.alignCompare time,
+.alignCues time {
+  display: block;
+  color: #91a7bc;
+  font:
+    12px/1.7 Consolas,
+    monospace;
+}
+.proposed .alignCompare time:last-child {
+  color: var(--mint);
+}
+.alignAudition {
+  gap: 4px;
+}
+.alignAudition button {
+  padding: 6px 7px;
+  gap: 4px;
+}
+.alignAudition svg {
+  width: 13px;
+  height: 13px;
+}
+.alignCues {
+  grid-column: 1/-1;
+  padding-left: 24px;
+  gap: 4px;
+}
+.alignCues span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #132c40;
+  color: #c8e8ff;
+  font-size: 13px;
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+@media (max-width: 790px) {
+  .alignRow {
+    grid-template-columns: 1fr 1fr;
+  }
+  .alignRow label,
+  .alignCompare,
+  .alignAudition,
+  .alignRow small {
+    grid-column: 1/-1;
+  }
+  .alignDialog {
+    padding: 14px;
+  }
+  .alignControls {
+    gap: 7px;
+  }
+  .alignDialog[open] {
+    gap: 9px;
+  }
+  .alignCues {
+    padding-left: 0;
+  }
+}
+
+.alignHeading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.alignPhase {
+  color: var(--mint);
+  font-size: 13px;
+  margin-right: 5px;
+}
+.alignDialog .audioInfo {
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.alignDialog .alignControls {
+  background: #0b1826;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.alignReview,
+.alignViews,
+.alignSelection {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.alignReview {
+  justify-content: space-between;
+  gap: 8px;
+}
+.alignViews button,
+.alignSelection button {
+  font-size: 12px;
+  padding: 7px 9px;
+}
+.alignViews button {
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+}
+.alignViews span {
+  font-variant-numeric: tabular-nums;
+}
+.alignViews [aria-pressed="true"],
+.alignAudition [aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--accent-soft);
+  border-color: #266461;
+}
+.alignList p {
+  padding: 0 14px;
+  color: var(--muted);
+}
+.alignCompare time span {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  margin-right: 6px;
+}
+.alignRow label {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.alignRow small {
+  line-height: 1.6;
+}
+.alignRow:has([aria-pressed="true"]) {
+  background: #103038;
+}
+.alignRow.conflict {
+  background: #311f30;
+}
+.alignRow .alignAudition {
+  flex-wrap: nowrap;
+}
+.alignDialog .alignActions small {
+  line-height: 1.7;
+}
+@media (max-width: 790px) {
+  .alignDialog .alignViews button {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .alignDialog .alignControls {
+    padding: 8px;
+  }
+  .alignDialog .alignList {
+    min-height: 130px;
+  }
+}

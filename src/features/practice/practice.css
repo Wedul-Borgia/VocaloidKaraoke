@@ -1,0 +1,810 @@
+.practice.singingRoom > aside.panel {
+  --inset-x: clamp(14px, 1.4vw, 24px);
+  padding: 0;
+}
+.singingRoom aside > :is(details, .lyricTool, .drillNotice) {
+  margin-inline: var(--inset-x);
+}
+.practiceHeading {
+  padding: 16px var(--inset-x) 0;
+  margin: 0;
+  gap: 6px;
+}
+.practiceHeading h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  margin: 0;
+}
+.practiceHeading h3 svg {
+  color: var(--mint);
+}
+.practiceHeading .ratedCount {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.practiceHeading button {
+  font-size: 13px;
+  padding: 7px 10px;
+  color: var(--mint);
+  gap: 6px;
+  white-space: nowrap;
+}
+.practiceHeading button:disabled {
+  color: var(--muted);
+  background: none;
+  cursor: default;
+}
+.drillNotice {
+  color: var(--mint);
+  display: block;
+  margin-block: 6px 0;
+}
+.singingRoom .lyricTool {
+  margin-block: 10px;
+}
+.singingRoom .lyricActions button:not([aria-expanded="true"]) {
+  background: var(--surface);
+  color: var(--muted);
+  border-color: transparent;
+}
+.singingRoom .lyricActions button {
+  min-height: 34px;
+  padding-block: 6px;
+}
+.followBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px var(--inset-x);
+  font-variant-numeric: tabular-nums;
+  background: var(--inset);
+  border-block: 1px solid var(--border);
+}
+.followBar small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.followBar .link {
+  font-size: 13px;
+  padding: 5px 2px;
+  color: var(--mint);
+}
+.followBar .link[aria-pressed="false"] {
+  color: var(--warning);
+}
+.singingRoom .list {
+  overflow-anchor: none;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  max-height: clamp(220px, 39dvh, 490px);
+  overscroll-behavior: contain;
+}
+.singingRoom .list .song {
+  padding: 12px var(--inset-x);
+  border-radius: 0;
+  gap: 16px;
+  font-weight: 500;
+  color: #d1deec;
+  transform: none;
+  transition: none;
+}
+.singingRoom .list .song.active {
+  background: linear-gradient(90deg, #164048, #12323c 85%);
+  box-shadow: inset 3px 0 var(--mint);
+  color: var(--foreground);
+}
+.singingRoom .list .active > small:first-child {
+  color: var(--mint);
+}
+.singingRoom .lineJapanese {
+  font-size: clamp(17px, 1.32vw, 21px);
+  line-height: 1.75;
+}
+.singingRoom .lineTranslation {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.singingRoom .list .song .lineMark {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--level);
+}
+.lineMark[data-level="0"],
+.ratingChoices button:first-child {
+  --level: var(--warning);
+}
+.lineMark[data-level="1"],
+.ratingChoices button:nth-child(2) {
+  --level: #9fbfff;
+}
+.lineMark[data-level="2"],
+.ratingChoices button:last-child {
+  --level: var(--mint);
+}
+.lineRating {
+  padding: 14px var(--inset-x) 16px;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(120deg, #15283a, #101e2e);
+}
+.ratingTarget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ratingTarget > div {
+  flex: 1;
+  min-width: 0;
+}
+.ratingTarget small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ratingTarget strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.45;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ratingTarget button {
+  background: var(--accent-soft);
+  color: var(--mint);
+  border-color: #2b716f;
+  font-size: 14px;
+  padding: 9px 12px;
+  gap: 6px;
+}
+.ratingChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ratingChoices button {
+  padding: 8px 4px;
+  min-height: 42px;
+  gap: 6px;
+  font-size: 14px;
+}
+.ratingChoices button svg {
+  color: var(--level);
+  width: 16px;
+}
+.ratingChoices button[aria-pressed="true"] {
+  color: var(--level);
+  border-color: var(--level);
+  background: color-mix(in srgb, var(--level) 16%, var(--inset));
+}
+.stage .playerCaptions.dualCaptions {
+  --preview-opacity: 0.62;
+  --caption-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-size: clamp(30px, 2.25vw, 34px);
+  height: calc(5em + 12px);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  padding: 4px 10px 8px;
+  overflow: clip;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(#0c1725, #102031);
+}
+.learningRoom .stage .dualCaptions {
+  --preview-opacity: 0.72;
+  font-size: clamp(26px, 2vw, 30px);
+}
+.dualCaptions .captionSlot,
+.dualCaptions .captionCue {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.dualCaptions .captionSlot {
+  position: relative;
+}
+.dualCaptions .captionSlot.preview {
+  translate: 0 100%;
+  scale: 0.84;
+  opacity: var(--preview-opacity);
+}
+.dualCaptions .captionSlot.leaving {
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .dualCaptions .captionSlot.current {
+    transition:
+      translate 280ms cubic-bezier(0.28, 0.82, 0.24, 1),
+      scale 220ms var(--caption-ease),
+      opacity 220ms var(--caption-ease);
+  }
+  .dualCaptions .captionSlot.leaving {
+    animation: caption-out 150ms ease-out;
+  }
+}
+@keyframes caption-out {
+  from {
+    translate: 0 0;
+    opacity: 1;
+  }
+  to {
+    translate: 0 -100%;
+    opacity: 0;
+  }
+}
+.dualCaptions [data-offset] {
+  display: inline-block;
+  white-space: pre;
+}
+.dualCaptions :is(.jpCaption, .nextCaption, .pastCaption) {
+  font-size: clamp(15px, calc(94cqw / var(--glyphs)), 1em);
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-top: 0.64em;
+  line-height: 1.18;
+}
+.dualCaptions .translation {
+  font-size: clamp(13px, calc(96cqw / var(--length)), clamp(14px, 0.6em, 19px));
+  position: relative;
+}
+.dualCaptions :is(.jpCaption, .nextCaption, .pastCaption, .translation) {
+  flex: none;
+  overflow-y: hidden;
+  padding-bottom: 22px;
+  margin-bottom: -22px;
+}
+.dualCaptions .captionCue {
+  align-items: center;
+  color: inherit;
+  font-size: 1em;
+  font-weight: 600;
+}
+.dualCaptions .captionCue .ktvRest {
+  line-height: 1.25;
+}
+
+.dualCaptions .loopCue {
+  color: var(--muted);
+  grid-row: 2;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  font-size: 14px;
+  align-items: center;
+}
+@media (max-width: 940px), (max-height: 660px) {
+  .practice .stage .playerCaptions.dualCaptions {
+    font-size: clamp(20px, 5.55vw, 24px);
+    height: calc(5em + 18px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .singingRoom .lyricActions button:enabled:hover,
+  .singingRoom .list .song:not(.active):hover {
+    background: #1b3042;
+    color: var(--foreground);
+  }
+  .ratingChoices button:enabled:hover {
+    border-color: var(--level);
+    color: var(--level);
+  }
+  .ratingTarget button:enabled:hover {
+    background: #1e5052;
+  }
+}
+@media (min-width: 941px) and (max-height: 740px) {
+  .practiceHeading {
+    padding-top: 9px;
+  }
+  .lineRating {
+    padding-block: 9px;
+  }
+  .ratingTarget {
+    margin-bottom: 7px;
+  }
+  .ratingTarget strong {
+    font-size: 16px;
+    margin-top: 0;
+  }
+  .singingRoom .lyricTool {
+    margin-block: 6px;
+  }
+  .singingRoom .list .song {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 940px) {
+  .lineRating {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .ratingChoices button,
+  .ratingTarget button,
+  .followBar button {
+    min-height: 44px;
+  }
+  .singingRoom .list .song {
+    padding-block: 10px;
+    gap: 10px;
+  }
+  .singingRoom .lyricActions button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 380px), (min-width: 941px) and (max-width: 1060px) {
+  .practiceHeading h3 svg,
+  .practiceHeading button svg {
+    display: none;
+  }
+  .practiceHeading h3 {
+    gap: 5px;
+  }
+  .practiceHeading .ratedCount {
+    font-size: 12px;
+  }
+  .ratingChoices button {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  body:has(.roomTop) {
+    --header-height: calc(54px + var(--safe-top));
+  }
+  body:has(.roomTop) .siteHeader .bar {
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  body:has(.roomTop) .bar .logo {
+    font-size: 0;
+    gap: 0;
+    letter-spacing: 0;
+  }
+  body:has(.roomTop) .bar nav {
+    flex: 1;
+    justify-content: space-evenly;
+  }
+  body:has(.roomTop) .bar nav button {
+    min-width: 0;
+    font-size: 12px;
+  }
+  body:has(.roomTop) .bar nav svg {
+    display: none;
+  }
+  body:has(.roomTop) .headerActions {
+    gap: 4px;
+  }
+  .wrap:has(.roomTop) {
+    padding-top: 8px;
+  }
+  .wrap:has(.roomTop) .roomTop {
+    margin: 0 0 8px;
+    gap: 4px 8px;
+  }
+  .wrap:has(.roomTop) .roomTop h2 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .roomTop ~ .practice {
+    margin-top: 8px;
+  }
+}
+.stage:not(.ktv) .transport .playbackButtons {
+  gap: 6px;
+  margin: 8px 0;
+}
+.stage:not(.ktv) .playbackButtons > * {
+  min-height: 41px;
+  padding: 8px 12px;
+}
+.stage:not(.ktv) .playbackButtons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.editorHelp summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .editorHelp summary:hover {
+    color: var(--mint);
+  }
+}
+.playerOptions {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: #edf5ff;
+  padding: 0 14px;
+  box-shadow:
+    0 12px 36px #02070dcc,
+    0 0 0 1px #72e6ff12;
+  background: #101e2dfc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 13px;
+  min-width: 0;
+}
+.playerOptions > * {
+  margin: 0;
+  padding: 9px 0;
+}
+.playerOptions > * + * {
+  border-top: 1px solid var(--border);
+}
+.captionOptions,
+.sourceInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.playerOptions small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.playerOptions .tools {
+  gap: 6px;
+  margin: 6px 0;
+}
+.playerOptions .tools:last-child {
+  margin-bottom: 0;
+}
+.playerOptions .tools:empty {
+  display: none;
+}
+.playerOptions .tools button {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.playerOptions .syncAdjust input {
+  margin: 0;
+  padding: 4px 0;
+}
+.playerOptions .syncAdjust small {
+  line-height: 1.5;
+}
+.playerOptions .syncAdjust small[role="status"]:empty {
+  display: none;
+}
+.playerOptions .syncAdjust .tools:last-child {
+  min-height: 33px;
+}
+.playerOptions .syncAdjust .tools:last-child:not(:has(button)) {
+  min-height: 20px;
+}
+.playerOptions .syncAdjust .tools:last-child small {
+  font-size: 12px;
+}
+.playerOptions .biliSync {
+  margin: 5px 0;
+}
+.playerOptions .syncAdjust {
+  margin: 0;
+}
+.playerOptions summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.playerOptions details[open] summary {
+  color: var(--mint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .playerOptions summary:hover {
+    color: var(--mint);
+  }
+}
+.keyGuide div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.keyGuide span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.keyGuide kbd {
+  min-width: 44px;
+  border-radius: 6px;
+  text-align: center;
+  padding: 3px;
+  background: #19293a;
+  border: 1px solid var(--border);
+}
+.sourceInfo .link {
+  font-size: 13px;
+  padding: 0;
+}
+.editorHelp {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.captionToggles {
+  display: flex;
+  gap: 4px;
+}
+.captionToggles button {
+  padding: 4px 10px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.stage:not(.ktv) .playbackButtons .playerExtras {
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin-left: auto;
+}
+.playerExtras button {
+  padding: 8px 11px;
+}
+.lyricContext {
+  display: none;
+}
+@media (min-width: 941px) {
+  .practice.learningRoom {
+    grid-template-columns: minmax(380px, 44fr) minmax(460px, 56fr);
+    gap: clamp(14px, 1.5vw, 26px);
+  }
+}
+@media (min-width: 941px) and (min-height: 560px) {
+  .practice.learningRoom > section:first-child:not(:has(.ktv)) {
+    display: flex;
+    flex-direction: column;
+    container-type: size;
+  }
+  .learningRoom .stage:not(.ktv) {
+    min-height: 0;
+    flex-shrink: 1;
+  }
+  @container (min-height: 565px) and (max-aspect-ratio: 1/1) {
+    .lyricContext {
+      display: grid;
+      margin-top: var(--space-4);
+      flex: none;
+      padding: var(--space-2) 0;
+      border-top: 1px solid var(--border);
+    }
+    .lyricContext button {
+      padding: 6px 12px;
+      gap: 18px;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      justify-content: flex-start;
+    }
+    .lyricContext span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lyricContext time {
+      font-size: 13px;
+    }
+    .lyricContext button[aria-current] {
+      background: var(--surface);
+      color: var(--mint);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .lyricContext button:hover {
+        background: var(--surface);
+        color: var(--mint);
+      }
+    }
+  }
+}
+@media (min-width: 941px) {
+  .singingRoom {
+    align-items: start;
+  }
+  .singingRoom > section {
+    position: sticky;
+    top: calc(var(--header-height) + 10px);
+    min-width: 0;
+  }
+}
+@media (max-width: 760px) {
+  .practice .stage:not(.ktv) .playbackButtons > * {
+    flex: auto;
+    min-height: 44px;
+    padding: 8px 9px;
+    gap: 4px;
+  }
+  .practice .stage:not(.ktv) .playbackButtons button[aria-label="上一句"],
+  .practice .stage:not(.ktv) .playbackButtons button[aria-label="下一句"] {
+    min-width: 42px;
+  }
+  .practice .stage:not(.ktv) .playbackButtons .playerExtras {
+    flex: 0 0 auto;
+    padding: 0;
+  }
+  .practice .stage:not(.ktv) .playbackButtons .playerExtras button {
+    padding: 7px;
+    min-width: 40px;
+  }
+  .practice .stage:not(.ktv) .playbackButtons > * {
+    padding-inline: 6px;
+  }
+  .practiceHeading {
+    gap: 4px;
+  }
+  .practiceHeading h3 {
+    font-size: 16px;
+  }
+  .practiceHeading button {
+    padding: 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 940px) and (min-height: 590px) {
+  .practice.singingRoom {
+    display: block;
+  }
+  .singingRoom > section,
+  .singingRoom .stage:not(.ktv):not(:fullscreen) {
+    display: contents;
+  }
+  .singingRoom .stage:not(.ktv):not(:fullscreen) > .screen {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 3;
+    width: min(100%, 62dvh);
+    margin: auto;
+    box-shadow: 0 0 0 100vmax #08111c;
+    clip-path: inset(0 -100vmax);
+  }
+}
+
+/* Keep the desktop player in view and scroll only the active work area. */
+@media (min-width: 941px) and (min-height: 560px) {
+  main.wrap:has(> .roomTop) {
+    height: calc(100dvh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+  }
+  .roomTop.row {
+    margin: 0 0 12px;
+    flex: none;
+  }
+  .roomTop h2 {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .roomTop ~ .practice:not(:fullscreen) {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .practice > section:first-child:not(:has(.ktv)) {
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    position: static;
+  }
+  .practice > section:first-child > .stage:not(.ktv):not(:fullscreen) {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+  .practice .stage:not(.ktv):not(:fullscreen) > .screen {
+    width: 100%;
+    min-height: 0;
+    flex: 0 1 auto;
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  .practice .stage:not(.ktv) > :is(.transport, .lyrics) {
+    flex: none;
+  }
+  .roomTop ~ .practice > aside.panel {
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  .roomTop ~ .learningRoom.practice > aside.panel {
+    overflow: hidden;
+  }
+  .practice.singingRoom > aside {
+    display: flex;
+    flex-direction: column;
+  }
+  .practice.singingRoom > aside > :not(.list) {
+    flex: none;
+  }
+  .practice.singingRoom .list {
+    flex: 1;
+    min-height: 132px;
+    max-height: none;
+  }
+  .roomTop ~ .practice.editingTime:has(> .timelineEditor) {
+    gap: 10px;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .practice.editingTime .timelineEditor {
+    min-height: 0;
+    max-height: min(42dvh, 410px);
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  .practice.editingTime .stage:not(.ktv) > .screen {
+    max-height: none;
+  }
+  .practice.editingTime .timelineEditor:has(#editorTracks:not([hidden])) {
+    padding-block: 8px;
+  }
+}
+@media (min-width: 941px) and (min-height: 560px) and (max-height: 900px) {
+  .editingTime .trackGrid {
+    --ruler-size: 22px;
+    --wave-size: 34px;
+    --lane-size: 34px;
+  }
+  .practice.editingTime .timelineEditor {
+    max-height: clamp(184px, calc(100dvh - 418px), min(40dvh, 326px));
+  }
+}
+
+@media (min-width: 941px) and (min-height: 560px) {
+  .practice.editingTime .timelineEditor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    align-items: center;
+  }
+  .timelineEditor > :not(.cueBar:first-child, .alignButton) {
+    grid-column: 1/-1;
+  }
+  .timelineEditor > .alignButton {
+    margin: 0;
+  }
+  .timelineEditor > .cueBar:first-child strong {
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .timelineEditor > .trackExtras .audioSource {
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .practice.editingTime .timelineEditor .editorHelp {
+    margin: 0;
+  }
+  .practice.editingTime .stage:not(.ktv) .transport .tools {
+    margin: 2px 0;
+  }
+  .practice.editingTime .stage:not(.ktv) .transport .tools > * {
+    min-height: 34px;
+    padding-block: 5px;
+  }
+}

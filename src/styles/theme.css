@@ -1,0 +1,130 @@
+/* Load utilities without Preflight. The timeline and media controls own their reset. */
+@layer theme,utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+@source "../components";
+@source "../screens";
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--mint);
+  --color-primary-foreground: #032b28;
+  --color-secondary: var(--control-bg);
+  --color-muted-foreground: var(--muted);
+  --color-popover: var(--panel);
+  --color-destructive: #ff91a8;
+  --color-ring: var(--mint);
+  --color-border: var(--border);
+}
+:root {
+  --background: #080f19;
+  --foreground: #eff6fa;
+  --panel: #101a28;
+  --surface: #162334;
+  --inset: #0b1521;
+  --border: #26384b;
+  --mint: #39e5cf;
+  --muted: #a8bacc;
+  --warning: #f3c875;
+  --danger: #ff7585;
+  --accent-soft: #14383e;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --button-sm: 32px;
+  --button-md: 40px;
+  --button-lg: 44px;
+  --font-ja:
+    "Yu Gothic UI", "Hiragino Sans", "Meiryo", "Noto Sans JP", sans-serif;
+  --font-ui: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --press: 100ms;
+  --fast: 150ms;
+  --enter: 200ms;
+}
+::selection {
+  color: var(--foreground);
+  background: #17645f;
+}
+:where(input, textarea, [contenteditable]) {
+  caret-color: var(--mint);
+}
+:where(time, .timeline, .sampleTiming, .studyNavigator, .wordStepper) {
+  font-variant-numeric: tabular-nums;
+}
+:where([lang="ja"]) {
+  font-family: var(--font-ja);
+}
+:where([lang="zh"], [lang="zh-CN"]) {
+  font-family: var(--font-ui);
+}
+@media (forced-colors: none) {
+  :root {
+    scrollbar-color: #41556b var(--inset);
+  }
+}
+.uiButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--button-md);
+  border-radius: var(--radius);
+  padding: 9px 15px;
+  font-weight: 600;
+}
+.uiButton[data-variant="primary"] {
+  background: var(--mint);
+  border-color: transparent;
+  color: #032b28;
+}
+.uiButton[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+}
+.uiButton[data-variant="destructive"] {
+  background: #542735;
+  border-color: #a34861;
+  color: #ffccda;
+}
+.uiButton[data-size="icon"] {
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  flex: none;
+}
+.uiButton[data-size="lg"] {
+  min-height: 50px;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .uiButton[data-variant="primary"]:hover:not(:disabled) {
+    background: #83f5e5;
+  }
+  .uiButton[data-variant="ghost"]:hover:not(:disabled) {
+    background: #ffffff0e;
+  }
+  .uiButton[data-variant="destructive"]:hover:not(:disabled) {
+    background: #733248;
+  }
+}
+.uiHint {
+  z-index: 1500;
+  border: 1px solid var(--control-border);
+  box-shadow: 0 6px 22px #02091369;
+  pointer-events: none;
+}
+.skeletonBar {
+  height: 12px;
+  background: #213449;
+  border-radius: 6px;
+}

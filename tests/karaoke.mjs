@@ -7,13 +7,11 @@ try {
     p.getByRole("button", { name, exact: true }).first().click();
   await p.goto("http://127.0.0.1:5173/");
   await click("开始练习");
-  await p
-    .locator(".lyricTool input[type=file]")
-    .setInputFiles({
-      name: "demo.lrc",
-      mimeType: "text/plain",
-      buffer: Buffer.from("[00:01]約束 契り 初夏の風がつつむ\n[00:04]カナだけ"),
-    });
+  await p.locator(".lyricTool input[type=file]").setInputFiles({
+    name: "demo.lrc",
+    mimeType: "text/plain",
+    buffer: Buffer.from("[00:01]約束 契り 初夏の風がつつむ\n[00:04]カナだけ"),
+  });
   await click("加入当前版本");
   await p.getByText(/已加入 2 句/).waitFor();
   const seek = async (ms) => {
@@ -34,7 +32,7 @@ try {
   };
   const colors = () =>
     p
-      .locator(".lyrics .sung-char")
+      .locator(".jpCaption .sung-char")
       .evaluateAll((els) =>
         els.map((el) => getComputedStyle(el).backgroundPositionX),
       );
@@ -56,6 +54,7 @@ try {
   await click("暂停");
   assert.equal((await colors())[0], "0%");
   await click("循环");
+  await click("暂停");
   await seek(3950);
   await click("播放");
   await p.waitForFunction(
@@ -63,6 +62,7 @@ try {
   );
   await click("暂停");
   assert.equal((await colors()).at(-1), "100%");
+  await click("播放器设置");
   await click("假名");
   await seek(2450);
   assert.equal((await colors())[0], "0%");

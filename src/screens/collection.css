@@ -1,0 +1,846 @@
+/* Home */
+.hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(332px, 38dvh, 428px);
+  padding: clamp(28px, 2.5vw, 42px) 4.4%;
+  overflow: hidden;
+  border-radius: 22px;
+  background-color: #0d1a29;
+}
+.heroCover {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 74%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      #091626 0%,
+      #091626f5 26%,
+      #091626ab 44%,
+      #09162608 76%
+    ),
+    linear-gradient(0deg, #04091399, transparent 32%);
+  box-shadow: inset 0 0 0 1px #97c4e124;
+  border-radius: inherit;
+}
+.heroInfo {
+  width: min(64%, 730px);
+  min-width: 0;
+}
+.heroInfo h1 {
+  font-size: clamp(34px, 3.6vw, 58px);
+  margin: 12px 0 7px;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  letter-spacing: 0.01em;
+}
+.heroInfo .eyebrow {
+  letter-spacing: 0.04em;
+  gap: 8px;
+}
+.heroInfo time {
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.heroInfo .meta {
+  font-size: 15px;
+  color: #cad7e6;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.heroInfo .meta span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.heroInfo .meta span + span {
+  flex-shrink: 0;
+  max-width: 50%;
+}
+.heroInfo .meta span + span::before {
+  content: "·";
+  padding: 0 10px;
+  color: #9cafc1;
+}
+.heroExcerpt {
+  margin-top: 22px;
+  border-left: 2px solid var(--mint);
+  padding-left: 14px;
+}
+.heroExcerpt strong,
+.heroExcerpt span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 5px #091323;
+}
+.heroExcerpt strong {
+  font-size: clamp(19px, 1.65vw, 25px);
+  font-weight: 600;
+}
+.heroExcerpt span {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #c4d4e5;
+}
+.heroActions,
+.heroSource,
+.homeLinks,
+.reviewSummary,
+.noReview,
+.entryActions,
+.versionActions,
+.libraryState {
+  display: flex;
+  align-items: center;
+}
+.heroActions {
+  gap: 12px;
+  margin-top: 24px;
+}
+.heroActions .uiButton {
+  min-width: 134px;
+}
+.heroActions .uiButton:not(.primary) {
+  background: #152738e8;
+  border-color: #4d6278;
+}
+.heroSource {
+  position: absolute;
+  bottom: 22px;
+  right: 28px;
+  gap: 8px;
+  font-size: 13px;
+  color: #f5f9ff;
+  text-shadow: 0 1px 4px #030814;
+}
+.heroSource svg {
+  width: 16px;
+}
+.homeColumns {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(18px, 2vw, 34px);
+  margin-top: 24px;
+}
+.homeColumns .row {
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.homeColumns h2 {
+  font-size: 20px;
+  gap: 8px;
+}
+.homeLinks {
+  gap: 18px;
+}
+.homeColumns .row .link {
+  min-height: 38px;
+  font-size: 13px;
+}
+.reviewSummary {
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: #a1c8ff;
+  font-variant-numeric: tabular-nums;
+}
+.reviewSummary span:first-child,
+.reviewCount {
+  color: var(--warning);
+}
+.homeReviews .song {
+  gap: 12px;
+  padding: 16px 0;
+}
+.homeReviews .song strong,
+.homeReviews .song small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.homeReviews .song strong {
+  font: 600 17px/1.5 var(--font-ja);
+}
+.homeReviews .song .stamp {
+  color: var(--mint);
+  background: var(--accent-soft);
+}
+.noReview {
+  padding: 22px 0;
+  gap: 16px;
+  min-height: 112px;
+}
+.noReview > svg {
+  width: 24px;
+  height: 24px;
+  color: #85a2b8;
+}
+.noReview strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.noReview p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 5px 0 0;
+}
+
+/* Library search and task filters */
+.catalogToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+@media (min-width: 941px) and (min-height: 640px) {
+  .catalogToolbar {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 4;
+    background: var(--background);
+    padding-top: 12px;
+    margin-top: 8px;
+  }
+  .catalogList .songEntry,
+  .albumGrid .songEntry {
+    scroll-margin-top: 120px;
+  }
+}
+.catalogToolbar .libraryFilters {
+  margin: 0;
+  gap: 10px;
+}
+.catalogToolbar .searchField {
+  min-width: 0;
+}
+.libraryFilters select {
+  padding-inline: 14px;
+}
+.collectionTabs {
+  position: relative;
+  display: flex;
+  gap: clamp(12px, 2.2vw, 38px);
+}
+.collectionTabs button {
+  position: relative;
+  min-height: 47px;
+  gap: 8px;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+  color: var(--muted);
+  white-space: nowrap;
+  transform: none;
+}
+.collectionTabs button span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.collectionTabs button[aria-pressed="true"] {
+  color: var(--mint);
+}
+.collectionTabs::after {
+  transform-origin: left;
+  transform: var(--selection);
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 64px;
+  height: 2px;
+  background: var(--mint);
+}
+.catalogToolbar + .resultLine {
+  margin-bottom: 12px;
+}
+.catalogList,
+.panel.recentList {
+  padding-inline: 0;
+}
+.songEntry {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+}
+.songEntry + .songEntry {
+  border-top: 1px solid var(--border);
+}
+.songEntry .song {
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+  flex: 1;
+  gap: 18px;
+  padding: 16px 20px;
+  transform: none;
+}
+.songEntry .song:focus-visible {
+  outline-offset: -3px;
+}
+.songEntry .cover {
+  height: 70px;
+  width: 104px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.recordArt {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    132deg,
+    hsl(var(--tone) 42% 54%),
+    hsl(calc(var(--tone) + 48) 44% 29%) 70%,
+    #162334
+  );
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.recordArt::before {
+  content: "";
+  position: absolute;
+  height: 137%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      #101722 0 2%,
+      hsl(var(--tone) 72% 75%) 2.5% 19%,
+      #091421 19.5% 23%,
+      transparent 24%
+    ),
+    conic-gradient(
+      from 18deg,
+      transparent,
+      #91aed452 10%,
+      transparent 22%,
+      transparent 50%,
+      #dccaff42 62%,
+      transparent 72%
+    ),
+    repeating-radial-gradient(#151d2e 0 1px, #0a1220 2px 3px);
+  box-shadow: 0 5px 20px #08152585;
+}
+.songEntry .grow :is(strong, small),
+.songVersion {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.songEntry .grow strong {
+  margin-bottom: 3px;
+  font-size: 17px;
+}
+.songVersion {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #92afc3;
+}
+.songVersion time {
+  margin-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.songEntry .songState {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.versionProgress {
+  display: grid;
+  gap: 7px 10px;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  min-width: 0;
+  width: clamp(165px, 18vw, 260px);
+  margin-right: 4vw;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.ratingTrack {
+  background: #283c51;
+  display: block;
+  border-radius: 4px;
+  height: 4px;
+  grid-area: 2/1/3/-1;
+  overflow: hidden;
+}
+.ratingTrack > span {
+  display: block;
+  background: var(--mint);
+  height: 100%;
+  border-radius: inherit;
+}
+.reviewCount {
+  white-space: nowrap;
+}
+.entryActions {
+  gap: 10px;
+  padding-right: 16px;
+  justify-content: flex-end;
+}
+.catalogList .entryActions {
+  width: 164px;
+}
+.entryActions .link {
+  white-space: nowrap;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.entryActions .link svg {
+  width: 18px;
+}
+.entryActions .manageEntry {
+  min-width: 40px;
+}
+.recentList .songEntry .cover {
+  width: 78px;
+  height: 66px;
+}
+.recentList .versionProgress {
+  width: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 12px;
+}
+.recentList .ratingTrack {
+  width: 100%;
+}
+.recentList .songState {
+  display: none;
+}
+.recentList .songEntry .song {
+  padding-right: 8px;
+}
+.recentList .entryActions:empty {
+  padding: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .songEntry:hover {
+    background: #152638;
+  }
+  .entryActions .link:hover,
+  .heroActions .uiButton:not(.primary):hover {
+    color: var(--mint);
+    background: #20384a;
+  }
+  .collectionTabs button:hover {
+    color: var(--foreground);
+  }
+}
+
+/* Same buttons and focus order in both views. */
+main > .panel.albumGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+  overflow: visible;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.albumGrid .songEntry {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.albumGrid .songEntry:focus-within {
+  border-color: var(--mint);
+}
+.albumGrid .songEntry .song {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  position: relative;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.albumGrid .songEntry .cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border-radius: 0;
+}
+.albumGrid .song .grow {
+  padding: 14px 15px 0;
+  max-width: 100%;
+}
+.albumGrid .songState {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  box-shadow: 0 1px 6px #0005;
+}
+.albumGrid .versionProgress {
+  align-self: end;
+  width: 100%;
+  margin: 0;
+  padding: 14px 15px;
+}
+.albumGrid .entryActions {
+  justify-content: space-between;
+  padding: 2px 8px;
+  border-top: 1px solid var(--border);
+}
+.albumGrid .entryActions .manageEntry {
+  margin-left: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .albumGrid .songEntry:hover {
+    border-color: #438589;
+  }
+}
+.collectionManager .libraryState {
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 0 20px;
+}
+.libraryState select {
+  min-width: 132px;
+}
+.collectionManager .versionHeading {
+  margin-bottom: 6px;
+  min-height: 42px;
+}
+.libraryVersion {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.libraryVersion:last-child {
+  padding-bottom: 0;
+}
+.libraryVersion strong {
+  overflow-wrap: anywhere;
+}
+.libraryVersion small {
+  margin-left: 12px;
+}
+.libraryVersion .versionProgress {
+  width: 100%;
+  margin: 10px 0;
+}
+.versionActions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.versionActions button {
+  min-height: 40px;
+  padding: 6px 12px;
+}
+.versionActions button.link {
+  margin-left: auto;
+  padding: 4px;
+}
+
+@media (max-width: 1060px) {
+  .homeColumns {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .recentList .versionProgress {
+    display: none;
+  }
+  .songEntry .song {
+    padding: 14px;
+    gap: 12px;
+  }
+  .versionProgress {
+    margin-right: 0;
+  }
+  .catalogList .entryActions {
+    width: auto;
+    padding-right: 10px;
+    gap: 2px;
+  }
+  .catalogList .entryActions .readSong span {
+    display: none;
+  }
+  .songEntry .cover {
+    width: 78px;
+    height: 64px;
+  }
+}
+@media (max-width: 800px) {
+  .heroInfo {
+    width: 84%;
+  }
+  .homeColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recentList .versionProgress {
+    display: flex;
+  }
+  .catalogList .song {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .catalogList .cover {
+    width: 72px;
+    height: 64px;
+    grid-row: span 2;
+  }
+  .catalogList .versionProgress {
+    display: flex;
+    width: auto;
+    font-size: 12px;
+    grid-column: 2/-1;
+  }
+  .catalogList .songState {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .catalogList .ratingTrack {
+    display: none;
+  }
+  .entryActions .link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 100px 20px 22px;
+    align-items: flex-end;
+    background-position: 68% center;
+    border-radius: var(--radius-lg);
+  }
+  .heroCover {
+    width: 100%;
+  }
+  .hero::before {
+    background: linear-gradient(
+      0deg,
+      #091421 0%,
+      #091426dc 45%,
+      #07122660 85%,
+      #0915270a
+    );
+  }
+  .heroSource {
+    inset: 14px 16px auto auto;
+    font-size: 12px;
+    background: #081421b8;
+    border-radius: 8px;
+    padding: 6px 9px;
+  }
+  .heroInfo {
+    width: 100%;
+  }
+  .heroInfo h1 {
+    font-size: 30px;
+    margin: 8px 0 5px;
+  }
+  .heroInfo .meta {
+    font-size: 13px;
+  }
+  .heroInfo .eyebrow {
+    font-size: 13px;
+    text-shadow: 0 1px 5px #081425;
+  }
+  .heroExcerpt {
+    margin-top: 16px;
+    padding-left: 10px;
+  }
+  .heroExcerpt strong {
+    font-size: 18px;
+  }
+  .heroActions {
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .heroActions .uiButton {
+    font-size: 14px;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 5px;
+    gap: 6px;
+  }
+  .homeColumns {
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .homeColumns h2 {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .homeLinks {
+    gap: 10px;
+  }
+  .homeColumns .row .link {
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .homeColumns .row {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .collectionTabs {
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .collectionTabs::after {
+    bottom: 0;
+  }
+  .collectionTabs button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .collectionTabs button span {
+    font-size: 12px;
+  }
+  .catalogToolbar {
+    margin: 12px 0 8px;
+    gap: 4px;
+  }
+  .catalogToolbar + .resultLine {
+    margin-bottom: 8px;
+  }
+  .catalogToolbar .libraryFilters {
+    gap: 6px;
+  }
+  .libraryFilters select {
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .songEntry .song {
+    padding: 12px;
+    gap: 10px;
+  }
+  .songEntry .grow strong {
+    font-size: 15px;
+  }
+  .songEntry .grow small {
+    font-size: 12px;
+  }
+  .recentList .versionProgress {
+    display: none;
+  }
+  .recentList .songEntry .cover {
+    width: 58px;
+    height: 58px;
+  }
+  .recentList .entryActions {
+    padding-right: 6px;
+  }
+  .catalogList .songEntry {
+    display: block;
+  }
+  .catalogList .song {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 6px 10px;
+  }
+  .catalogList .cover {
+    grid-row: 1;
+    width: 64px;
+    height: 62px;
+  }
+  .catalogList .songState {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .catalogList .versionProgress {
+    min-height: 36px;
+    grid-column: 1/-1;
+    padding-right: 96px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .catalogList .entryActions {
+    position: absolute;
+    bottom: 8px;
+    right: 0;
+    gap: 4px;
+    padding-right: 6px;
+  }
+  .catalogList .entryActions .manageEntry span {
+    display: none;
+  }
+  .catalogList .entryActions .readSong {
+    width: 40px;
+  }
+  main > .panel.albumGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .albumGrid .song .grow {
+    padding: 10px 10px 0;
+  }
+  .albumGrid .versionProgress {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .albumGrid .ratingTrack {
+    order: 2;
+    width: 100%;
+  }
+  .albumGrid .songState {
+    font-size: 11px;
+    top: 6px;
+    right: 6px;
+    padding: 4px 7px;
+  }
+  .albumGrid .entryActions {
+    padding: 0 4px;
+    gap: 0;
+  }
+  .albumGrid .entryActions .readSong {
+    min-width: 40px;
+  }
+  .albumGrid .readSong span {
+    display: none;
+  }
+  .albumGrid .manageEntry {
+    font-size: 11px;
+    padding: 3px 4px;
+  }
+  .versionActions button {
+    padding: 6px 8px;
+    font-size: 13px;
+    gap: 4px;
+  }
+}

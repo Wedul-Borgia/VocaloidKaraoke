@@ -17,6 +17,10 @@ try {
           console.log(r.failure());
       });
       await page.goto("http://127.0.0.1:5173/");
+      await page
+        .getByRole("navigation")
+        .getByText("我的曲库", { exact: true })
+        .click();
       await page.getByText("添加歌曲", { exact: true }).click();
       await page.locator("[name=url]").fill(url);
       await page.locator("[name=name]").fill("示例");
@@ -37,10 +41,13 @@ try {
         await page.waitForFunction(
           () => document.querySelector(".timeline input")?.value > 300,
         );
-        await page.getByText("记时间点", { exact: true }).click();
+        await page.getByRole("button", { name: "编辑模式" }).click();
+        await page.getByRole("button", { name: "新增首句" }).click();
+        await page.locator("[name=jp]").fill("テスト");
         await page.locator("[name=a]").fill("00:01");
         await page.locator("[name=b]").fill("00:04");
-        await page.getByText("保存记录", { exact: true }).click();
+        await page.getByText("保存新句", { exact: true }).click();
+        await page.getByRole("button", { name: "练歌模式" }).click();
         await page.getByText("循环", { exact: true }).click();
         if ((await page.locator(".stage .primary").innerText()) === "播放")
           await page.locator(".stage .primary").click();
@@ -58,7 +65,14 @@ try {
           el.muted = true;
           el.play().catch(() => {});
         });
-        await page.waitForTimeout(3500);
+        const frame = page
+          .frames()
+          .find((f) => f.url().startsWith("https://player.bilibili.com/"));
+        await frame.waitForFunction(
+          () => document.querySelector("video")?.currentTime > 0,
+          undefined,
+          { timeout: 30000 },
+        );
         const seconds = await video.evaluate((el) => el.currentTime);
         if (seconds <= 0) throw Error("Bilibili playback failed");
         console.log("Bili time", seconds);

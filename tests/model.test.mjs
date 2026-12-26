@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { videoKey, clock, time, validate, lrc, sample } from "../model.ts";
+import { videoKey, clock, time, validate, lrc, sample } from "../src/domain/model.ts";
 test("B站分 P 与 YouTube 地址", () => {
   assert.equal(
     videoKey("https://www.bilibili.com/video/BV1234567890/?p=3"),
@@ -33,4 +33,17 @@ test("导入校验", () => {
   assert.throws(() => validate({ version: 1, songs: [s, s] }));
   s.versions[0].url = "javascript:void(0)";
   assert.throws(() => validate({ version: 1, songs: [s] }));
+});
+test("校准可选并限定为 ±5000 整数毫秒", () => {
+  const data = { version: 1, songs: [sample()] };
+  const version = data.songs[0].versions[0];
+  assert.doesNotThrow(() => validate(data));
+  for (const value of [-5000, 0, 800, 5000]) {
+    version.lyricLeadMs = value;
+    assert.equal(validate(data)[0].versions[0].lyricLeadMs, value);
+  }
+  for (const value of [-5001, 5001, 1.5, "800", null]) {
+    version.lyricLeadMs = value;
+    assert.throws(() => validate(data));
+  }
 });

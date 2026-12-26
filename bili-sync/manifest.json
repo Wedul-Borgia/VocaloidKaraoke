@@ -1,16 +1,12 @@
 {
   "manifest_version": 3,
   "name": "うたノート · B 站歌词同步",
-  "version": "1.0.0",
-  "description": "仅在本机练歌页内同步哔哩哔哩播放器时间与歌词。",
+  "version": "1.5.0",
+  "description": "在本机练歌页同步歌词、控制播放，按需读取当前视频的音轨用于本地对齐。",
   "content_scripts": [
     {
-      "matches": [
-        "https://player.bilibili.com/player.html*"
-      ],
-      "js": [
-        "sync.js"
-      ],
+      "matches": ["https://player.bilibili.com/player.html*"],
+      "js": ["sync.js", "audio.js"],
       "all_frames": true,
       "run_at": "document_start"
     }
