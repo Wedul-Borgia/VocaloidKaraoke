@@ -62,9 +62,19 @@ function youtube() {
     document.head.append(script);
   }));
 }
+type SampleSeries = {
+  pass: number;
+  count: number;
+  onPass: (pass: number) => void;
+};
 export type Control = {
   videoSource: () => import("../alignment/video-audio.ts").VideoSource;
-  sample: (start: number, end: number, rewind?: boolean) => boolean;
+  sample: (
+    start: number,
+    end: number,
+    rewind?: boolean,
+    series?: SampleSeries,
+  ) => boolean;
   stopSample: () => void;
   toggle: () => void;
   jump: (t: number, play?: boolean) => void;
@@ -262,10 +272,20 @@ export function Player({
     started: boolean;
     requested: number;
     rewind: boolean;
+    series?: SampleSeries;
+    timer?: number;
   } | null>(null);
+  useEffect(
+    () => () => {
+      window.clearTimeout(sampleRange.current?.timer);
+      sampleRange.current = null;
+    },
+    [v.key],
+  );
   function sync(ms: number) {
     const segment = sampleRange.current;
     if (segment) {
+      if (segment.timer !== undefined) return;
       if (ms >= segment.start - 100 && ms < segment.end) segment.started = true;
       // Short segments can finish between two iframe progress reports.
       if (
@@ -274,6 +294,28 @@ export function Player({
           ms - segment.end < 300 ||
           performance.now() - segment.requested > 1000)
       ) {
+        const { series } = segment;
+        if (series && series.pass < series.count) {
+          // Keep the gap part of the current sample so any normal stop, seek,
+          // or word switch cancels the next pass as well.
+          segment.timer = window.setTimeout(() => {
+            if (sampleRange.current !== segment) return;
+            sampleRange.current = null;
+            const next = { ...series, pass: series.pass + 1 };
+            if (
+              controller.current?.sample(
+                segment.start,
+                segment.end,
+                segment.rewind,
+                next,
+              )
+            ) {
+              series.onPass(next.pass);
+            } else onSampleEnd?.();
+          }, 400);
+          pauseMedia();
+          return;
+        }
         pause();
         if (segment.rewind) return seek(segment.start, false);
       }
@@ -290,6 +332,7 @@ export function Player({
   }
   function clearSample() {
     if (!sampleRange.current) return;
+    window.clearTimeout(sampleRange.current.timer);
     sampleRange.current = null;
     onSampleEnd?.();
   }
@@ -305,6 +348,9 @@ export function Player({
   }
   function pause() {
     clearSample();
+    pauseMedia();
+  }
+  function pauseMedia() {
     if (bili) {
       biliRef.current?.pause();
       return;
@@ -323,8 +369,10 @@ export function Player({
     }
   }
   function toggle() {
-    if (playing) pause();
-    else if (bili) biliRef.current?.resume();
+    if (playing) return pause();
+    // Starting normal playback during a gap supersedes the queued pass.
+    clearSample();
+    if (bili) biliRef.current?.resume();
     else if (demo) void playDemo();
     else api.current?.playVideo();
   }
@@ -421,13 +469,14 @@ export function Player({
     stopSample: () => {
       if (sampleRange.current) pause();
     },
-    sample: (start, end, rewind = false) => {
+    sample: (start, end, rewind = false, series) => {
       if (!(ready || biliState) || end <= start) return false;
       seek(start, true);
       const segment = {
         start,
         end,
         started: demo,
+        series,
         rewind,
         requested: performance.now(),
       };

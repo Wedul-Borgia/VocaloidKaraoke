@@ -89,6 +89,10 @@ function start() {
   };
   return w;
 }
+// A mode change remounts the editor but does not invalidate the worker cache.
+export function cachedTokens(text: string) {
+  return cache.get(text);
+}
 export function readTokens(text: string): Promise<Token[]> {
   if (!text || failed || cache.has(text))
     return Promise.resolve(cache.get(text) ?? []);

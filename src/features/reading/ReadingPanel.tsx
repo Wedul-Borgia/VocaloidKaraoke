@@ -1,7 +1,8 @@
 import type { useReadingLayout } from "../settings/reading-layout";
 import { useConfirm } from "@/components/ui/confirm";
-import { useEffect, useState, useRef } from "react";
-import { Volume2, Search, Bookmark, ChevronDown } from "lucide-react";
+import { useEffect, useState, useRef, type ComponentProps } from "react";
+import { WordDetail } from "./WordDetail";
+import { Search, Bookmark, ChevronDown } from "lucide-react";
 import {
   clock,
   type Line,
@@ -18,11 +19,17 @@ import {
 import "./reading.css";
 import { WordRangeEditor } from "./WordRangeEditor";
 
+import {
+  PreviewButtons,
+  useWordClip,
+  type Preview,
+  type ListenKind,
+} from "./WordPreview";
 export type ReadingProps = {
   songs: Song[];
   songId: string;
   enter: (v: Version, l: Line) => void;
-  listen: (a: number, b: number) => boolean;
+  listen: (a: number, b: number, kind?: ListenKind) => boolean;
   duration: number;
 };
 
@@ -79,9 +86,12 @@ function Examples({
   );
 }
 
-export function WordTools({
+export function WordCard({
+  detail,
   replay,
-  playing,
+  preview,
+  stopSample,
+  timing,
   line,
   tokens,
   token,
@@ -91,7 +101,13 @@ export function WordTools({
   ...props
 }: ReadingProps & {
   replay: number;
-  playing: boolean;
+  preview: Preview;
+  stopSample: () => void;
+  timing?: { a: number; b: number };
+  detail: Omit<
+    ComponentProps<typeof WordDetail>,
+    "token" | "tokens" | "children" | "controls"
+  >;
   line: Line;
   tokens: Token[];
   token: Token;
@@ -101,92 +117,95 @@ export function WordTools({
 }) {
   const [error, warn] = useState("");
   const duration = props.duration;
-  const mediaTime = (ms: number) =>
-    Math.max(0, Math.min(duration || Infinity, ms - lead));
-  const offset = tokens
-    .slice(0, tokens.indexOf(token))
-    .reduce((n, t) => n + t[0].length, 0);
-  const phrase = phrases(line, tokens, duration ? duration + lead : 0).find(
-    (p) => p.from <= offset && p.to > offset,
-  );
+  const row = useWordClip(line, tokens, token, duration, lead);
   const attempted = useRef<number | null>(null);
-  function play() {
-    if (!phrase) return;
-    const start = mediaTime(phrase.start),
-      end = mediaTime(phrase.end);
-    if (end > start)
-      warn(
-        props.listen(start, end) ? "" : "请先加载视频，B 站需连接播放器扩展。",
-      );
+  const series = typeof preview === "object" ? preview : null;
+  function play(kind: ListenKind = "word") {
+    if (
+      (kind === "repeat" && series) ||
+      (kind === "line" && preview === "line")
+    ) {
+      stopSample();
+      return;
+    }
+    const range =
+      kind === "line" ? timing : row && { a: row.start, b: row.end };
+    if (!range || range.b <= range.a) return;
+    warn(
+      props.listen(range.a, range.b, kind)
+        ? ""
+        : "请先加载视频，B 站需连接播放器扩展。",
+    );
   }
   useEffect(() => {
     if (attempted.current === replay) return;
     attempted.current = replay;
     play();
   }, [replay]);
-  if (!phrase) return null;
-  const row = {
-    ...phrase,
-    start: mediaTime(phrase.start),
-    end: mediaTime(phrase.end),
-  };
-  const { beats, tips } = pronunciation(row.reading);
+  const { beats, tips } = pronunciation(row?.reading ?? "");
+  const valid = !!row && row.end > row.start;
   return (
-    <section className="readDetail">
-      {row.surface !== token[0] && (
-        <b lang="ja">
-          词组 · {row.surface}　{row.reading}
-        </b>
-      )}
-      {row.reading && /^[ぁ-んー]+$/.test(row.reading) && (
-        <div className="readBeats" lang="ja">
-          {beats.map((beat, i) => (
-            <span key={i}>{beat}</span>
-          ))}
-          <small lang="zh">{beats.length} 拍</small>
-        </div>
-      )}
-      {tips.map((t) => (
-        <small key={t}>{t}</small>
-      ))}
-      <div className="readActions dictionaryLinks">
-        <span>试听</span>
-        <button
-          className="replayWord"
-          aria-label="听片段"
-          data-playing={playing}
-          disabled={!(row.end > row.start)}
-          onClick={play}
-        >
-          <Volume2 size={14} />
-          {playing ? "试听中" : "听片段"}
-        </button>
-        <Examples {...props} word={token} />
-      </div>
-      <div className="sampleTiming">
-        <small role="status">
-          {row.end <= row.start
-            ? "片段超出视频范围，请调整歌词校准。"
-            : error || (
-                <>
-                  {clock(row.start, true)} – {clock(row.end, true)}
-                  {!line.cues?.some((c) => c[0] === row.to) && " · 估算"}
-                </>
-              )}
-        </small>
-        <WordRangeEditor
-          key={lead}
-          {...{ line, tokens, lead, duration, row, pause }}
-          listen={props.listen}
-          save={(l) => {
-            warn("");
-            change(l);
-          }}
+    <WordDetail
+      {...detail}
+      token={token}
+      tokens={tokens}
+      controls={
+        <PreviewButtons
+          preview={preview}
+          valid={valid}
+          canPlayLine={!!timing}
+          play={play}
         />
-      </div>
-    </section>
+      }
+    >
+      {row && (
+        <section className="readDetail">
+          {row.surface !== token[0] && (
+            <b lang="ja">
+              词组 · {row.surface}　{row.reading}
+            </b>
+          )}
+          {row.reading && /^[ぁ-んー]+$/.test(row.reading) && (
+            <div className="readBeats" lang="ja">
+              {beats.map((beat, i) => (
+                <span key={i}>{beat}</span>
+              ))}
+              <small lang="zh">{beats.length} 拍</small>
+            </div>
+          )}
+          {tips.map((t) => (
+            <small key={t}>{t}</small>
+          ))}
+          <div className="readActions dictionaryLinks">
+            <Examples {...props} word={token} />
+          </div>
+          <div className="sampleTiming">
+            <small role="status">
+              {row.end <= row.start
+                ? "片段超出视频范围，请调整歌词校准。"
+                : error || (
+                    <>
+                      {clock(row.start, true)} – {clock(row.end, true)}
+                      {!line.cues?.some((c) => c[0] === row.to) && " · 估算"}
+                    </>
+                  )}
+            </small>
+            <WordRangeEditor
+              key={lead}
+              {...{ line, tokens, lead, duration, row, pause }}
+              listen={props.listen}
+              save={(l) => {
+                warn("");
+                change(l);
+              }}
+            />
+          </div>
+        </section>
+      )}
+    </WordDetail>
   );
 }
+
 export function ReadingPanel({
   layout,
   toggle,

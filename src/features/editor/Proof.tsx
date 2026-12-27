@@ -171,6 +171,7 @@ export function Proof({
     center(view, node);
     const resize = new ResizeObserver(() => center(view, node));
     resize.observe(view);
+    resize.observe(node);
     return () => resize.disconnect();
   }, [index, range, loading, pinned, filter, needle]);
   const row = rows.find(

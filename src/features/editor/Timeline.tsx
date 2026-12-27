@@ -25,7 +25,7 @@ import { type Line, time, empty } from "../../domain/model.ts";
 import { type Control } from "../player/player.tsx";
 import { blocks } from "../../domain/reading/ruby.ts";
 import { type Token } from "../../domain/reading/study.ts";
-import { readTokens } from "../reading/Furigana.tsx";
+import { cachedTokens, readTokens } from "../reading/Furigana.tsx";
 import { AlignButton } from "../alignment/AlignButton.tsx";
 
 import { kanji } from "../../domain/reading/reading-parts.ts";
@@ -102,7 +102,15 @@ export function Timeline({
   const [id, select] = useState(focus?.jp ? focus.id : ""),
     [anchor, extend] = useState("");
   const [point, choose] = useState<Point>(first);
-  const [tokens, setTokens] = useState(new Map<string, Token[]>());
+  const [tokens, setTokens] = useState(() => {
+    // Render already annotated lyrics once. Request only missing lines below.
+    const initial = new Map<string, Token[]>();
+    for (const { jp } of lines) {
+      const cached = cachedTokens(jp);
+      if (cached) initial.set(jp, cached);
+    }
+    return initial;
+  });
   const [delta, setDelta] = useState("100"),
     [zoom, setZoom] = useState(1);
   const [message, say] = useState(""),

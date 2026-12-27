@@ -1,3 +1,5 @@
+import { lazy, Suspense, useState } from "react";
+import { LoadingSkeleton } from "../components/ui/skeleton";
 import { useConfirm } from "@/components/ui/confirm";
 import {
   BookMarked,
@@ -20,7 +22,8 @@ import {
   type ReviewView,
 } from "./ReviewWorkspace";
 
-type Source = LineRef & { term: SavedTerm };
+const VocabularyRound = lazy(() => import("./VocabularyRound"));
+export type Source = LineRef & { term: SavedTerm };
 type Group = { key: string; rows: Source[] };
 const tabs = ["全部单词", "未掌握", "已掌握", "整句收藏"];
 
@@ -38,6 +41,18 @@ export function VocabularyScreen({
   change: (song: Song) => Promise<boolean>;
 }) {
   const ask = useConfirm();
+  const [round, setRound] = useState<Source[]>();
+  if (round)
+    return (
+      <Suspense fallback={<LoadingSkeleton label="正在准备复习…" />}>
+        <VocabularyRound
+          initial={round}
+          lines={lines}
+          master={(source) => update(source, false, true)}
+          exit={() => setRound(undefined)}
+        />
+      </Suspense>
+    );
   const matches = matchesReview(view);
   const songs = new Map<string, Song>(),
     groups = new Map<string, Group>();
@@ -85,7 +100,11 @@ export function VocabularyScreen({
       if (term.learned) learned++;
     }
   }
-  function update({ v, l, s, term }: Source, remove = false) {
+  function update(
+    { v, l, s, term }: Source,
+    remove = false,
+    learned = !term.learned,
+  ) {
     const terms = (l.terms ?? []).flatMap((t) =>
       t !== term
         ? [t]
@@ -93,7 +112,7 @@ export function VocabularyScreen({
           ? t.bookmarked === true
             ? [{ ...t, bookmarked: false, learned: false }]
             : []
-          : [{ ...t, learned: !t.learned }],
+          : [{ ...t, learned }],
     );
     return change({
       ...s,
@@ -107,7 +126,26 @@ export function VocabularyScreen({
   const shared = { view, tabs, songs: [...songs.values()] };
   return (
     <>
-      <PageHeading page={3} />
+      <PageHeading page={3}>
+        {total > learned && (
+          <button
+            className="primary startReview"
+            aria-label="开始复习"
+            title="复习当前筛选内未掌握的出处"
+            onClick={() => {
+              setRound(
+                [...groups.values()].flatMap((g) =>
+                  g.rows.filter((r) => !r.term.learned),
+                ),
+              );
+              window.scrollTo(0, 0);
+            }}
+          >
+            <Play />
+            开始复习<span>{total - learned} 处</span>
+          </button>
+        )}
+      </PageHeading>
       {sentence ? (
         <ReviewWorkspace
           {...shared}

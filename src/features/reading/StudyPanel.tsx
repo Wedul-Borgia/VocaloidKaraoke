@@ -1,11 +1,10 @@
 import type { SavedTerm } from "../../domain/types";
 import { bounds } from "../../domain/practice";
 import { InteractiveSentence, selectable } from "./InteractiveSentence";
-import { WordDetail } from "./WordDetail";
 import { ReadingEditor } from "./ReadingEditor";
 import { AnalysisDialog } from "../analysis/AnalysisDialog";
-import { analyzedTokens } from "../../domain/reading/analysis.ts";
-import { blocks } from "../../domain/reading/ruby.ts";
+import { useStudyTokens, type Preview } from "./WordPreview";
+
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
   AudioLines,
@@ -19,26 +18,20 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { clock, type Line, type Version } from "../../domain/model.ts";
-import { useTokens } from "./Furigana.tsx";
-import {
-  describe,
-  studyTokens,
-  verbParts,
-  type Token,
-} from "../../domain/reading/study.ts";
-import { ReadingPanel, WordTools, type ReadingProps } from "./ReadingPanel";
+
+import { describe, type Token } from "../../domain/reading/study.ts";
+import { ReadingPanel, WordCard, type ReadingProps } from "./ReadingPanel";
 import "./study.css";
 import { useReadingLayout } from "../settings/reading-layout";
 import { useProfile } from "../settings/ai-profile";
 
-type Props = Omit<ReadingProps, "enter" | "listen"> & {
-  preview: "word" | "line" | null;
+type Props = Omit<ReadingProps, "enter"> & {
+  preview: Preview;
   locked: boolean;
   setLock: (
     mode: "manual" | "word" | "close" | "follow",
     target?: Line,
   ) => void;
-  listen: (a: number, b: number, kind?: "word" | "line") => boolean;
   stopSample: () => void;
   toggleLoop: (target: Line) => boolean;
   loop: boolean;
@@ -79,47 +72,15 @@ export function Study({
   consumeTerm,
   ...reading
 }: Props) {
-  const lines = v.lines.filter((l) => l.jp.trim());
+  const lines = useMemo(() => v.lines.filter((l) => l.jp.trim()), [v.lines]);
   const line = focus?.jp
     ? focus
     : (lines.find((l) => l.a >= (focus?.a ?? 0)) ?? lines.at(-1));
   const [editing, setEditing] = useState<{ line: Line; tokens: Token[] }>();
   const [dialog, setDialog] = useState<"manual" | "api" | null>(null);
   const analysis = line?.analysis;
-  const { tokens: local, failed } = useTokens(analysis ? "" : (line?.jp ?? ""));
-  const original = useMemo(
-    () => (analysis ? analyzedTokens(analysis) : local),
-    [analysis, local],
-  );
-  const annotated = useMemo(() => {
-    if ((!line?.ruby?.length && !line?.kana) || !original) return original;
-    const parts = blocks(line, original);
-    let offset = 0;
-    return original.map((word): Token => {
-      const start = offset;
-      offset += word[0].length;
-      const group = parts.filter((p) => p.start >= start && p.end <= offset);
-      if (
-        !group.some((p) => (p.source || line.kana) && p.reading) ||
-        group.map((p) => p.base).join("") !== word[0]
-      )
-        return word;
-      const t: Token = Object.assign([...word] as Token, {
-        detail: word.detail,
-      });
-      t[1] = group.map((p) => p.reading || p.base).join("");
-      return t;
-    });
-  }, [original, line]);
   const [split, setSplit] = useState(false);
-  const whole = useMemo(
-    () => (analysis ? annotated : annotated && studyTokens(annotated)),
-    [analysis, annotated],
-  );
-  const parts = useMemo(
-    () => whole?.flatMap((t) => verbParts(t) ?? [t]),
-    [whole],
-  );
+  const { whole, parts, failed } = useStudyTokens(line);
   const canSplit = parts?.length !== whole?.length;
   const tokens = split && canSplit ? parts : whole;
   const [card, open] = useState<{
@@ -486,50 +447,48 @@ export function Study({
           </div>
         </div>
         {word && card && tokens && (
-          <WordDetail
+          <WordCard
             key={line.id + ":" + selected}
-            token={word}
+            detail={{
+              show,
+              position,
+              total: choices.length,
+              move: changeWord,
+              stored,
+              close: () => dismiss(),
+              save: (term) =>
+                change({
+                  ...line,
+                  terms: [
+                    ...(line.terms ?? []).filter((t) => t !== stored),
+                    term,
+                  ],
+                }),
+            }}
+            stopSample={stopSample}
+            timing={timing}
+            preview={preview}
+            {...reading}
+            listen={listen}
+            replay={card.replay}
+            enter={(version, l) => {
+              dismiss(false);
+              enter(
+                version,
+                l,
+                line,
+                tokens
+                  .slice(0, selected)
+                  .reduce((offset, t) => offset + t[0].length, 0),
+              );
+            }}
+            line={line}
             tokens={tokens}
-            show={show}
-            position={position}
-            total={choices.length}
-            move={changeWord}
-            stored={stored}
-            close={() => dismiss()}
-            save={(term) =>
-              change({
-                ...line,
-                terms: [
-                  ...(line.terms ?? []).filter((t) => t !== stored),
-                  term,
-                ],
-              })
-            }
-          >
-            <WordTools
-              {...reading}
-              listen={listen}
-              replay={card.replay}
-              playing={preview === "word"}
-              enter={(version, l) => {
-                dismiss(false);
-                enter(
-                  version,
-                  l,
-                  line,
-                  tokens
-                    .slice(0, selected)
-                    .reduce((offset, t) => offset + t[0].length, 0),
-                );
-              }}
-              line={line}
-              tokens={tokens}
-              token={word}
-              lead={v.lyricLeadMs ?? 0}
-              change={change}
-              pause={pause}
-            />
-          </WordDetail>
+            token={word}
+            lead={v.lyricLeadMs ?? 0}
+            change={change}
+            pause={pause}
+          />
         )}
       </div>
     </div>

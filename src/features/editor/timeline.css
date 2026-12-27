@@ -115,6 +115,12 @@
   min-height: 55px;
   user-select: none;
 }
+/* Keep all lines searchable and keyboard-accessible, but defer layout of
+   offscreen ruby and controls. Remember measured heights for wrapped lines. */
+.cueList .cueRow {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 43px;
+}
 .cueList .inRange {
   background: #10333d;
 }

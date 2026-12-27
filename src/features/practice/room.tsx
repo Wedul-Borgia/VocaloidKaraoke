@@ -12,7 +12,15 @@ import { applyLyricLead } from "../../domain/lyrics/timeline.ts";
 import { Furigana } from "../reading/Furigana.tsx";
 import { replaceLyrics } from "../../domain/lyrics/enhanced.ts";
 import { LyricsTool, type LyricSeed } from "../lyrics/LyricsTool";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  memo,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ChevronLeft,
   SlidersHorizontal,
@@ -35,6 +43,11 @@ import {
   type Song,
   type Version,
 } from "../../domain/model.ts";
+import {
+  startPreview,
+  type Preview,
+  type ListenKind,
+} from "../reading/WordPreview";
 import { Player, type Control } from "../player/player";
 import type { SavedTerm } from "../../domain/types";
 type Props = {
@@ -99,7 +112,7 @@ export function Room({
   const [readingLock, setReadingLock] = useState<"follow" | "word" | "manual">(
     "follow",
   );
-  const [preview, setPreview] = useState<"line" | "word" | null>(null);
+  const [preview, setPreview] = useState<Preview>(null);
   const holdReadingAt = useRef<number | null>(null);
   const lead = v.lyricLeadMs ?? 0;
   const [calibrationStatus, reportCalibration] = useState("");
@@ -160,12 +173,21 @@ export function Room({
     (l) => l.a <= lyricTime && (!l.b || l.b > lyricTime),
   );
   const focus = v.lines.find((l) => l.id === selected) || current;
-  const lyrics = v.lines.filter((l) => l.jp.trim());
-  const difficult = lyrics.filter((l) => l.grade === grades[0]);
+  const lyrics = useMemo(() => v.lines.filter((l) => l.jp.trim()), [v.lines]);
+  const difficult = useMemo(
+    () => lyrics.filter((l) => l.grade === grades[0]),
+    [lyrics],
+  );
+  const rated = useMemo(() => lyrics.filter((l) => l.grade).length, [lyrics]);
   const duration = controller.current?.duration() || 0;
   const segment = focus && bounds(v.lines, focus, offset, duration);
-  const queue = drill.length ? lyrics.filter((l) => drill.includes(l.id)) : [];
+  const queue = useMemo(() => {
+    if (!drill.length) return [];
+    const ids = new Set(drill);
+    return lyrics.filter((l) => ids.has(l.id));
+  }, [lyrics, drill]);
   const drilling = drill.length > 0;
+  const shownLines = drilling ? queue : v.lines;
   const step = queue.findIndex((l) => l.id === selected);
   const choices = drilling ? queue : lyrics;
   const cursor = drilling ? step : choices.findIndex((l) => l.id === focus?.id);
@@ -199,11 +221,9 @@ export function Room({
           : "请先加载视频，B 站需连接播放器扩展。",
       );
   }
-  function listen(a: number, b: number, kind: "line" | "word" = "word") {
+  function listen(a: number, b: number, kind: ListenKind = "word") {
     repeat(false);
-    const started = controller.current?.sample(a, b, true) ?? false;
-    setPreview(started ? kind : null);
-    return started;
+    return startPreview(controller, a, b, kind, setPreview);
   }
   function startDrill() {
     const batch = difficult.filter((l) => bounds(v.lines, l, offset, duration));
@@ -706,8 +726,7 @@ export function Room({
                     逐句练习
                     {lyrics.length > 0 && (
                       <small className="ratedCount">
-                        已评 {lyrics.filter((l) => l.grade).length} /{" "}
-                        {lyrics.length}
+                        已评 {rated} / {lyrics.length}
                       </small>
                     )}
                   </h3>
@@ -863,6 +882,16 @@ export function Room({
                   ref={list}
                   className="list"
                   role="group"
+                  onClick={(e) => {
+                    // Delegate to keep playback state out of the memoized rows.
+                    const button = (
+                      e.target as HTMLElement
+                    ).closest<HTMLButtonElement>("button[data-row]");
+                    if (!button) return;
+                    const target = shownLines[Number(button.dataset.row)];
+                    if (drilling) move(target, true);
+                    else jump(target);
+                  }}
                   aria-label={drilling ? "本轮困难句" : "练习歌词"}
                   onWheel={(e) => {
                     if (e.deltaY) browseList();
@@ -887,44 +916,12 @@ export function Room({
                     }
                   }}
                 >
-                  {(drilling ? queue : v.lines).map((l) => (
-                    <button
-                      key={l.id}
-                      className={"song " + (focus === l ? "active" : "")}
-                      aria-current={focus === l ? "true" : undefined}
-                      data-difficult={l.grade === grades[0] || undefined}
-                      onClick={() => {
-                        if (drilling) move(l, true);
-                        else jump(l);
-                      }}
-                    >
-                      <small>{clock(l.a)}</small>
-                      <span className="grow">
-                        <span className="lineJapanese" lang="ja">
-                          {kana && l.jp ? (
-                            <Furigana
-                              text={l.jp}
-                              manual={l.kana}
-                              ruby={l.ruby}
-                            />
-                          ) : (
-                            l.jp || l.note || "时间点"
-                          )}
-                        </span>
-                        {zh && l.zh && (
-                          <span className="lineTranslation">{l.zh}</span>
-                        )}
-                      </span>
-                      {l.grade && (
-                        <small
-                          className="lineMark"
-                          data-level={grades.indexOf(l.grade)}
-                        >
-                          {l.grade}
-                        </small>
-                      )}
-                    </button>
-                  ))}
+                  <PracticeRows
+                    lines={shownLines}
+                    focus={focus}
+                    kana={kana}
+                    zh={zh}
+                  />
                   {!v.lines.length && (
                     <p className="hint">
                       查找或导入歌词即可开始练习。只有纯文本时，可在编辑模式生成
@@ -981,3 +978,56 @@ export function Room({
     </>
   );
 }
+
+type RowDisplay = { kana: boolean; zh: boolean };
+const PracticeRows = memo(function PracticeRows({
+  lines,
+  focus,
+  kana,
+  zh,
+}: RowDisplay & { lines: Line[]; focus?: Line }) {
+  return lines.map((line, index) => (
+    <PracticeRow
+      key={line.id}
+      l={line}
+      index={index}
+      active={focus === line}
+      kana={kana}
+      zh={zh}
+    />
+  ));
+});
+
+const PracticeRow = memo(function PracticeRow({
+  l,
+  index,
+  active,
+  kana,
+  zh,
+}: RowDisplay & { l: Line; index: number; active: boolean }) {
+  return (
+    <button
+      data-row={index}
+      className={"song " + (active ? "active" : "")}
+      aria-current={active ? "true" : undefined}
+      data-difficult={l.grade === grades[0] || undefined}
+    >
+      <small>{clock(l.a)}</small>
+      <span className="grow">
+        <span className="lineJapanese" lang="ja">
+          {kana && l.jp ? (
+            <Furigana text={l.jp} manual={l.kana} ruby={l.ruby} />
+          ) : (
+            l.jp || l.note || "时间点"
+          )}
+        </span>
+        {zh && l.zh && <span className="lineTranslation">{l.zh}</span>}
+      </span>
+      {l.grade && (
+        <small className="lineMark" data-level={grades.indexOf(l.grade)}>
+          {l.grade}
+        </small>
+      )}
+    </button>
+  );
+});

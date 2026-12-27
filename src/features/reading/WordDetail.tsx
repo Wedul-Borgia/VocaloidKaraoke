@@ -21,6 +21,7 @@ import {
 
 export function WordDetail({
   children,
+  controls,
   position,
   tokens,
   show,
@@ -32,6 +33,7 @@ export function WordDetail({
   close,
 }: {
   children: React.ReactNode;
+  controls: React.ReactNode;
   position: number;
   tokens: Token[];
   show: (token: Token) => void;
@@ -140,7 +142,7 @@ export function WordDetail({
   useEffect(() => {
     if (!source) return;
     const body = ref.current?.querySelector<HTMLElement>(".termBody");
-    const links = body?.querySelector(".dictionaryLinks");
+    const links = body?.querySelector(".definitionBox .dictionaryLinks");
     if (body && links) {
       // Keep the dictionary switcher visible without moving the whole practice room.
       body.scrollTop +=
@@ -287,6 +289,7 @@ export function WordDetail({
           {source && (
             <div className="lookupPreview">
               <p role="status">{result || "查询中…"}</p>
+              <small>词典结果仅供临时查看</small>
               <a
                 className="link"
                 target="_blank"
@@ -299,17 +302,18 @@ export function WordDetail({
           )}
         </section>
       </div>
-      <div className="termFooter">
-        <small role="status">
-          {failed ? "收藏失败，请重试" : "词典结果仅供临时查看"}
-        </small>
+      {failed && <small role="alert">收藏失败，请重试</small>}
+      <div className="termFooter wordPlayback">
+        {controls}
         <button
           className="primary"
+          aria-label={collected ? "已收藏" : saving ? "收藏中…" : "收藏单词"}
+          title={collected ? "已收藏" : "收藏单词"}
           disabled={saving || collected}
           onClick={collect}
         >
           {collected ? <Check /> : <Bookmark />}
-          {collected ? "已收藏" : saving ? "收藏中…" : "收藏单词"}
+          <span>{collected ? "已收藏" : saving ? "收藏中…" : "收藏单词"}</span>
         </button>
       </div>
     </section>

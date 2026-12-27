@@ -1,3 +1,12 @@
+.startReview {
+  margin-left: auto;
+  min-height: 44px;
+}
+.startReview span {
+  padding-inline-start: 10px;
+  border-left: 1px solid #0b51495e;
+  font-variant-numeric: tabular-nums;
+}
 .reviewSpace {
   overflow-wrap: anywhere;
 }

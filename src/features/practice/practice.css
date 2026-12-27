@@ -85,6 +85,9 @@
   overscroll-behavior: contain;
 }
 .singingRoom .list .song {
+  /* Retain actual heights after wrapping or toggling translations. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 34px;
   padding: 12px var(--inset-x);
   border-radius: 0;
   gap: 16px;
