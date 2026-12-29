@@ -1,6 +1,178 @@
 .appModal.trainingSetup {
   width: min(580px, 95vw);
 }
+.trainingStyles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.trainingStyles button {
+  flex: 1 0 auto;
+  justify-content: center;
+  font-size: 14px;
+  padding: 9px 8px;
+}
+.trainingStyles [aria-pressed="true"] {
+  color: var(--mint);
+  background: var(--accent-soft);
+  border-color: #328c81;
+}
+.trainingSetup .styleHelp {
+  color: var(--muted);
+  margin: 10px 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.clipRange {
+  margin-top: 10px;
+}
+.clipRange select {
+  text-overflow: ellipsis;
+}
+.guidePrompt,
+.guideStrip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 10px;
+  align-content: center;
+}
+.guidePrompt {
+  margin-top: 12px;
+}
+.guidePhase,
+.blindCue {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.guidePhase span {
+  color: var(--mint);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.guideLine {
+  font: 700 clamp(23px, 2vw, 32px)/1.95 var(--font-ja);
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+.blindCue {
+  font-size: 0.78em;
+  font-weight: 600;
+  color: #c1d8e7;
+  line-height: 2.5;
+}
+.blindCue svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--mint);
+}
+.peekLyrics {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  color: var(--mint);
+  pointer-events: auto;
+}
+.peekLyrics:active {
+  background: var(--accent-soft);
+}
+.stage .lyrics.guideCaption {
+  display: grid;
+  align-items: center;
+  grid-template-rows: auto;
+  container-type: inline-size;
+}
+.stage:not(.ktv) .playerCaptions.guideCaption {
+  height: clamp(120px, 10vw, 154px);
+  background: linear-gradient(#0c1725, #102031);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 6px 14px;
+}
+.guideStrip {
+  gap: 4px;
+  width: 100%;
+}
+.guideStrip .guideLine {
+  font-size: clamp(16px, calc(94cqw / var(--glyphs)), clamp(22px, 2vw, 34px));
+  white-space: nowrap;
+  overflow: auto;
+  scrollbar-width: thin;
+  line-height: 1.35;
+  padding-top: 0.5em;
+}
+.guideStrip p {
+  margin: 0;
+  color: #c7d9e9;
+  font-size: 16px;
+  line-height: 1.35;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.guideTrack {
+  width: min(85%, 440px);
+  position: relative;
+  height: 12px;
+  display: flex;
+}
+.guideTrack i {
+  position: absolute;
+  top: 1px;
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: #7694aa;
+}
+.guideTrack i.sung {
+  background: var(--mint);
+}
+.guideStrip progress {
+  height: 4px;
+  width: 100%;
+  accent-color: var(--mint);
+  border: 0;
+  margin-top: 4px;
+}
+.guideStrip progress::-webkit-progress-bar {
+  background: #233c51;
+  border-radius: 4px;
+}
+.guideStrip progress::-webkit-progress-value {
+  background: var(--mint);
+  border-radius: 4px;
+}
+.stage:not(.ktv) .guideStrip .peekLyrics {
+  display: none;
+}
+.ktv .guideStrip .guideLine {
+  font-size: clamp(18px, calc(94cqw / var(--glyphs)), min(4vw, 6vh));
+}
+.ktv .guideStrip button {
+  font-size: 14px;
+  min-height: 36px;
+}
+@media (max-width: 600px) {
+  .trainingStyles button {
+    min-height: 42px;
+  }
+  .trainingSetup .styleHelp {
+    margin: 8px 0;
+  }
+  .trainingSetup .trainingList {
+    max-height: 23dvh;
+  }
+  .peekLyrics kbd {
+    display: none;
+  }
+  .stage:not(.ktv) .playerCaptions.guideCaption {
+    height: 116px;
+  }
+}
 .trainingFilters,
 .trainingSettings,
 .trainingSelection,

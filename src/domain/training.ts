@@ -2,6 +2,60 @@ import { grades } from "./model.ts";
 import { bounds } from "./practice.ts";
 import type { Line, LineRef, Version } from "./types.ts";
 
+export const trainingStyles = {
+  classic: "自由练唱",
+  echo: "听一句唱一句",
+  fade: "渐隐歌词",
+  mask: "关键词遮挡",
+  blind: "完全脱稿",
+};
+export type TrainingStyle = keyof typeof trainingStyles;
+const hints = [
+  "完整提示",
+  "原文与假名",
+  "仅原文",
+  "关键词遮挡",
+  "完全脱稿",
+] as const;
+
+export function trainingHint(style: TrainingStyle, pass: number) {
+  const level =
+    style === "fade"
+      ? Math.max(0, Math.min(4, pass - 1))
+      : style === "mask"
+        ? 3
+        : style === "blind"
+          ? 4
+          : 0;
+  return {
+    label: hints[level],
+    kana: level <= 1,
+    zh: level === 0,
+    masked: level === 3,
+    hidden: level === 4,
+  };
+}
+
+const words = new Intl.Segmenter("ja", { granularity: "word" });
+// Use a stable mask across replays. Keep punctuation and particles for context.
+export function maskKeywords(text: string) {
+  const tokens = Array.from(words.segment(text)).filter((t) => t.isWordLike);
+  const content = tokens.filter(
+    (t) =>
+      !/^(は|を|が|の|て|で|に|と|も|へ|か|な|よ|ね|から|まで|です|ます|た|だ|し|い|ない)$/.test(
+        t.segment,
+      ),
+  );
+  const choices = content.length ? content : tokens;
+  if (!choices.length) return "＿";
+  const chars = text.split("");
+  for (let i = 0; i < choices.length; i += 2) {
+    const { index, segment } = choices[i];
+    chars.fill("＿", index, index + segment.length);
+  }
+  return chars.join("");
+}
+
 export type TrainingTarget = {
   key: string;
   id: string;
@@ -11,6 +65,7 @@ export type TrainingTarget = {
 };
 export type TrainingRound = {
   fromJournal: boolean;
+  style: TrainingStyle;
   items: TrainingTarget[];
   answers: string[]; // Empty string records a skip, never a rating reset.
   lead: number;

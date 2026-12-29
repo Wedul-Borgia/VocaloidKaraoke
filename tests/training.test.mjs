@@ -3,10 +3,48 @@ import assert from "node:assert/strict";
 import { sample } from "../src/domain/model.ts";
 import {
   trainingWindow,
+  maskKeywords,
+  trainingHint,
   trainingSummary,
   trainingTarget,
   currentTarget,
 } from "../src/domain/training.ts";
+
+test("fading removes exactly one hint per pass and holds the last stage", () => {
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6].map((n) => {
+      const h = trainingHint("fade", n);
+      return [h.zh, h.kana, h.masked, h.hidden];
+    }),
+    [
+      [true, true, false, false],
+      [false, true, false, false],
+      [false, false, false, false],
+      [false, false, true, false],
+      [false, false, false, true],
+      [false, false, false, true],
+    ],
+  );
+  assert.equal(trainingHint("blind", 1).hidden, true);
+  assert.equal(trainingHint("mask", 1).masked, true);
+  assert.equal(trainingHint("echo", 5).zh, true);
+});
+test("keyword gaps are stable, preserve cue offsets, and leave context", () => {
+  for (const s of [
+    "駅の時計が鳴る",
+    "ありがとう",
+    "a blue sky",
+    "夜🌙空",
+    "を",
+  ]) {
+    const masked = maskKeywords(s);
+    assert.equal(masked.length, s.length);
+    assert.match(masked, /＿/);
+    assert.equal(masked, maskKeywords(s));
+  }
+  assert.match(maskKeywords("駅の時計が鳴る"), /の時計が/);
+  assert.equal(maskKeywords("♪"), "＿");
+});
 
 test("training clips apply calibration before pre-roll, never extend the end or include notes", () => {
   const v = sample().versions[0],
@@ -35,6 +73,7 @@ test("a retry keeps skipped, unrated and unfinished targets and compares with th
     }),
   );
   const round = {
+    style: "classic",
     items,
     answers: ["能跟唱", "已唱顺", "", "已唱顺"],
     lead: 1000,

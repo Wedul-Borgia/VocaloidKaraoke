@@ -67,7 +67,9 @@ type SampleSeries = {
   count: number;
   gap?: number;
   allowPause?: boolean;
+  echo?: { start: number; onTick: (position: number | null) => void };
   onPass: (pass: number) => void;
+  onGap?: () => void;
 };
 export type Control = {
   videoSource: () => import("../alignment/video-audio.ts").VideoSource;
@@ -86,6 +88,7 @@ export type Control = {
   duration: () => number;
 };
 type Props = {
+  trainingCaption?: React.ReactNode;
   settings: React.ReactNode;
   offset: number;
   title: string;
@@ -113,6 +116,7 @@ type Props = {
   zh: boolean;
 };
 export function Player({
+  trainingCaption,
   settings,
   offset,
   title,
@@ -237,7 +241,10 @@ export function Player({
     stage = useRef<HTMLDivElement>(null),
     audio = useRef<HTMLAudioElement>(null),
     api = useRef<YTPlayer | null>(null);
-  const ktv = useKtv(stage, playing);
+  // During a response the transport controls the silent clock, not the media.
+  const [responding, setResponding] = useState<boolean | null>(null);
+  const running = responding ?? playing;
+  const ktv = useKtv(stage, running);
   // On phones the screen and transport pin separately as captions scroll by.
   // Playback controls can wrap when a Bilibili extension connects.
   useLayoutEffect(() => {
@@ -282,6 +289,7 @@ export function Player({
     rewind: boolean;
     series?: SampleSeries;
     timer?: number;
+    response?: { position: number; rate: number; since: number | null };
   } | null>(null);
   useEffect(
     () => () => {
@@ -307,10 +315,48 @@ export function Player({
       series.onPass(next.pass);
     } else onSampleEnd?.();
   }
+  type Sample = NonNullable<typeof sampleRange.current>;
+  function finishPass(segment: Sample) {
+    const { series } = segment;
+    if (series && series.pass < series.count) {
+      series.onGap?.();
+      segment.timer = window.setTimeout(
+        () => nextPass(segment),
+        series.gap ?? 400,
+      );
+      pauseMedia();
+    } else {
+      pause();
+      if (segment.rewind) seek(segment.start, false);
+    }
+  }
+  function advanceResponse(segment: Sample) {
+    const response = segment.response;
+    const echo = segment.series?.echo;
+    if (
+      sampleRange.current !== segment ||
+      !response ||
+      response.since === null ||
+      !echo
+    )
+      return;
+    const now = performance.now();
+    response.position += (now - response.since) * response.rate;
+    response.since = now;
+    if (response.position >= segment.end) {
+      segment.response = undefined;
+      setResponding(null);
+      echo.onTick(null);
+      finishPass(segment);
+      return;
+    }
+    echo.onTick(response.position);
+    segment.timer = window.setTimeout(() => advanceResponse(segment), 40);
+  }
   function sync(ms: number) {
     const segment = sampleRange.current;
     if (segment) {
-      if (segment.timer !== undefined) return;
+      if (segment.response || segment.timer !== undefined) return;
       if (ms >= segment.start - 100 && ms < segment.end) segment.started = true;
       // Short segments can finish between two iframe progress reports.
       if (
@@ -319,19 +365,25 @@ export function Player({
           ms - segment.end < 300 ||
           performance.now() - segment.requested > 1000)
       ) {
-        const { series } = segment;
-        if (series && series.pass < series.count) {
-          // Keep the gap part of the current sample so any normal stop, seek,
-          // or word switch cancels the next pass as well.
-          segment.timer = window.setTimeout(
-            () => nextPass(segment),
-            series.gap ?? 400,
-          );
+        const echo = segment.series?.echo;
+        if (echo) {
+          const rate = demo
+            ? audio.current?.playbackRate
+            : bili
+              ? biliRate.current
+              : api.current?.getPlaybackRate();
+          segment.response = {
+            position: echo.start,
+            rate: rate || 1,
+            since: performance.now(),
+          };
           pauseMedia();
+          setResponding(true);
+          advanceResponse(segment);
           return;
         }
-        pause();
-        if (segment.rewind) return seek(segment.start, false);
+        finishPass(segment);
+        if (segment.rewind || segment.timer !== undefined) return;
       }
     }
     // A seek or loop must reset the fill immediately, without animating backwards.
@@ -347,11 +399,18 @@ export function Player({
   function clearSample() {
     if (!sampleRange.current) return;
     window.clearTimeout(sampleRange.current.timer);
+    if (sampleRange.current.response) {
+      setResponding(null);
+      sampleRange.current.series?.echo?.onTick(null);
+    }
     sampleRange.current = null;
     onSampleEnd?.();
   }
   function seek(ms: number, play = true) {
     clearSample();
+    seekMedia(ms, play);
+  }
+  function seekMedia(ms: number, play: boolean) {
     if (bili) {
       biliRef.current?.seek(ms, play);
       return;
@@ -386,7 +445,21 @@ export function Player({
     // A training pause keeps the active cue and pass. A normal word preview
     // still ends when the user takes control of the transport.
     const segment = sampleRange.current;
+    if (trainingCaption && !segment && !playing) return repeat();
     const resume = segment?.series?.allowPause;
+    if (segment?.response) {
+      const clock = segment.response;
+      if (clock.since !== null) {
+        window.clearTimeout(segment.timer);
+        clock.since = null;
+        setResponding(false);
+      } else {
+        clock.since = performance.now();
+        setResponding(true);
+        advanceResponse(segment);
+      }
+      return;
+    }
     if (resume && segment.timer !== undefined) return nextPass(segment);
     if (playing) return resume ? pauseMedia() : pause();
     if (!resume) clearSample();
@@ -400,6 +473,24 @@ export function Player({
     else navigation?.move(target, playing);
   }
   function scrub(ms: number) {
+    if (trainingCaption) {
+      const segment = sampleRange.current;
+      if (!segment) return;
+      const { response, series } = segment;
+      if (response && series?.echo) {
+        response.position = Math.min(
+          segment.end - 1,
+          Math.max(series.echo.start, ms),
+        );
+        series.echo.onTick(response.position);
+      } else if (segment.timer === undefined) {
+        seekMedia(
+          Math.min(segment.end - 1, Math.max(segment.start, ms)),
+          playing,
+        );
+      }
+      return;
+    }
     if (loop && (ms < loop.a || ms >= loop.b)) cancelLoop();
     seek(ms, playing);
   }
@@ -646,19 +737,22 @@ export function Player({
   const activeLine = ktv.active
     ? lyrics.findLast((l) => l.a <= lyricPos && (!l.b || l.b > lyricPos))
     : undefined;
-  const previousLine = ktv.active
-    ? lyrics.findLast((l) => l.a < (activeLine?.a ?? lyricPos))
-    : navigation?.previous;
-  const nextLine = ktv.active
-    ? lyrics.find((l) => l.a > lyricPos)
-    : navigation?.next;
+  const previousLine =
+    ktv.active && !trainingCaption
+      ? lyrics.findLast((l) => l.a < (activeLine?.a ?? lyricPos))
+      : navigation?.previous;
+  const nextLine =
+    ktv.active && !trainingCaption
+      ? lyrics.find((l) => l.a > lyricPos)
+      : navigation?.next;
   function jumpLine(l?: Line) {
     if (!l) return;
     stage.current?.focus({ preventScroll: true });
     cancelLoop();
     seek(Math.max(0, l.a - offset), playing);
   }
-  const canLoop = !!loop || !!(activeLine?.b && activeLine === line);
+  const canLoop =
+    !!trainingCaption || !!loop || !!(activeLine?.b && activeLine === line);
   function shortcuts(e: React.KeyboardEvent<HTMLDivElement>) {
     if (
       !ktv.active ||
@@ -776,9 +870,9 @@ export function Player({
             <button
               className="biliGuard"
               onClick={toggle}
-              aria-label={playing ? "点击画面暂停" : "点击画面播放"}
+              aria-label={running ? "点击画面暂停" : "点击画面播放"}
             >
-              {!playing && (
+              {!running && (
                 <span>
                   <Play fill="currentColor" />
                 </span>
@@ -786,7 +880,17 @@ export function Player({
             </button>
           )}
         </div>
-        {ktv.active ? (
+        {trainingCaption ? (
+          <div
+            className={
+              ktv.active
+                ? "lyrics ktvLyrics guideCaption"
+                : "lyrics playerCaptions guideCaption"
+            }
+          >
+            {trainingCaption}
+          </div>
+        ) : ktv.active ? (
           <KtvLyrics
             lines={lyrics}
             {...{ pos: lyricPos, kana, zh, sweep, duration }}
@@ -841,13 +945,13 @@ export function Player({
                   )}
                   <button
                     className="primary"
-                    aria-label={playing ? "暂停" : "播放"}
+                    aria-label={running ? "暂停" : "播放"}
                     title="播放 / 暂停 (空格)"
                     onClick={toggle}
                   >
-                    {playing ? <Pause /> : <Play />}
+                    {running ? <Pause /> : <Play />}
                     <span className="playText">
-                      {playing ? "暂停" : "播放"}
+                      {running ? "暂停" : "播放"}
                     </span>
                   </button>
                   {(ktv.active || navigation?.practice) && (
@@ -863,22 +967,32 @@ export function Player({
                   <button
                     className="rewindButton"
                     title="回退 3 秒"
-                    onClick={() => scrub(Math.max(0, pos - 3000))}
+                    onClick={() =>
+                      scrub(
+                        Math.max(
+                          0,
+                          (sampleRange.current?.response?.position ?? pos) -
+                            3000,
+                        ),
+                      )
+                    }
                   >
                     <RotateCcw />
                     3s
                   </button>
                   <button
                     disabled={ktv.active && !canLoop}
-                    title="单句循环 (R)"
+                    title={trainingCaption ? "重练本句 (R)" : "单句循环 (R)"}
                     data-action="loop"
-                    aria-label="循环"
+                    aria-label={trainingCaption ? "重练本句" : "循环"}
                     aria-pressed={!!loop && !loop.advance}
                     className={loop && !loop.advance ? "active" : ""}
                     onClick={repeat}
                   >
                     <Repeat2 />
-                    <span className="playText">循环</span>
+                    <span className="playText">
+                      {trainingCaption ? "重练" : "循环"}
+                    </span>
                   </button>
                   {biliState && (
                     <>

@@ -5,6 +5,7 @@ import { SegmentedControl } from "../../components/Controls";
 import { Modal } from "../../components/Modal";
 import { bounds } from "../../domain/practice.ts";
 import "./practice.css";
+import { GuideText, useTrainingGuide } from "./TrainingGuide";
 import { TrainingSetup, TrainingPanel } from "./Training";
 import {
   currentTarget,
@@ -104,6 +105,14 @@ export function Room({
   const [setup, setSetup] = useState(false);
   const [available, setAvailable] = useState(false);
   const [pass, setPass] = useState(0);
+  const [inGap, setInGap] = useState(false);
+  const [attempt, setAttempt] = useState(1);
+  const [echo, setEcho] = useState<number | null>(null);
+  function beginPass(n: number) {
+    setInGap(false);
+    setPass(n);
+    setAttempt(n);
+  }
   const target = training && currentTarget(training);
   const trainingLine = target && v.lines.find((l) => l.id === target.id);
   const complete =
@@ -203,6 +212,17 @@ export function Room({
   const rated = useMemo(() => lyrics.filter((l) => l.grade).length, [lyrics]);
   const duration = controller.current?.duration() || 0;
   const segment = focus && bounds(v.lines, focus, offset, duration);
+  const guide = useTrainingGuide(
+    !study && !complete ? training : undefined,
+    trainingLine,
+    pass,
+    inGap,
+    attempt,
+    at,
+    echo,
+    offset,
+    segment?.b,
+  );
   const queue = useMemo(() => {
     if (!drill.length) return [];
     const ids = new Set(drill);
@@ -268,9 +288,14 @@ export function Room({
       pass: 1,
       gap: training.gap,
       allowPause: true,
-      onPass: setPass,
+      echo:
+        training.style === "echo"
+          ? { start: mediaTime(trainingLine.a), onTick: setEcho }
+          : undefined,
+      onPass: beginPass,
+      onGap: () => setInGap(true),
     });
-    if (started) setPass(1);
+    if (started) beginPass(1);
     else notify("请先加载视频，B 站需连接同步扩展。");
   }
   function trainingMode(read: boolean) {
@@ -288,6 +313,7 @@ export function Room({
       return;
     }
     if (study || complete || attempted.current === training) return;
+    setAttempt(1);
     if (!available) {
       notify("加载视频后即可练唱，B 站需连接同步扩展。");
       return;
@@ -595,6 +621,7 @@ export function Room({
       >
         <section>
           <Player
+            trainingCaption={guide && <GuideText guide={guide} caption />}
             settings={
               calibrate && (
                 <>
@@ -735,7 +762,7 @@ export function Room({
                   ? segment
                   : undefined
             }
-            repeat={togglePlayerLoop}
+            repeat={guide ? playTraining : togglePlayerLoop}
             onSampleEnd={() => {
               setPreview(null);
               setPass(0);
@@ -829,6 +856,7 @@ export function Room({
               <TrainingPanel
                 key={training.answers.length}
                 round={training}
+                guide={guide}
                 line={trainingLine}
                 pass={pass}
                 notice={notice}
@@ -864,6 +892,7 @@ export function Room({
                   {!drilling && lyrics.length > 0 && (
                     <button
                       className="openTraining"
+                      title="难句专项 · 跟唱与脱稿训练"
                       onClick={() => {
                         controller.current?.pause();
                         setSetup(true);

@@ -14,12 +14,15 @@ import { Modal } from "../../components/Modal";
 import { clock, grades } from "../../domain/model";
 import type { Line, LineRef } from "../../domain/types";
 import {
+  trainingStyles,
+  type TrainingStyle,
   trainingTarget,
   trainingSummary,
   trainingWindow,
   type TrainingRound,
 } from "../../domain/training";
 import { Furigana } from "../reading/Furigana";
+import { GuideText, type Guide } from "./TrainingGuide";
 import "./training.css";
 
 export function TrainingSetup({
@@ -48,6 +51,9 @@ export function TrainingSetup({
         ? "全部歌词"
         : "待复习"),
   );
+  const [style, setStyle] = useState<TrainingStyle>("classic");
+  const [from, setFrom] = useState(0),
+    [to, setTo] = useState(Infinity);
   const [excluded, exclude] = useState(new Set<Line>());
   const [lead, setLead] = useState(2),
     [passes, setPasses] = useState(1),
@@ -58,6 +64,7 @@ export function TrainingSetup({
       (!songId || songId === s.id) &&
       l.jp.trim() &&
       (level === "全部歌词" ||
+        level === "指定片段" ||
         (level === "待复习"
           ? l.grade === grades[0] || l.grade === grades[1]
           : l.grade === level)),
@@ -70,9 +77,10 @@ export function TrainingSetup({
     if (!byVersion.has(row.v.key)) byVersion.set(row.v.key, []);
     byVersion.get(row.v.key)!.push(row);
   }
-  const visible = [...byVersion.values()].flatMap((batch) =>
+  const ordered = [...byVersion.values()].flatMap((batch) =>
     batch.sort((a, b) => a.l.a - b.l.a),
   );
+  const visible = level === "指定片段" ? ordered.slice(from, to + 1) : ordered;
   const selected = visible.filter(({ l }) => !excluded.has(l));
   return (
     <Modal
@@ -82,6 +90,28 @@ export function TrainingSetup({
       close={close}
       dismissOutside
     >
+      <div className="trainingStyles" role="group" aria-label="训练方式">
+        {Object.entries(trainingStyles).map(([id, name]) => (
+          <button
+            key={id}
+            aria-pressed={style === id}
+            onClick={() => setStyle(id as TrainingStyle)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p className="styleHelp">
+        {
+          {
+            classic: "按设定遍数练唱，唱完后自评进入下一句。",
+            echo: "听完一句，原声暂停。按当前倍速留出同样长的时间给你唱。",
+            fade: "每句五遍，从完整提示逐步过渡到脱稿。按住 H 可看原文。",
+            mask: "隐藏部分词语，保留上下文。按住 H 可看原文。",
+            blind: "只看起唱倒计时和本句进度。按住 H 可看原文。",
+          }[style]
+        }
+      </p>
       <div className="trainingFilters">
         {!single && (
           <label>
@@ -110,10 +140,50 @@ export function TrainingSetup({
             <option value="待复习">全部待复习</option>
             <option>还会卡</option>
             <option>能跟唱</option>
-            {single && <option>全部歌词</option>}
+            {single && (
+              <>
+                <option>全部歌词</option>
+                <option>指定片段</option>
+              </>
+            )}
           </select>
         </label>
       </div>
+      {level === "指定片段" && ordered.length > 0 && (
+        <div className="trainingFilters clipRange">
+          <label>
+            起始句
+            <select
+              aria-label="起始句"
+              value={from}
+              onChange={(e) => {
+                setFrom(+e.target.value);
+                setTo(Math.max(+e.target.value, to));
+              }}
+            >
+              {ordered.map(({ l }, i) => (
+                <option key={l.id} value={i}>
+                  {clock(l.a)} · {l.jp}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            结束句
+            <select
+              aria-label="结束句"
+              value={Math.min(to, ordered.length - 1)}
+              onChange={(e) => setTo(+e.target.value)}
+            >
+              {ordered.map(({ l }, i) => (
+                <option key={l.id} disabled={i < from} value={i}>
+                  {clock(l.a)} · {l.jp}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       <div className="trainingSelection">
         <strong>
           已选 {selected.length} / {visible.length} 句
@@ -160,9 +230,9 @@ export function TrainingSetup({
           </label>
         ))}
       </div>
-      {visible.length < candidates.length && (
+      {ordered.length < candidates.length && (
         <small>
-          已跳过 {candidates.length - visible.length} 句没有有效起止时间的歌词。
+          已跳过 {candidates.length - ordered.length} 句没有有效起止时间的歌词。
         </small>
       )}
       <div className="trainingSettings">
@@ -184,7 +254,8 @@ export function TrainingSetup({
           每句重复
           <select
             aria-label="每句重复"
-            value={passes}
+            value={style === "fade" ? 5 : passes}
+            disabled={style === "fade"}
             onChange={(e) => setPasses(+e.target.value)}
           >
             {[1, 3, 5].map((n) => (
@@ -198,7 +269,7 @@ export function TrainingSetup({
           每遍间隔
           <select
             aria-label="每遍间隔"
-            disabled={passes === 1}
+            disabled={style !== "fade" && passes === 1}
             value={gap}
             onChange={(e) => setGap(+e.target.value)}
           >
@@ -223,7 +294,8 @@ export function TrainingSetup({
               answers: [],
               lead: lead * 1000,
               gap: gap * 1000,
-              passes,
+              style,
+              passes: style === "fade" ? 5 : passes,
             })
           }
         >
@@ -237,6 +309,7 @@ export function TrainingSetup({
 
 export function TrainingPanel({
   round,
+  guide,
   line,
   pass,
   notice,
@@ -248,6 +321,7 @@ export function TrainingPanel({
   exit,
 }: {
   round: TrainingRound;
+  guide?: Guide;
   line?: Line;
   pass: number;
   notice: string;
@@ -328,7 +402,7 @@ export function TrainingPanel({
       <div className="trainingSelection">
         <h3>
           <Headphones />
-          难句专项
+          {guide ? trainingStyles[round.style] : "难句专项"}
         </h3>
         <strong aria-live="polite">
           {index + 1} / {total}
@@ -340,14 +414,20 @@ export function TrainingPanel({
           {line && clock(line.a)} · 上次
           {before ? "「" + before + "」" : "未评价"}
         </small>
-        <h2 lang="ja">
-          {line ? (
-            <Furigana text={line.jp} manual={line.kana} ruby={line.ruby} />
-          ) : (
-            "原句已变化，请跳过"
-          )}
-        </h2>
-        <p>{line?.zh || line?.analysis?.zh}</p>
+        {guide && line ? (
+          <GuideText guide={guide} />
+        ) : (
+          <>
+            <h2 lang="ja">
+              {line ? (
+                <Furigana text={line.jp} manual={line.kana} ruby={line.ruby} />
+              ) : (
+                "原句已变化，请跳过"
+              )}
+            </h2>
+            <p>{line?.zh || line?.analysis?.zh}</p>
+          </>
+        )}
       </div>
       <div className="trainingControls">
         <button
