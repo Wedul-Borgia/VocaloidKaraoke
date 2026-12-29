@@ -1,0 +1,274 @@
+.appModal.recordStudio {
+  width: min(810px, 96vw);
+  max-width: 96vw;
+  scrollbar-gutter: stable;
+}
+.studioSelect,
+.studioTools,
+.studioBar,
+.takeNotes,
+.takeNotes > div,
+.studioTools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recordStudio .studioSelect select {
+  border-radius: 10px;
+  min-height: 40px;
+}
+.studioSelect select {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  text-overflow: ellipsis;
+  padding: 9px;
+}
+.studioSelect select:first-child {
+  flex: 0 0 88px;
+}
+.studioCue {
+  text-align: center;
+  padding: 17px 12px 15px;
+  background: linear-gradient(115deg, #102832, #121e34);
+  border: 1px solid #214052;
+  border-radius: 14px;
+  margin: 15px 0 10px;
+}
+.studioCue div {
+  font: 700 clamp(22px, 2.1vw, 30px)/1.8 var(--font-ja);
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.studioCue rt {
+  color: var(--mint);
+  font-size: 0.49em;
+}
+.recordStudio small,
+.takeHint,
+.studioBar span,
+.takeNotes > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.studioBar {
+  justify-content: space-between;
+  font-size: 14px;
+  min-height: 39px;
+  font-variant-numeric: tabular-nums;
+}
+.studioStatus {
+  color: var(--mint);
+}
+.studioBar meter {
+  width: 100px;
+}
+.recordStudio .link {
+  min-height: 36px;
+  padding: 0;
+  font-size: 13px;
+}
+.takeTracks {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #091522;
+}
+.takeTrack {
+  --track: #47dfce;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 10px 18px 10px 12px;
+}
+.takeTrack + .takeTrack {
+  --track: #ffa4b7;
+  border-top: 1px solid var(--border);
+}
+.takeTrack[data-active="true"] {
+  background: color-mix(in srgb, var(--track) 8%, transparent);
+}
+.takeTrack > button {
+  justify-content: center;
+  color: var(--track);
+  min-height: 42px;
+  border-color: color-mix(in srgb, var(--track) 25%, var(--inset));
+  background: color-mix(in srgb, var(--track) 8%, var(--inset));
+}
+.takeWave {
+  position: relative;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    90deg,
+    #64789521 0 1px,
+    transparent 1px 10%
+  );
+}
+.takeWave:focus-within {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.takeWave svg,
+.takeWave input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+}
+.takeWave input[type="range"] {
+  cursor: crosshair;
+  opacity: 0;
+}
+.takeWave svg path {
+  stroke: var(--track);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+}
+.takeWave b,
+.takeWave i {
+  position: absolute;
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  background: #f5faff;
+  box-shadow: 0 0 6px #ffffff60;
+}
+.takeWave i {
+  background: #ffc16a;
+  box-shadow: none;
+}
+.takeWave small {
+  text-align: center;
+  padding: 0 8px;
+}
+.studioTools,
+.takeNotes {
+  font-size: 14px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.studioTools label {
+  margin-left: auto;
+  gap: 6px;
+  cursor: pointer;
+}
+.studioTools input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--mint);
+}
+.refName {
+  max-width: 32%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.takeNotes {
+  border-top: 1px solid var(--border);
+  padding: 12px 0 0;
+  gap: 7px;
+}
+.takeNotes button {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.takeNotes > div {
+  gap: 0;
+}
+.takeNotes > div button {
+  border-radius: 8px 0 0 8px;
+  color: var(--warning);
+}
+.takeNotes > div button + button {
+  padding-inline: 6px;
+  border-radius: 0 8px 8px 0;
+  border-left: 0;
+}
+.takeHint {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+.recordStudio .modalActions {
+  flex-wrap: wrap;
+}
+.recordStudio .recordNow {
+  background: #532438;
+  color: #ffccda;
+  border-color: #9a4860;
+  margin-right: auto;
+}
+.recordStudio .recordNow svg {
+  color: #ff829d;
+}
+@media (max-width: 610px) {
+  .appModal.recordStudio {
+    --modal-padding: 14px;
+    scrollbar-gutter: auto;
+  }
+  .studioSelect {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .studioSelect select:last-child {
+    flex-basis: 100%;
+  }
+  .studioSelect select:first-child {
+    flex-basis: 70px;
+  }
+  .studioCue {
+    padding: 10px 6px;
+    margin: 10px 0;
+  }
+  .takeTrack {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 9px;
+  }
+  .takeTrack > button {
+    font-size: 14px;
+    padding: 6px;
+    gap: 4px;
+  }
+  .studioBar {
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .studioBar span,
+  .studioStatus,
+  .studioBar .link,
+  .takeWave small {
+    font-size: 12px;
+  }
+  .takeWave {
+    height: 62px;
+  }
+  .studioTools {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .refName {
+    flex-basis: 100%;
+    max-width: 100%;
+    order: 3;
+  }
+  .recordStudio .modalActions button {
+    padding: 9px;
+    min-height: 42px;
+    flex: 1 1 auto;
+    justify-content: center;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .takeNotes button {
+    min-height: 38px;
+  }
+}

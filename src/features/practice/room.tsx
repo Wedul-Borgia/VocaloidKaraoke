@@ -77,6 +77,7 @@ type Props = {
   back: () => void;
   position: (key: string, t: number, entering?: boolean) => void;
 };
+const RecordingStudio = lazy(() => import("../recording/RecordingStudio"));
 const Study = lazy(() =>
   import("../reading/StudyPanel").then((m) => ({ default: m.Study })),
 );
@@ -102,6 +103,7 @@ export function Room({
   position,
 }: Props) {
   const ask = useConfirm();
+  const [studio, setStudio] = useState(false);
   const [setup, setSetup] = useState(false);
   const [available, setAvailable] = useState(false);
   const [pass, setPass] = useState(0);
@@ -361,7 +363,7 @@ export function Room({
     if (!training) position(v.key, start, true);
   }, []);
   useEffect(() => {
-    if (training && !study) return;
+    if (studio || (training && !study)) return;
     if (
       study === 1 &&
       (readingLock !== "follow" || holdReadingAt.current === at)
@@ -484,6 +486,17 @@ export function Room({
   }
   return (
     <>
+      {studio && (
+        <Suspense fallback={<div role="status">正在打开录音…</div>}>
+          <RecordingStudio
+            v={v}
+            song={s.name}
+            focus={focus}
+            controller={controller}
+            close={() => setStudio(false)}
+          />
+        </Suspense>
+      )}
       {setup && (
         <TrainingSetup
           single
@@ -605,6 +618,21 @@ export function Room({
                 learn(i);
               }}
             />
+            {study === 0 && (
+              <button
+                className="openRecorder"
+                aria-label="录音对照"
+                title="录音与原唱对照"
+                onClick={() => {
+                  controller.current?.pause();
+                  repeat(false);
+                  setStudio(true);
+                }}
+              >
+                <Mic2 />
+                <span>录音对照</span>
+              </button>
+            )}
             <button className="manageSong" onClick={() => manage(true)}>
               <SlidersHorizontal />
               歌曲管理
@@ -747,7 +775,7 @@ export function Room({
             controller={controller}
             tick={tick}
             save={(t) => {
-              if (!training) position(v.key, t);
+              if (!training && !studio) position(v.key, t);
             }}
             onAvailable={setAvailable}
             navigation={
