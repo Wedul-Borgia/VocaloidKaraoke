@@ -54,6 +54,8 @@ export interface Line {
   grammar: string;
   word: boolean;
   terms?: SavedTerm[];
+  understood?: boolean;
+  memorized?: boolean;
   grade: string;
   date: number;
 }
@@ -65,6 +67,8 @@ export interface Version {
   label: string;
   pos: number;
   visited: number;
+  /** Foreground practice time by local calendar day (days since epoch). */
+  practiceMs?: Record<string, number>;
   lines: Line[];
 }
 export interface Entry {

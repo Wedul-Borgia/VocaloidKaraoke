@@ -211,6 +211,14 @@ export function validate(data: { version: number; songs: Song[] }) {
         !str(v.label, v.url, v.key) ||
         keys.has(v.key) ||
         !num(v.pos, v.visited) ||
+        (v.practiceMs !== undefined &&
+          (!v.practiceMs ||
+            typeof v.practiceMs !== "object" ||
+            Array.isArray(v.practiceMs) ||
+            Object.entries(v.practiceMs).some(
+              ([day, ms]) =>
+                !/^(0|[1-9]\d{0,7})$/.test(day) || !num(ms) || ms > 90000000,
+            ))) ||
         (v.lyricLeadMs !== undefined &&
           (!Number.isInteger(v.lyricLeadMs) ||
             Math.abs(v.lyricLeadMs) > 5000)) ||
@@ -271,6 +279,8 @@ export function validate(data: { version: number; songs: Song[] }) {
           lineIds.has(l.id) ||
           !num(l.a, l.b, l.date) ||
           (l.b && l.b <= l.a) ||
+          (l.understood !== undefined && typeof l.understood !== "boolean") ||
+          (l.memorized !== undefined && typeof l.memorized !== "boolean") ||
           typeof l.word !== "boolean" ||
           (l.grade && !grades.includes(l.grade))
         )

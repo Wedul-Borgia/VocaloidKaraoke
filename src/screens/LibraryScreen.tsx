@@ -23,6 +23,7 @@ import {
 } from "../domain/catalog";
 export function LibraryScreen({
   library,
+  inspect,
   collection,
   selectCollection,
   manage,
@@ -42,6 +43,7 @@ export function LibraryScreen({
   enter,
 }: {
   library: Song[];
+  inspect: (key: string) => void;
   collection: Collection;
   selectCollection: (name: Collection) => void;
   manage: (version: Version, action: "edit" | "version") => void;
@@ -266,6 +268,7 @@ export function LibraryScreen({
       >
         {results.length ? (
           <SongList
+            inspect={inspect}
             enter={enter}
             choices={results}
             review={collection === "待复习"}

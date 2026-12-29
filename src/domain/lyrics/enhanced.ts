@@ -138,6 +138,8 @@ export function replaceLyrics(lines: Line[], draft: Line[]) {
       l.date ||
       l.note ||
       l.grade ||
+      l.understood ||
+      l.memorized ||
       l.word ||
       l.analysis ||
       l.terms?.length ||
@@ -222,6 +224,8 @@ export function protectedLine(l: Line) {
     l.grammar ||
     l.word ||
     l.grade ||
+    l.understood ||
+    l.memorized ||
     l.kana ||
     l.zh ||
     !l.jp

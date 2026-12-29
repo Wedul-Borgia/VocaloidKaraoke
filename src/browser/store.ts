@@ -10,14 +10,16 @@ import {
 
 type CatalogEntry = { id: string; revision: number; keys: string[] };
 type Content = Omit<Song, "versions"> & {
-  versions: Omit<Version, "pos" | "visited">[];
+  versions: Omit<Version, "pos" | "visited" | "practiceMs">[];
 };
 const stores = ["library", "songs", "progress"];
 
 function content(song: Song): Content {
   return {
     ...song,
-    versions: song.versions.map(({ pos: _p, visited: _t, ...rest }) => rest),
+    versions: song.versions.map(
+      ({ pos: _p, visited: _t, practiceMs: _m, ...rest }) => rest,
+    ),
   };
 }
 function entry(song: Song, revision: number): CatalogEntry {
@@ -58,6 +60,7 @@ function migrate(db: IDBDatabase, tx: IDBTransaction, oldVersion: number) {
             key: v.key,
             pos: v.pos,
             visited: v.visited,
+            ...(v.practiceMs ? { practiceMs: v.practiceMs } : {}),
           });
         }
         songs.add(content(song));
@@ -123,7 +126,12 @@ async function loadSnapshot(db: IDBDatabase): Promise<Snapshot> {
       if (!position || position.songId !== id || keys[i] !== version.key)
         throw Error("Invalid progress");
       byKey.delete(version.key);
-      const v = { ...version, pos: position.pos, visited: position.visited };
+      const v = {
+        ...version,
+        pos: position.pos,
+        visited: position.visited,
+        ...(position.practiceMs ? { practiceMs: position.practiceMs } : {}),
+      };
       restoreLead(v);
       return v;
     });
@@ -208,9 +216,19 @@ async function commit(db: IDBDatabase, changes: Changes) {
       )
         throw new LibraryConflict();
       // An ordinary edit cannot rewind playback saved by another tab. Backup replacement is explicit.
-      if (previous && previous.visited > p.visited && !reset.has(p.songId))
+      if (!previous || reset.has(p.songId)) {
+        progress.put(p);
         return;
-      progress.put(p);
+      }
+      const newest = previous.visited > p.visited ? previous : p;
+      if (!previous.practiceMs && !p.practiceMs) {
+        progress.put(newest);
+        return;
+      }
+      const practiceMs = { ...previous.practiceMs };
+      for (const [day, ms] of Object.entries(p.practiceMs ?? {}))
+        practiceMs[day] = Math.max(practiceMs[day] ?? 0, ms);
+      progress.put({ ...newest, practiceMs });
     });
   } catch (error) {
     try {

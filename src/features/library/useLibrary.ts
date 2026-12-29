@@ -70,6 +70,25 @@ export function useLibrary(
       fetching(false);
     }
   }
+  function addPractice(key: string, day: number, ms: number) {
+    const current = latest.current;
+    const s = current.find((s) => s.versions.some((v) => v.key === key));
+    if (!s || ms <= 0) return;
+    const versions = s.versions.map((v) =>
+      v.key !== key
+        ? v
+        : {
+            ...v,
+            practiceMs: {
+              ...v.practiceMs,
+              [day]: Math.min(90000000, (v.practiceMs?.[day] ?? 0) + ms),
+            },
+          },
+    );
+    void update(
+      current.map((item) => (item === s ? { ...s, versions } : item)),
+    );
+  }
   function position(key: string, t: number, entering = false) {
     const current = latest.current;
     const at = current.findIndex((s) => s.versions.some((v) => v.key === key));
@@ -98,8 +117,16 @@ export function useLibrary(
     // An asynchronous edit may have captured the song before the last playback tick.
     const versions = song.versions.map((v) => {
       const saved = previous.versions.find((x) => x.key === v.key);
-      return saved && (saved.pos !== v.pos || saved.visited !== v.visited)
-        ? { ...v, pos: saved.pos, visited: saved.visited }
+      return saved &&
+        (saved.pos !== v.pos ||
+          saved.visited !== v.visited ||
+          saved.practiceMs !== v.practiceMs)
+        ? {
+            ...v,
+            pos: saved.pos,
+            visited: saved.visited,
+            practiceMs: saved.practiceMs,
+          }
         : v;
     });
     return update(
@@ -113,6 +140,7 @@ export function useLibrary(
     outdated,
     retry: () => writer.retry(),
     position,
+    addPractice,
     change,
     update,
     missing,

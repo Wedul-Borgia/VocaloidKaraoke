@@ -75,6 +75,7 @@ type Props = {
   enter: (v: Version, l?: Line, reading?: boolean) => void;
   show: (m: string) => void;
   back: () => void;
+  addPractice: (key: string, day: number, ms: number) => void;
   position: (key: string, t: number, entering?: boolean) => void;
 };
 const RecordingStudio = lazy(() => import("../recording/RecordingStudio"));
@@ -101,6 +102,7 @@ export function Room({
   backLabel,
   initialTerm,
   position,
+  addPractice,
 }: Props) {
   const ask = useConfirm();
   const [studio, setStudio] = useState(false);
@@ -773,6 +775,11 @@ export function Room({
             kana={kana}
             zh={zh}
             controller={controller}
+            onPractice={
+              study === 0 && !studio && (!training || pass)
+                ? addPractice
+                : undefined
+            }
             tick={tick}
             save={(t) => {
               if (!training && !studio) position(v.key, t);

@@ -316,6 +316,8 @@ export function Timeline({
       original.note ||
       original.grammar ||
       original.grade ||
+      original.understood ||
+      original.memorized ||
       original.word
         ? "本句关联的笔记、收藏和练习标记也会移除。"
         : "本句的译文、注音和打点也会移除。";

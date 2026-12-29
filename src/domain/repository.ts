@@ -1,7 +1,10 @@
 import type { Song, Version } from "./types.ts";
 
 export type Snapshot = { songs: Song[]; revisions: Map<string, number> };
-export type Progress = Pick<Version, "key" | "pos" | "visited"> & {
+export type Progress = Pick<
+  Version,
+  "key" | "pos" | "visited" | "practiceMs"
+> & {
   songId: string;
 };
 export type SongWrite = {
@@ -31,8 +34,8 @@ function changedContent(a: Song, b: Song) {
   if (!shallowEqual(left, right)) return true;
   return av.some((v, i) => {
     if (v === bv[i]) return false;
-    const { pos: _p, visited: _t, ...old } = v;
-    const { pos: _q, visited: _u, ...next } = bv[i];
+    const { pos: _p, visited: _t, practiceMs: _m, ...old } = v;
+    const { pos: _q, visited: _u, practiceMs: _n, ...next } = bv[i];
     return !shallowEqual(old, next);
   });
 }
@@ -74,15 +77,22 @@ export function changesSince(
         resetProgress,
       });
     }
-    for (const { key, pos, visited } of song.versions) {
+    for (const { key, pos, visited, practiceMs } of song.versions) {
       const before = previous?.versions.find((v) => v.key === key);
       if (
         resetProgress ||
         !before ||
         pos !== before.pos ||
-        visited !== before.visited
+        visited !== before.visited ||
+        practiceMs !== before.practiceMs
       )
-        changes.progress.push({ songId: song.id, key, pos, visited });
+        changes.progress.push({
+          songId: song.id,
+          key,
+          pos,
+          visited,
+          ...(practiceMs ? { practiceMs } : {}),
+        });
     }
   }
   return changes;

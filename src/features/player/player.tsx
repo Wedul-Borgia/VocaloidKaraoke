@@ -1,5 +1,6 @@
 import { Hint } from "@/components/ui/tooltip";
 import type { Segment } from "../../domain/practice.ts";
+import { usePracticeTime } from "./usePracticeTime";
 import { PlayerCaptions } from "./PlayerCaptions";
 import { useKtv, KtvHeader, KtvLyrics } from "./Ktv.tsx";
 import {
@@ -108,6 +109,7 @@ type Props = {
   };
   repeat: () => void;
   controller: { current: Control | null };
+  onPractice?: (key: string, day: number, ms: number) => void;
   onSampleEnd?: () => void;
   onAvailable?: (ready: boolean) => void;
   tick: (t: number) => void;
@@ -131,6 +133,7 @@ export function Player({
   loop,
   repeat,
   controller,
+  onPractice,
   onSampleEnd,
   onAvailable,
   tick,
@@ -297,6 +300,15 @@ export function Player({
       sampleRange.current = null;
     },
     [v.key],
+  );
+  usePracticeTime(
+    v.key,
+    running,
+    () =>
+      sampleRange.current?.response?.position ??
+      controller.current?.read() ??
+      0,
+    onPractice,
   );
   function nextPass(segment: NonNullable<typeof sampleRange.current>) {
     const { series } = segment;

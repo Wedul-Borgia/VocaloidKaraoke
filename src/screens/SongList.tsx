@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Play, BookOpen, Ellipsis } from "lucide-react";
+import { Play, BookOpen, Ellipsis, ChartNoAxesColumn } from "lucide-react";
 import { clock, source } from "../domain/model.ts";
 import type { Version, Line, LineRef } from "../domain/types.ts";
 import { readingLine, type SongChoice, type Summary } from "../domain/catalog";
@@ -41,10 +41,12 @@ export function VersionProgress({ item }: { item: Summary }) {
 export function SongList({
   choices,
   enter,
+  inspect,
   manage,
   review = false,
 }: {
   choices: SongChoice[];
+  inspect: (key: string) => void;
   enter: Enter;
   manage?: (item: SongChoice) => void;
   review?: boolean;
@@ -89,6 +91,15 @@ export function SongList({
               </span>
             </button>
             <div className="entryActions">
+              <button
+                className="link progressEntry"
+                aria-label={"学习进度 " + label}
+                title="学习进度"
+                onClick={() => inspect(v.key)}
+              >
+                <ChartNoAxesColumn />
+                <span>进度</span>
+              </button>
               {!!selected.total && (
                 <button
                   className="link readSong"

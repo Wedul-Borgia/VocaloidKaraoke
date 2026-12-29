@@ -22,8 +22,10 @@ export function HomeScreen({
   go,
   enter,
   onAdd,
+  inspect,
   ...daily
 }: DailyProps & {
+  inspect: (key: string) => void;
   recent: VersionRef;
   pending: LineRef[];
   versions: VersionRef[];
@@ -119,7 +121,7 @@ export function HomeScreen({
             </div>
           </div>
           <div className="panel recentList">
-            <SongList choices={choices} enter={enter} />
+            <SongList choices={choices} enter={enter} inspect={inspect} />
           </div>
         </section>
         <section>

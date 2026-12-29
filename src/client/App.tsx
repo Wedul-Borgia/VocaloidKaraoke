@@ -39,6 +39,7 @@ const VocabularyScreen = lazy(() =>
     default: m.VocabularyScreen,
   })),
 );
+const ProgressView = lazy(() => import("../screens/ProgressView"));
 const Room = lazy(() =>
   import("../features/practice/room").then((m) => ({ default: m.Room })),
 );
@@ -52,6 +53,7 @@ export function App({
 }) {
   const [daily, setDaily] = useState<DailyPlan>();
   const [minutes, setMinutes] = useState(15);
+  const [insight, inspect] = useState<string>();
   const [training, setTraining] = useState<TrainingRound>();
   const [page, setPage] = useState(0),
     [room, open] = useState({
@@ -85,6 +87,7 @@ export function App({
     outdated,
     retry,
     position,
+    addPractice,
     change,
     update,
     missing,
@@ -101,6 +104,9 @@ export function App({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [failed]);
+  const analyzed = insight
+    ? versions.find((x) => x.v.key === insight)
+    : undefined;
   const active = versions.find((x) => x.v.key === (libraryTarget ?? room.key));
   const [duplicate, setDuplicate] = useState<Version>();
   function close() {
@@ -312,8 +318,23 @@ export function App({
             )}
           </section>
         )}
+        {analyzed && (
+          <Suspense fallback={<LoadingSkeleton label="正在加载学习进度…" />}>
+            <ProgressView
+              {...analyzed}
+              close={() => inspect(undefined)}
+              change={change}
+              select={inspect}
+              enter={(v, l, read) => {
+                inspect(undefined);
+                enter(v, l, read);
+              }}
+            />
+          </Suspense>
+        )}
         {page === 0 && (
           <HomeScreen
+            inspect={inspect}
             recent={recent}
             lines={lines}
             minutes={minutes}
@@ -341,6 +362,7 @@ export function App({
         )}
         {page === 1 && (
           <LibraryScreen
+            inspect={inspect}
             library={library}
             missing={missing}
             busyCover={busyCover}
@@ -422,6 +444,7 @@ export function App({
                   : undefined
               }
               position={position}
+              addPractice={addPractice}
               key={room.key + room.at + room.line}
               {...active}
               start={room.at}

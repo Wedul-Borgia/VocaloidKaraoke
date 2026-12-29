@@ -411,13 +411,39 @@
   justify-content: flex-end;
 }
 .catalogList .entryActions {
-  width: 164px;
+  width: 226px;
 }
 .entryActions .link {
   white-space: nowrap;
   min-height: 40px;
   padding: 6px 8px;
   font-size: 13px;
+}
+.entryActions .progressEntry {
+  color: var(--mint);
+  min-width: 38px;
+  justify-content: center;
+}
+@media (max-width: 1040px) {
+  .entryActions .progressEntry span,
+  .recentList .readSong span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .catalogList .entryActions .progressEntry {
+    width: 38px;
+  }
+  .catalogList .songEntry .song .versionProgress {
+    padding-right: 134px;
+  }
+  .albumGrid .entryActions .progressEntry {
+    min-width: 32px;
+    padding: 4px;
+  }
+  .albumGrid .entryActions .manageEntry span {
+    display: none;
+  }
 }
 .entryActions .link svg {
   width: 18px;
