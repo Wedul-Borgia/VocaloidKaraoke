@@ -361,6 +361,7 @@ export function ReadingPanel({
                                         ...t,
                                         bookmarked: !saved,
                                         learned: false,
+                                        review: undefined,
                                       }
                                     : t,
                                 )

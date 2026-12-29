@@ -582,7 +582,9 @@ export function Room({
                 返回专项
               </button>
             ) : (
-              <span>{v.label} · 难句专项</span>
+              <span>
+                {v.label} · {training.daily ? "今日练习" : "难句专项"}
+              </span>
             )}
           </div>
         ) : (

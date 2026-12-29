@@ -28,7 +28,9 @@ import "./vocabulary-round.css";
 type Props = {
   initial: Source[];
   lines: LineRef[];
-  master: (source: Source) => Promise<boolean>;
+  daily: boolean;
+  next?: () => void;
+  saveAnswer: (source: Source, known: boolean) => Promise<boolean>;
   exit: () => void;
 };
 
@@ -50,7 +52,9 @@ function resolveSource(lines: LineRef[], { s, v, l, term }: Source) {
 export default function VocabularyRound({
   initial,
   lines,
-  master,
+  saveAnswer,
+  daily,
+  next,
   exit,
 }: Props) {
   const [queue, setQueue] = useState(initial);
@@ -68,22 +72,21 @@ export default function VocabularyRound({
   const learned = index - later.length;
   async function answer(known: boolean) {
     if (busy.current || !source) return;
-    if (known) {
-      busy.current = true;
-      setSaving(true);
-      try {
-        if (!(await master(source))) {
-          setFailed(true);
-          return;
-        }
-      } catch {
+    busy.current = true;
+    setSaving(true);
+    try {
+      if (!(await saveAnswer(source, known))) {
         setFailed(true);
         return;
-      } finally {
-        busy.current = false;
-        setSaving(false);
       }
-    } else defer((old) => [...old, source]);
+    } catch {
+      setFailed(true);
+      return;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
+    if (!known) defer((old) => [...old, source]);
     setFailed(false);
     advance((i) => i + 1);
   }
@@ -97,10 +100,10 @@ export default function VocabularyRound({
       <header className="roundHeader">
         <button className="link" disabled={saving} onClick={exit}>
           <ArrowLeft />
-          返回生词本
+          {daily ? "返回首页" : "返回生词本"}
         </button>
         <div className="roundCount" aria-live="polite">
-          <strong>生词复习</strong>
+          <strong>{daily ? "今日生词" : "生词复习"}</strong>
           <span>
             {done ? index : index + 1} / {queue.length}
           </span>
@@ -117,6 +120,9 @@ export default function VocabularyRound({
           <p>
             共复习 {index} 处 · 已掌握 {learned} 处 · 稍后再练 {later.length} 处
           </p>
+          {later.length > 0 && (
+            <p>现在可以再练一次，仍未掌握的词明天会再次安排。</p>
+          )}
           {later.length > 0 && (
             <ul>
               {later.map(({ s, v, l, term }, i) => (
@@ -137,8 +143,11 @@ export default function VocabularyRound({
                 再练未掌握的词
               </button>
             )}
-            <button className={later.length ? "" : "primary"} onClick={exit}>
-              完成复习
+            <button
+              className={later.length && !next ? "" : "primary"}
+              onClick={next ?? exit}
+            >
+              {next ? "继续练习歌词" : daily ? "完成本轮" : "完成复习"}
               <Check />
             </button>
           </div>
@@ -352,11 +361,11 @@ function Question({
       )}
       {failed && (
         <small role="alert">
-          掌握状态未保存，请先处理上方的保存提示，再次确认。
+          复习结果未保存，请先处理上方的保存提示，再次确认。
         </small>
       )}
       <div className="roundActions">
-        <button disabled={saving || failed} onClick={() => answer(false)}>
+        <button disabled={saving} onClick={() => answer(false)}>
           <RotateCcw />
           稍后再练
         </button>

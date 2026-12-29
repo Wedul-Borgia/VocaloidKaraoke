@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { EmptyState } from "../components/Controls";
 import type { Song, LineRef, SavedTerm } from "../domain/types";
+import { reviewTerm, type DailyPlan } from "../domain/daily";
 import { termMeaning } from "../domain/reading/study";
 import { clock } from "../domain/model";
 import { PageHeading } from "../client/AppLayout";
@@ -28,12 +29,18 @@ type Group = { key: string; rows: Source[] };
 const tabs = ["全部单词", "未掌握", "已掌握", "整句收藏"];
 
 export function VocabularyScreen({
+  daily,
+  home,
+  continueDaily,
   view,
   lines,
   enter,
   openTerm,
   change,
 }: {
+  daily?: DailyPlan;
+  home: () => void;
+  continueDaily: () => void;
   view: ReviewView;
   lines: LineRef[];
   enter: Enter;
@@ -42,14 +49,17 @@ export function VocabularyScreen({
 }) {
   const ask = useConfirm();
   const [round, setRound] = useState<Source[]>();
-  if (round)
+  const queue = daily?.words ?? round;
+  if (queue)
     return (
       <Suspense fallback={<LoadingSkeleton label="正在准备复习…" />}>
         <VocabularyRound
-          initial={round}
+          initial={queue}
+          daily={!!daily}
+          next={daily?.sentences.length ? continueDaily : undefined}
           lines={lines}
-          master={(source) => update(source, false, true)}
-          exit={() => setRound(undefined)}
+          saveAnswer={(source, known) => update(source, false, known, true)}
+          exit={daily ? home : () => setRound(undefined)}
         />
       </Suspense>
     );
@@ -104,15 +114,20 @@ export function VocabularyScreen({
     { v, l, s, term }: Source,
     remove = false,
     learned = !term.learned,
+    reviewed = false,
   ) {
     const terms = (l.terms ?? []).flatMap((t) =>
       t !== term
         ? [t]
         : remove
           ? t.bookmarked === true
-            ? [{ ...t, bookmarked: false, learned: false }]
+            ? [{ ...t, bookmarked: false, learned: false, review: undefined }]
             : []
-          : [{ ...t, learned }],
+          : [
+              reviewed || learned
+                ? reviewTerm(t, learned, Date.now())
+                : { ...t, learned, review: undefined },
+            ],
     );
     return change({
       ...s,

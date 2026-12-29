@@ -1,0 +1,220 @@
+.dailyPractice {
+  margin-top: 20px;
+  border: 1px solid #23464e;
+  background: linear-gradient(110deg, #102b32, #0f1c2c 48%);
+  border-radius: var(--radius);
+  padding: 17px clamp(16px, 2vw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+.dailyBar,
+.dailyMeta,
+.dailyList li,
+.dailyHeader h2,
+.dailyHeader span,
+.dailyBudget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dailyBar {
+  gap: clamp(20px, 3vw, 54px);
+}
+.dailyHeader,
+.dailyLoad {
+  display: grid;
+  gap: 5px;
+}
+.dailyHeader h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.dailyHeader h2 svg,
+.dailyHeader span,
+.dailyList li svg {
+  color: var(--mint);
+}
+.dailyHeader span,
+.dailyLoad .link,
+.dailyList li span,
+.dailyMeta,
+.dailyList small {
+  font-size: 13px;
+}
+.dailyHeader span {
+  gap: 4px;
+}
+.dailyHeader span svg,
+.dailyLoad svg {
+  width: 15px;
+  height: 15px;
+}
+.dailyLoad {
+  margin-right: auto;
+}
+.dailyLoad strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.dailyLoad strong i {
+  display: inline-block;
+  height: 0.85em;
+  border-left: 1px solid #476578;
+  margin-inline: 9px;
+}
+.dailyLoad .link {
+  min-height: 24px;
+  padding: 0;
+  justify-content: flex-start;
+  gap: 4px;
+}
+.dailyLoad .link[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.dailyBar p,
+.dailyMeta,
+.dailyList small,
+.dailyBudget span {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.dailyBudget {
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  gap: 2px;
+  padding: 3px;
+}
+.dailyBudget button {
+  min-width: 42px;
+  min-height: 36px;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  color: var(--muted);
+  border-radius: 8px;
+}
+.dailyBudget button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: #287971;
+  background: var(--accent-soft);
+}
+.dailyBudget span {
+  padding-inline: 6px;
+  font-size: 13px;
+}
+.dailyStart {
+  justify-content: center;
+  min-height: 44px;
+}
+.dailyList {
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.dailyMeta {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dailyList ol {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.dailyList li {
+  padding: 10px 6px;
+  gap: 12px;
+}
+.dailyList li + li {
+  border-top: 1px solid var(--border);
+}
+.dailyList li div {
+  min-width: 0;
+  flex: 1;
+}
+.dailyList li strong,
+.dailyList small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.dailyList li strong {
+  font: 600 16px/1.6 var(--font-ja);
+}
+.dailyList li span {
+  color: #aed2e3;
+  max-width: 40%;
+  text-align: right;
+}
+@media (max-width: 960px) {
+  .dailyBar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 10px;
+  }
+  .dailyHeader {
+    justify-self: start;
+  }
+  .dailyBudget {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .dailyLoad {
+    grid-row: 2;
+  }
+  .dailyBudget button {
+    min-height: 40px;
+  }
+  .dailyLoad .link {
+    min-height: 32px;
+  }
+  .dailyBar p {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 540px) {
+  .dailyPractice {
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .dailyBar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dailyHeader,
+  .dailyLoad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .dailyHeader h2 {
+    font-size: 18px;
+  }
+  .dailyLoad strong {
+    font-size: 14px;
+  }
+  .dailyLoad strong i {
+    margin-inline: 4px;
+  }
+  .dailyBudget {
+    grid-area: auto;
+  }
+  .dailyBudget button {
+    flex: 1;
+  }
+  .dailyBudget span {
+    padding-inline: 10px;
+  }
+  .dailyMeta {
+    display: grid;
+  }
+}

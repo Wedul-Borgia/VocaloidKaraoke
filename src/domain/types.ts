@@ -17,6 +17,7 @@ export type SavedTerm = {
   pos: string;
   meaning: string;
   learned: boolean;
+  review?: { at: number; streak: number; misses: number };
 };
 
 export type Word = [string, string, string, string, string, string, string];

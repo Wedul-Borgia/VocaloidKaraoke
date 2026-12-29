@@ -392,7 +392,9 @@ export function TrainingPanel({
             再练剩余 {retry.length} 句
           </button>
         )}
-        <button onClick={exit}>完成专项</button>
+        <button onClick={exit}>
+          {round.daily ? "返回今日练习" : "完成专项"}
+        </button>
       </section>
     );
   }
@@ -402,7 +404,11 @@ export function TrainingPanel({
       <div className="trainingSelection">
         <h3>
           <Headphones />
-          {guide ? trainingStyles[round.style] : "难句专项"}
+          {round.daily
+            ? "今日复唱"
+            : guide
+              ? trainingStyles[round.style]
+              : "难句专项"}
         </h3>
         <strong aria-live="polite">
           {index + 1} / {total}

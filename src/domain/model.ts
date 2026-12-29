@@ -259,6 +259,12 @@ export function validate(data: { version: number; songs: Song[] }) {
                   !t.base ||
                   (t.bookmarked !== undefined &&
                     typeof t.bookmarked !== "boolean") ||
+                  (t.review !== undefined &&
+                    (!t.review ||
+                      !num(t.review.at, t.review.streak, t.review.misses) ||
+                      t.review.at > 8640000000000000 ||
+                      t.review.streak > 4 ||
+                      t.review.misses > 5)) ||
                   typeof t.learned !== "boolean",
               ))) ||
           !l.id ||

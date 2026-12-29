@@ -1,3 +1,4 @@
+import { DailyPractice, type DailyProps } from "./DailyPractice";
 import { Button } from "@/components/ui/button";
 import type { LineRef, VersionRef } from "../domain/types.ts";
 import {
@@ -21,7 +22,8 @@ export function HomeScreen({
   go,
   enter,
   onAdd,
-}: {
+  ...daily
+}: DailyProps & {
   recent: VersionRef;
   pending: LineRef[];
   versions: VersionRef[];
@@ -97,6 +99,7 @@ export function HomeScreen({
           {source(v.key)}
         </div>
       </section>
+      <DailyPractice {...daily} />
       <div className="columns homeColumns">
         <section>
           <div className="row">

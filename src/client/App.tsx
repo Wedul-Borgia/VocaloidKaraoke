@@ -13,6 +13,7 @@ import { HomeScreen } from "../screens/HomeScreen";
 import { LibraryScreen } from "../screens/LibraryScreen";
 import { JournalScreen } from "../screens/JournalScreen";
 import { currentTarget, type TrainingRound } from "../domain/training";
+import { dailyTraining, type DailyPlan } from "../domain/daily";
 import { useReview } from "../screens/ReviewWorkspace";
 import type { SavedTerm } from "../domain/types";
 
@@ -49,6 +50,8 @@ export function App({
   initial: Snapshot;
   repository: LibraryRepository;
 }) {
+  const [daily, setDaily] = useState<DailyPlan>();
+  const [minutes, setMinutes] = useState(15);
   const [training, setTraining] = useState<TrainingRound>();
   const [page, setPage] = useState(0),
     [room, open] = useState({
@@ -145,8 +148,10 @@ export function App({
       }
     }
     setTraining(next);
+    if (!next && training?.daily) go(0);
   }
   function go(next: number) {
+    setDaily(undefined);
     if (next !== 4) setTraining(undefined);
     setPage(next);
     window.scrollTo(0, 0);
@@ -310,6 +315,16 @@ export function App({
         {page === 0 && (
           <HomeScreen
             recent={recent}
+            lines={lines}
+            minutes={minutes}
+            setMinutes={setMinutes}
+            startDaily={(plan) => {
+              if (plan.words.length) {
+                go(3);
+                setDaily(plan);
+              } else if (plan.sentences.length)
+                changeTraining(dailyTraining(plan));
+            }}
             versions={versions}
             onAdd={() => show("add")}
             pending={pending}
@@ -363,6 +378,12 @@ export function App({
           <Suspense fallback={<LoadingSkeleton label="正在打开生词本…" />}>
             <VocabularyScreen
               view={book}
+              daily={daily}
+              home={() => go(0)}
+              continueDaily={() => {
+                if (daily?.sentences.length)
+                  changeTraining(dailyTraining(daily));
+              }}
               lines={lines}
               enter={enter}
               openTerm={({ v, l, term }) =>
@@ -408,13 +429,15 @@ export function App({
               change={change}
               enter={enter}
               show={show}
-              back={() => go(room.backPage)}
+              back={() => go(training?.daily ? 0 : room.backPage)}
               backLabel={
-                room.backPage === 2
-                  ? "返回手帐"
-                  : room.backPage === 3
-                    ? "返回生词本"
-                    : "曲库"
+                training?.daily
+                  ? "返回首页"
+                  : room.backPage === 2
+                    ? "返回手帐"
+                    : room.backPage === 3
+                      ? "返回生词本"
+                      : "曲库"
               }
               initialTerm={room.term}
               training={room.trail.length ? undefined : training}

@@ -65,6 +65,7 @@ export type TrainingTarget = {
 };
 export type TrainingRound = {
   fromJournal: boolean;
+  daily?: boolean;
   style: TrainingStyle;
   items: TrainingTarget[];
   answers: string[]; // Empty string records a skip, never a rating reset.
