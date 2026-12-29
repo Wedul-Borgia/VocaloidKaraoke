@@ -67,6 +67,12 @@ try {
       true,
     );
   });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "uta-note:miku-display",
+      JSON.stringify({ hidden: true }),
+    ),
+  );
   await page.goto(url);
   const menu = page.getByRole("button", { name: "练歌伴侣", exact: true });
   await menu.click();

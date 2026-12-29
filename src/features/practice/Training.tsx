@@ -1,3 +1,4 @@
+import { RoundFeedback } from "../companion/Feedback";
 import { useState, useRef } from "react";
 import {
   BookOpen,
@@ -369,6 +370,15 @@ export function TrainingPanel({
           已评 {rated} / {total} 句 · 已唱顺 {smooth} 句 · 待练 {retry.length}{" "}
           句
         </p>
+        {rated > 0 && (
+          <RoundFeedback>
+            {retry.length
+              ? "下一轮先听一句，再跟唱一句。卡住时可以进入精读拆开听。"
+              : smooth === total
+                ? "这轮都标记唱顺了，下次试试看着更少的提示唱。"
+                : "下次试试把练过的句子连起来唱。"}
+          </RoundFeedback>
+        )}
         {improved.length > 0 && <strong>进步了 {improved.length} 句</strong>}
         {improved.map((item) => (
           <p

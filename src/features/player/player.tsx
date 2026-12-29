@@ -1,3 +1,4 @@
+import { FeedbackBubble, type Feedback } from "../companion/Feedback";
 import {
   StageCompanion,
   StagePlacement,
@@ -95,6 +96,7 @@ export type Control = {
 };
 type Props = {
   accompany?: boolean;
+  feedback?: Feedback;
   trainingCaption?: React.ReactNode;
   settings: React.ReactNode;
   offset: number;
@@ -125,6 +127,7 @@ type Props = {
 };
 export function Player({
   accompany,
+  feedback,
   trainingCaption,
   settings,
   offset,
@@ -256,6 +259,11 @@ export function Player({
   const running = responding ?? playing;
   const ktv = useKtv(stage, running);
   const partner = useStagePartner(!!accompany && !ktv.active);
+  const feedbackEnabled =
+    !!partner && partner.side !== "off" && partner.prefs.feedback !== false;
+  useEffect(() => {
+    if (!feedbackEnabled) feedback?.dismiss();
+  }, [feedbackEnabled, feedback]);
   // On phones the screen and transport pin separately as captions scroll by.
   // Playback controls can wrap when a Bilibili extension connects.
   useLayoutEffect(() => {
@@ -901,8 +909,10 @@ export function Player({
           )}
           {partner && partner.side !== "off" && available && (
             <StageCompanion
+              toggle={toggle}
               key={partner.model.token + partner.prefs.limit}
               partner={partner}
+              feedback={feedbackEnabled ? feedback : undefined}
               line={line}
               lyrics={lyrics}
               duration={duration}
@@ -916,6 +926,13 @@ export function Player({
                     : api.current?.getPlaybackRate?.()) || 1
               }
               external={!demo}
+            />
+          )}
+          {feedback && feedbackEnabled && (
+            <FeedbackBubble
+              feedback={feedback}
+              name={partner.model.name}
+              side={partner.side}
             />
           )}
         </div>

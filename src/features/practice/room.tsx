@@ -1,3 +1,9 @@
+import {
+  ratingAdvice,
+  replayAdvice,
+  type Response as Advice,
+} from "../companion/advice";
+import type { Feedback } from "../companion/Feedback";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ui/confirm";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
@@ -449,6 +455,56 @@ export function Room({
     controller.current?.jump(mediaTime(l.a), play);
     if (drilling || !bounds(v.lines, l, offset, duration)) repeat(false);
   }
+
+  const [feedback, setFeedback] = useState<Feedback>();
+  const request = useRef(0);
+  const replays = useRef({ id: "", count: 0 });
+  useEffect(() => {
+    request.current++;
+    setFeedback(undefined);
+    replays.current = { id: "", count: 0 };
+  }, [study, v.key, studio, training, focus?.id]);
+  function suggest(target: Line, advice: Advice) {
+    const following =
+      lyrics[lyrics.findIndex((row) => row.id === target.id) + 1];
+    const dismiss = () => setFeedback(undefined);
+    setFeedback({
+      ...advice,
+      at: target.a,
+      dismiss,
+      run: () => {
+        dismiss();
+        if (advice.action === "read") {
+          controller.current?.pause();
+          repeat(false);
+          move(target, false);
+          setReadingLock("manual");
+          learn(1);
+        } else if (advice.action === "next" && following) {
+          repeat(false);
+          move(following, true);
+        } else if (advice.action === "repeat") replayLine(target);
+      },
+    });
+  }
+  async function rateLine(updated: Line) {
+    const ticket = ++request.current;
+    setFeedback(undefined);
+    replays.current = { id: "", count: 0 };
+    const advice = ratingAdvice(focus?.grade ?? "", updated.grade, !!next);
+    const saved = await save(
+      v.lines.map((l) => (l === focus ? updated : l)),
+      updated,
+    );
+    if (
+      saved &&
+      ticket === request.current &&
+      advice &&
+      !drilling &&
+      updated.jp.trim()
+    )
+      suggest(updated, advice);
+  }
   function replayLine(target: Line) {
     // Reuse the current segment, including an active drill or single-line loop.
     if (!controller.current?.startAt(mediaTime(target.a))) {
@@ -458,6 +514,13 @@ export function Room({
     pick(target.id);
     setFollow(true);
     notify("");
+    request.current++;
+    setFeedback(undefined);
+    const count =
+      replays.current.id === target.id ? replays.current.count + 1 : 1;
+    replays.current = { id: target.id, count };
+    if (count === 3 && !drilling && target.jp.trim())
+      suggest(target, replayAdvice);
   }
   function submit(form: HTMLFormElement) {
     const data = new FormData(form),
@@ -654,6 +717,7 @@ export function Room({
         <section>
           <Player
             accompany={study === 0 && !studio && !training}
+            feedback={feedback}
             trainingCaption={guide && <GuideText guide={guide} caption />}
             settings={
               calibrate && (
@@ -1142,12 +1206,7 @@ export function Room({
                   <LineRating
                     line={focus}
                     replay={replayLine}
-                    rate={(updated) =>
-                      save(
-                        v.lines.map((l) => (l === focus ? updated : l)),
-                        updated,
-                      )
-                    }
+                    rate={rateLine}
                   />
                 )}
               </>

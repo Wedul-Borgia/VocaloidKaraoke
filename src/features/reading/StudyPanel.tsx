@@ -1,3 +1,4 @@
+import { StudyAssistant } from "../companion/StudyAssistant";
 import type { SavedTerm } from "../../domain/types";
 import { bounds } from "../../domain/practice";
 import { InteractiveSentence, selectable } from "./InteractiveSentence";
@@ -377,6 +378,16 @@ export function Study({
             <Repeat1 />
             {loop ? "停止循环" : "循环本句"}
           </button>
+          {!word && (
+            <StudyAssistant
+              key={line.id}
+              line={line}
+              choices={choices}
+              openWord={show}
+              listen={playLine}
+              hold={(active) => setLock(active ? "word" : "close", line)}
+            />
+          )}
         </div>
         {warning && (
           <small role="status" className="readingWarning">

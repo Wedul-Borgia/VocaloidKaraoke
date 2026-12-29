@@ -1,3 +1,4 @@
+import { RoundFeedback } from "../features/companion/Feedback";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -117,6 +118,15 @@ export default function VocabularyRound({
         <section className="panel roundResult">
           <CircleCheck />
           <h2>本轮复习完成</h2>
+          <RoundFeedback>
+            {later.length
+              ? "下一轮先听「" +
+                later[0].term.surface +
+                "」的原句，再试着回忆意思。"
+              : next
+                ? "这轮生词都已掌握，接着把它们唱进歌词里吧。"
+                : "这轮生词都已掌握。下次听到它们，试着直接说出意思吧。"}
+          </RoundFeedback>
           <p>
             共复习 {index} 处 · 已掌握 {learned} 处 · 稍后再练 {later.length} 处
           </p>

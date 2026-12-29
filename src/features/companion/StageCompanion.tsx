@@ -1,3 +1,6 @@
+import { useCompanionDrag } from "./drag";
+import { stageBounds } from "./position";
+import type { Feedback } from "./Feedback";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Line } from "../../domain/types";
 import { useTokens } from "../reading/Furigana";
@@ -23,12 +26,27 @@ export function StagePlacement({ partner }: { partner: Partner }) {
             <button
               key={side}
               disabled={partner.busy}
-              aria-pressed={partner.side === side}
-              onClick={() => partner.preferences({ stage: side })}
+              aria-pressed={
+                partner.side === side &&
+                (!partner.prefs.stagePosition || side === "off")
+              }
+              onClick={() =>
+                partner.preferences({ stage: side, stagePosition: null })
+              }
             >
               {["靠左", "靠右", "隐藏"][i]}
             </button>
           ))}
+          {partner.prefs.stagePosition && (
+            <button
+              disabled={partner.busy}
+              onClick={() =>
+                partner.preferences({ stage: "right", stagePosition: null })
+              }
+            >
+              复位
+            </button>
+          )}
         </div>
       </div>
       {!partner.model.expressions.唱歌 && (
@@ -43,29 +61,53 @@ export function StagePlacement({ partner }: { partner: Partner }) {
 
 type Props = {
   partner: Partner;
+  feedback?: Feedback;
   line?: Line;
   lyrics: Line[];
   duration: number;
   position: number;
   playing: boolean;
   rate: number;
+  toggle: () => void;
   external: boolean;
 };
 
 export function StageCompanion({
   partner,
+  feedback,
   line,
   lyrics,
   duration,
   position,
   playing,
   rate,
+  toggle,
   external,
 }: Props) {
   const { model, prefs, side } = partner;
+  const drag = useCompanionDrag(
+    ".screen",
+    stageBounds,
+    prefs.stagePosition,
+    (pos) =>
+      partner.preferences({
+        stagePosition: pos,
+        stage: pos.x < 0.345 ? "left" : "right",
+      }),
+  );
+  const style =
+    external && drag.style
+      ? { ...drag.style, top: "min(" + drag.style.top + ", calc(53% - 42px))" }
+      : drag.style;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState(false);
   const [ready, setReady] = useState(0);
+  useLayoutEffect(() => {
+    if (ready && feedback?.celebrate)
+      canvas.current?.dispatchEvent(
+        new CustomEvent("companion-reaction", { detail: "脸红" }),
+      );
+  }, [feedback, ready]);
   const current = line?.jp.trim() ? line : undefined;
   const { tokens } = useTokens(current?.jp ?? "");
   const phrase = useMemo(
@@ -112,7 +154,14 @@ export function StageCompanion({
     frame,
   );
   return (
-    <div className="stagePartner" data-side={side} data-external={external}>
+    <div
+      className="stagePartner"
+      data-side={side}
+      data-moved={!!drag.position}
+      data-dragging={drag.dragging}
+      style={style}
+      data-external={external}
+    >
       {error ? (
         <span role="status">伴侣加载失败</span>
       ) : (
@@ -123,6 +172,15 @@ export function StageCompanion({
           data-watermark={prefs.marked}
           aria-label="Live2D 伴唱"
           role="img"
+        />
+      )}
+      {!!ready && !error && (
+        <button
+          className="stageDrag"
+          {...drag.handlers}
+          title="按住拖动，单击播放或暂停"
+          aria-label="拖动伴侣，单击播放或暂停"
+          onClick={toggle}
         />
       )}
     </div>

@@ -35,6 +35,8 @@ try {
   await click("练习手帐");
   const song = sample();
   const line = song.versions[0].lines[0];
+  song.versions[0].lines[1].grade = "还会卡";
+  song.versions[0].lines[1].date = Date.now() - 4 * 86400000;
   line.terms = [
     {
       surface: "駅",
@@ -54,6 +56,8 @@ try {
   await page.getByText("曲库已导入").waitFor();
   await click("首页");
   await button("开始今日练习").waitFor();
+  await canvas.waitFor();
+  await click("关闭练歌伴侣");
   await page
     .locator(".companionControls input")
     .setInputFiles(resolve(directory));
@@ -86,7 +90,7 @@ try {
   await click("关闭练歌伴侣");
   await page.reload();
   await menu();
-  await page.getByRole("button", { name: /^显示 / }).click();
+  await page.getByRole("button", { name: /^显示 (?!内置)/ }).click();
   await canvas.waitFor();
   assert.equal(await page.locator(".companionHint").count(), 0);
   await menu();
@@ -95,13 +99,22 @@ try {
   await toggle("练习提示").check();
   await close();
   await click("一起复习");
-  await button("查看释义").waitFor();
+  await click("查看释义");
+  await click("稍后再练");
+  await page.locator(".roundFeedback").filter({ hasText: "駅" }).waitFor();
+  await click("继续练习歌词");
+  await button("停止 1/1").waitFor();
+  await click("还会卡");
+  await page.locator(".trainingResult .roundFeedback").waitFor();
+  await click("返回今日练习");
   await page.reload();
   await menu();
   await button("选择模型文件夹").waitFor();
   assert.equal(await canvas.count(), 0);
   assert.deepEqual(errors, []);
-  console.log("PASS interactions, opt-in save, restore, hide, and forget");
+  console.log(
+    "PASS interactions, opt-in save, restore, hide, forget and round feedback",
+  );
 } finally {
   await browser.close();
 }

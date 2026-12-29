@@ -10,3 +10,5 @@ public/kuromoji/
 public/live2d/
 *.moc3
 *.model3.json
+!public/companions/miku/miku.moc3
+!public/companions/miku/miku.model3.json

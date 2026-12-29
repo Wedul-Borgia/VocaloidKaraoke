@@ -1,10 +1,14 @@
 import type { LocalModel } from "./local";
 
+export type Position = { x: number; y: number };
 export const defaults = {
   limit: 2048,
   marked: true,
   mini: false,
   hints: true,
+  feedback: true,
+  homePosition: null as Position | null,
+  stagePosition: null as Position | null,
   hidden: false,
   stage: "right" as "left" | "right" | "off",
 };
@@ -47,8 +51,30 @@ function readDisplay() {
     return null;
   }
 }
-export function saveDisplay(id: string, preferences: Preferences) {
-  localStorage.setItem(key, JSON.stringify({ id, preferences }));
+const builtinKey = "uta-note:miku-display";
+export function builtinPreferences(): Preferences {
+  try {
+    return {
+      ...defaults,
+      ...JSON.parse(localStorage.getItem(builtinKey) ?? "null"),
+    };
+  } catch {
+    return defaults;
+  }
+}
+export function saveBuiltin(preferences: Preferences) {
+  localStorage.setItem(builtinKey, JSON.stringify(preferences));
+}
+export function prefersBuiltin(id: string) {
+  const display = readDisplay();
+  return display?.id === id && display.builtin === true;
+}
+export function saveDisplay(
+  id: string,
+  preferences: Preferences,
+  builtin = false,
+) {
+  localStorage.setItem(key, JSON.stringify({ id, preferences, builtin }));
 }
 export function recall() {
   return access<Saved | null>("readonly", (store, finish) => {
@@ -62,7 +88,10 @@ export function recall() {
         finish({
           id,
           model: files.result,
-          preferences: display?.id === id ? display.preferences : preferences,
+          preferences: {
+            ...defaults,
+            ...(display?.id === id ? display.preferences : preferences),
+          },
         });
       };
     };

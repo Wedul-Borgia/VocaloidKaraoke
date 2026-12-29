@@ -7,7 +7,7 @@ import type {
 import type { Renderer, Texture } from "pixi.js";
 
 let core: Promise<void> | undefined;
-function loadCore() {
+export function loadCore() {
   if (!core)
     core = new Promise<void>((resolve, reject) => {
       const script = document.createElement("script");
@@ -265,7 +265,6 @@ export async function render(
     if (canvas.dataset.mini === "true") applyExpression("Q版");
     if (performanceFrame) {
       perform(performanceFrame(performance.now()));
-      return;
     }
     const age = performance.now() - reaction;
     if (action && age < 2400) {

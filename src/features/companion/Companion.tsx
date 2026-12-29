@@ -1,10 +1,12 @@
+import { useCompanionDrag } from "./drag";
+import { homeBounds } from "./position";
+import { HomeDialogue, type HomeActions } from "./HomeDialogue";
 import { useEffect, useRef, useState } from "react";
 import {
   Sparkles,
   X,
   SlidersHorizontal,
   FolderOpen,
-  ArrowRight,
   Bookmark,
   Trash2,
 } from "lucide-react";
@@ -17,10 +19,12 @@ import { practiceHint } from "./hints";
 import "./companion.css";
 
 export function Companion({
+  home,
   plan,
   resume,
   onDaily,
 }: {
+  home: HomeActions;
   plan: DailyPlan;
   resume: boolean;
   onDaily: () => void;
@@ -34,6 +38,7 @@ export function Companion({
     save,
     forget,
     showSaved,
+    showBuiltin,
     select,
     close,
     error,
@@ -47,14 +52,21 @@ export function Companion({
   const canvas = useRef<HTMLCanvasElement>(null);
   const index = useRef(0);
   const active = wide && model && !hidden;
+  const drag = useCompanionDrag(
+    ".hero",
+    homeBounds,
+    prefs.homePosition,
+    (pos) => preferences({ homePosition: pos }),
+  );
   const current = !!model && saved?.model === model;
   const available = reactions.filter((key) => model?.expressions[key]);
   const hint = practiceHint(plan, resume);
   useEffect(() => {
     if (!wide) setOpen(false);
   }, [wide]);
+  const manual = useRef(false);
   useEffect(() => {
-    if (wide && error) setOpen(true);
+    if (wide && error && manual.current) setOpen(true);
   }, [wide, error]);
   useAvatar(canvas, active ? model : null, limit, setSize, failed);
   useEffect(() => {
@@ -73,8 +85,14 @@ export function Companion({
     <>
       {active && (
         <>
-          <div className="companionStage">
+          <div
+            className="companionStage"
+            data-moved-left={!!drag.position && drag.position.x < 0.515}
+            data-dragging={drag.dragging}
+            style={drag.style}
+          >
             <canvas
+              {...drag.handlers}
               ref={canvas}
               key={model.token + limit}
               data-watermark={marked}
@@ -83,7 +101,9 @@ export function Companion({
               role={available.length ? "button" : undefined}
               tabIndex={available.length ? 0 : undefined}
               aria-label="Live2D 练歌伴侣"
-              title={available.length ? "点击切换动作" : undefined}
+              title={
+                available.length ? "拖动调整位置，点击切换动作" : "拖动调整位置"
+              }
               onClick={() => trigger(available[index.current])}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -93,35 +113,25 @@ export function Companion({
               }}
             />
             {!size && <span role="status">正在加载伴侣…</span>}
-            {model.credits && (
-              <small>
-                {model.credits.split(" · ").map((c) => (
-                  <span key={c}>{c}</span>
-                ))}
-              </small>
-            )}
           </div>
+          {model.credits && (
+            <small className="companionCredits">
+              {model.credits.split(" · ").map((c) => (
+                <span key={c}>{c}</span>
+              ))}
+            </small>
+          )}
           {size > 0 && hints && (
-            <aside className="companionHint" aria-label="练习提示">
-              <button
-                className="dismissHint"
-                aria-label="隐藏练习提示"
-                onClick={() => preferences({ hints: false })}
-              >
-                <X />
-              </button>
-              <strong>
-                <Sparkles />
-                {model.name}
-              </strong>
-              <p>{hint.text}</p>
-              {hint.start && (
-                <button className="startHint" onClick={onDaily}>
-                  一起复习
-                  <ArrowRight />
-                </button>
-              )}
-            </aside>
+            <HomeDialogue
+              home={home}
+              name={model.name}
+              hint={hint}
+              onDaily={onDaily}
+              hide={() => preferences({ hints: false })}
+              react={() => {
+                if (model.expressions.前倾) trigger("前倾");
+              }}
+            />
           )}
         </>
       )}
@@ -137,12 +147,19 @@ export function Companion({
             const files = Array.from(e.currentTarget.files ?? []);
             e.currentTarget.value = "";
             if (files.length) {
+              manual.current = true;
               setOpen(false);
               void select(files);
             }
           }}
         />
-        <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Root
+          open={open}
+          onOpenChange={(v) => {
+            manual.current = true;
+            setOpen(v);
+          }}
+        >
           <Popover.Trigger
             className="companionButton"
             aria-label="练歌伴侣"
@@ -166,7 +183,13 @@ export function Companion({
               collisionPadding={16}
               aria-label="练歌伴侣设置"
             >
-              <strong>{active ? model.name : "Live2D 练歌伴侣"}</strong>
+              <strong>
+                {active
+                  ? model.builtin
+                    ? "Miku · 内置伴侣"
+                    : model.name
+                  : "Live2D 练歌伴侣"}
+              </strong>
               {error && <p role="alert">{error}</p>}
               {active ? (
                 <>
@@ -175,7 +198,9 @@ export function Companion({
                       ? "贴图约 " +
                         Math.round(size / 1048576) +
                         " MiB · " +
-                        (available.length ? "点击角色轮换动作" : "移动鼠标互动")
+                        (available.length
+                          ? "拖动移位，点击换动作"
+                          : "移动鼠标互动")
                       : "正在加载…"}
                   </p>
                   {!!available.length && (
@@ -242,6 +267,17 @@ export function Companion({
                       />
                       练习提示
                     </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={prefs.feedback !== false}
+                        onChange={(e) =>
+                          preferences({ feedback: e.target.checked })
+                        }
+                      />
+                      练习反馈
+                    </label>
                     {model.expressions.水印 && (
                       <label>
                         <input
@@ -256,7 +292,15 @@ export function Companion({
                       </label>
                     )}
                   </div>
-                  {!current && (
+                  {prefs.homePosition && (
+                    <button
+                      className="companionPick"
+                      onClick={() => preferences({ homePosition: null })}
+                    >
+                      恢复首页位置
+                    </button>
+                  )}
+                  {!current && !model.builtin && (
                     <>
                       <p>
                         仅把渲染所需的文件和设置存到此浏览器，刷新后自动加载。
@@ -276,10 +320,23 @@ export function Companion({
               ) : (
                 !saved && (
                   <p>
-                    请选择已解压的模型文件夹，包含 .model3.json
-                    和贴图。只在本机读取，默认不保存。
+                    {busy
+                      ? "正在加载内置伴侣…"
+                      : "可直接显示内置 Miku，也可选择其他本地模型。"}
                   </p>
                 )
+              )}
+              {(!active || !model.builtin) && (
+                <button
+                  className="companionPick"
+                  disabled={busy}
+                  onClick={() => {
+                    void showBuiltin();
+                    setOpen(false);
+                  }}
+                >
+                  显示内置 Miku
+                </button>
               )}
               {saved && (
                 <div className="companionSaved">
@@ -316,7 +373,7 @@ export function Companion({
         {active && (
           <button
             className="companionButton"
-            title={current ? "隐藏伴侣，保留记忆" : "关闭伴侣"}
+            title={current || model.builtin ? "隐藏伴侣，保留设置" : "关闭伴侣"}
             aria-label="关闭练歌伴侣"
             disabled={busy}
             onClick={close}

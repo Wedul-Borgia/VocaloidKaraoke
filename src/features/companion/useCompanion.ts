@@ -1,7 +1,11 @@
+import { builtinMiku } from "./builtin";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ModelError, readModel, type LocalModel } from "./local";
 import {
   defaults,
+  prefersBuiltin,
+  builtinPreferences,
+  saveBuiltin,
   recall,
   remember,
   saveDisplay,
@@ -38,21 +42,76 @@ function patch(values: Partial<Session>) {
   for (const fn of subscribers) fn();
 }
 let restoring: Promise<void> | undefined;
+async function loadDefaultModel(show: boolean) {
+  const prefs = builtinPreferences();
+  if (!show && prefs.hidden) {
+    patch({ prefs });
+    return;
+  }
+  const model = await builtinMiku();
+  patch({ model, prefs: { ...prefs, hidden: false }, error: "" });
+  if (show) {
+    preferences({ hidden: false });
+    if (state.saved)
+      try {
+        saveDisplay(state.saved.id, state.saved.preferences, true);
+      } catch {
+        patch({ error: "选择仅在本次有效。" });
+      }
+  }
+}
 function restore() {
   if (restoring) return;
   patch({ busy: true });
   restoring = recall()
-    .then((saved) => {
-      if (saved) patch({ saved, model: saved.model, prefs: saved.preferences });
+    .catch(() => null)
+    .then(async (saved) => {
+      if (saved) {
+        patch({ saved });
+        if (!prefersBuiltin(saved.id)) {
+          patch({ model: saved.model, prefs: saved.preferences });
+          return;
+        }
+      }
+      await loadDefaultModel(false);
     })
-    .catch(() => patch({ error: "无法读取本机记忆，仍可手动选择文件夹。" }))
+    .catch((e) =>
+      patch({
+        error:
+          e instanceof ModelError
+            ? e.message
+            : "无法载入内置 Miku，可重试或选择其他模型。",
+      }),
+    )
     .finally(() => patch({ busy: false }));
 }
-
+async function showBuiltin() {
+  if (state.busy) return;
+  patch({ busy: true, error: "" });
+  try {
+    await loadDefaultModel(true);
+  } catch (e) {
+    patch({
+      error:
+        e instanceof ModelError
+          ? e.message
+          : "无法载入内置 Miku，请检查本机模型资源。",
+    });
+  } finally {
+    patch({ busy: false });
+  }
+}
 function preferences(values: Partial<Preferences>) {
   const prefs = { ...state.prefs, ...values };
   const saved = state.saved;
-  if (saved && saved.model === state.model) {
+  if (state.model?.builtin) {
+    patch({ prefs });
+    try {
+      saveBuiltin(prefs);
+    } catch {
+      patch({ error: "显示设置仅在本次有效。" });
+    }
+  } else if (saved && saved.model === state.model) {
     patch({ prefs, saved: { ...saved, preferences: prefs } });
     try {
       saveDisplay(saved.id, prefs);
@@ -121,11 +180,13 @@ function showSaved() {
   }
 }
 function close() {
-  if (state.saved?.model === state.model) preferences({ hidden: true });
+  if (state.model?.builtin || state.saved?.model === state.model)
+    preferences({ hidden: true });
   else patch({ model: null, prefs: defaults });
 }
 function failed(error: unknown) {
-  close();
+  if (state.model?.builtin) patch({ model: null });
+  else close();
   patch({
     error:
       error instanceof ModelError
@@ -148,6 +209,7 @@ export function useCompanion(wide: boolean) {
     save,
     forget,
     showSaved,
+    showBuiltin,
     preferences,
     close,
     failed,

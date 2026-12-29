@@ -13,10 +13,13 @@
   left: 2%;
   right: auto;
 }
+.stagePartner[data-moved="true"],
+.stagePartner[data-external="true"] {
+  mask-image: linear-gradient(to top, transparent, #000 14%);
+}
 .stagePartner[data-external="true"] {
   bottom: 42px;
   height: 47%;
-  mask-image: linear-gradient(to top, transparent, #000 14%);
 }
 .stagePartner canvas {
   position: absolute;
@@ -61,4 +64,23 @@
   .stagePartner canvas[data-ready="true"] {
     transition: none;
   }
+}
+
+.stagePartner button.stageDrag,
+.stagePartner button.stageDrag:hover,
+.stagePartner button.stageDrag:active {
+  position: absolute;
+  inset: 5% 15% 0;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.stagePartner[data-dragging="true"] button.stageDrag:active {
+  cursor: grabbing;
 }

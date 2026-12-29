@@ -99,6 +99,13 @@ export function HomeScreen({
           </div>
         </div>
         <Companion
+          key={v.key}
+          home={{
+            lines: v.lines,
+            cue,
+            read: (l) => enter(v, l, true),
+            progress: () => inspect(v.key),
+          }}
           plan={today.plan}
           resume={resume}
           onDaily={() => daily.startDaily(today.plan)}

@@ -95,5 +95,7 @@ export async function readModel(files: File[]) {
   };
 }
 
-export type LocalModel = Awaited<ReturnType<typeof readModel>>;
+export type LocalModel = Awaited<ReturnType<typeof readModel>> & {
+  builtin?: boolean;
+};
 export type Preview = { model: LocalModel; limit: number };

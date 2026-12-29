@@ -1,9 +1,7 @@
 import { sample } from "../src/domain/model.ts";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { join, resolve } from "node:path";
-const folder = process.env.LIVE2D_DIR;
-assert(folder, "请指定 LIVE2D_DIR");
+import { join } from "node:path";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({
@@ -49,7 +47,6 @@ try {
   await click("导入并覆盖冲突");
   await page.getByText("曲库已导入").waitFor();
   await click("首页");
-  await page.locator(".companionControls input").setInputFiles(resolve(folder));
   await page.locator(".companionStage canvas[data-ready=true]").waitFor();
   await click("练歌伴侣");
   await page.getByRole("checkbox", { name: "显示模型水印" }).uncheck();

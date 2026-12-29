@@ -1,0 +1,2 @@
+public/companions/miku/** -text
+public/companions/miku/*.txt whitespace=cr-at-eol
