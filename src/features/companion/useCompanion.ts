@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ModelError, readModel, type LocalModel } from "./local";
 import {
   defaults,
@@ -152,4 +152,16 @@ export function useCompanion(wide: boolean) {
     close,
     failed,
   };
+}
+
+export function useDesktop() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const media = matchMedia("(min-width: 961px)");
+    const change = () => setWide(media.matches);
+    change();
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  return wide;
 }

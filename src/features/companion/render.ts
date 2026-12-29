@@ -1,3 +1,4 @@
+import type { VocalFrame } from "./performance";
 import { ModelError, type Preview, type Action, type Reaction } from "./local";
 import type {
   Cubism4InternalModel,
@@ -51,6 +52,7 @@ export async function render(
   signal: AbortSignal,
   onReady: (bytes: number) => void,
   onError: (error: unknown) => void,
+  performanceFrame?: (now: number) => VocalFrame,
 ) {
   let renderer: Renderer | undefined;
   let avatar: Live2DModel<Cubism4InternalModel> | undefined;
@@ -234,9 +236,37 @@ export async function render(
     for (const param of expressions[key] ?? [])
       inner.coreModel.addParameterValueById(param.Id, param.Value * weight);
   }
+
+  let mic = 0,
+    leek = 0,
+    tilt = 0,
+    pitch = 0;
+  function perform(frame: VocalFrame) {
+    const { phase, mouth, sway, nod } = frame;
+    if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
+    const singing = phase === "sing";
+    const blend = reduced.matches ? 1 : 1 - Math.exp(-dt / 65);
+    mic += ((singing ? 1 : 0) - mic) * blend;
+    leek += ((phase === "interlude" ? 1 : 0) - leek) * blend;
+    if (mic > 0.001) applyExpression("唱歌", mic);
+    if (leek > 0.001) applyExpression("拿葱", leek);
+    const core = inner.coreModel;
+    core.setParameterValueById("ParamMouthOpenY", mouth);
+    if (!reduced.matches) {
+      tilt += (sway - tilt) * blend;
+      pitch += (nod - pitch) * blend;
+      core.addParameterValueById("ParamAngleZ", tilt * 5);
+      core.addParameterValueById("ParamBodyAngleX", tilt * 3.5);
+      core.addParameterValueById("ParamAngleY", pitch * 3);
+    }
+  }
   inner.on("beforeModelUpdate", () => {
     if (canvas.dataset.watermark === "false") applyExpression("水印");
     if (canvas.dataset.mini === "true") applyExpression("Q版");
+    if (performanceFrame) {
+      perform(performanceFrame(performance.now()));
+      return;
+    }
     const age = performance.now() - reaction;
     if (action && age < 2400) {
       const weight = reduced.matches

@@ -6,6 +6,7 @@ export const defaults = {
   mini: false,
   hints: true,
   hidden: false,
+  stage: "right" as "left" | "right" | "off",
 };
 export type Preferences = typeof defaults;
 export type Saved = { model: LocalModel; preferences: Preferences; id: string };

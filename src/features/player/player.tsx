@@ -1,3 +1,8 @@
+import {
+  StageCompanion,
+  StagePlacement,
+  useStagePartner,
+} from "../companion/StageCompanion";
 import { Hint } from "@/components/ui/tooltip";
 import type { Segment } from "../../domain/practice.ts";
 import { usePracticeTime } from "./usePracticeTime";
@@ -89,6 +94,7 @@ export type Control = {
   duration: () => number;
 };
 type Props = {
+  accompany?: boolean;
   trainingCaption?: React.ReactNode;
   settings: React.ReactNode;
   offset: number;
@@ -118,6 +124,7 @@ type Props = {
   zh: boolean;
 };
 export function Player({
+  accompany,
   trainingCaption,
   settings,
   offset,
@@ -248,6 +255,7 @@ export function Player({
   const [responding, setResponding] = useState<boolean | null>(null);
   const running = responding ?? playing;
   const ktv = useKtv(stage, running);
+  const partner = useStagePartner(!!accompany && !ktv.active);
   // On phones the screen and transport pin separately as captions scroll by.
   // Playback controls can wrap when a Bilibili extension connects.
   useLayoutEffect(() => {
@@ -891,6 +899,25 @@ export function Player({
               )}
             </button>
           )}
+          {partner && partner.side !== "off" && available && (
+            <StageCompanion
+              key={partner.model.token + partner.prefs.limit}
+              partner={partner}
+              line={line}
+              lyrics={lyrics}
+              duration={duration}
+              position={lyricPos}
+              playing={playing && responding === null}
+              rate={
+                (demo
+                  ? audio.current?.playbackRate
+                  : bili
+                    ? biliRate.current
+                    : api.current?.getPlaybackRate?.()) || 1
+              }
+              external={!demo}
+            />
+          )}
         </div>
         {trainingCaption ? (
           <div
@@ -1140,6 +1167,7 @@ export function Player({
                 if (e.newState === "open") e.currentTarget.scrollTop = 0;
               }}
             >
+              {partner && <StagePlacement partner={partner} />}
               {settings}
               {!demo && (
                 <div className="videoInfo">

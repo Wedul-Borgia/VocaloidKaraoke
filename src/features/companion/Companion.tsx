@@ -11,11 +11,11 @@ import {
 import * as Popover from "@radix-ui/react-popover";
 import type { DailyPlan } from "../../domain/daily";
 import { reactions, type Reaction } from "./local";
-import { useCompanion } from "./useCompanion";
+import { useAvatar } from "./useAvatar";
+import { useCompanion, useDesktop } from "./useCompanion";
 import { practiceHint } from "./hints";
 import "./companion.css";
 
-const desktop = "(min-width: 961px)";
 export function Companion({
   plan,
   resume,
@@ -25,7 +25,7 @@ export function Companion({
   resume: boolean;
   onDaily: () => void;
 }) {
-  const [wide, setWide] = useState(false);
+  const wide = useDesktop();
   const {
     model,
     prefs,
@@ -51,37 +51,15 @@ export function Companion({
   const available = reactions.filter((key) => model?.expressions[key]);
   const hint = practiceHint(plan, resume);
   useEffect(() => {
-    const media = matchMedia(desktop);
-    const change = () => {
-      setWide(media.matches);
-      if (!media.matches) setOpen(false);
-    };
-    change();
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
+    if (!wide) setOpen(false);
+  }, [wide]);
   useEffect(() => {
     if (wide && error) setOpen(true);
   }, [wide, error]);
+  useAvatar(canvas, active ? model : null, limit, setSize, failed);
   useEffect(() => {
-    setSize(0);
     index.current = 0;
-    const node = canvas.current;
-    if (!node || !model || !active) return;
-    const controller = new AbortController();
-    const fail = (e: unknown) => {
-      if (!controller.signal.aborted) {
-        controller.abort();
-        failed(e);
-      }
-    };
-    import("./render")
-      .then(({ render }) =>
-        render(node, { model, limit }, controller.signal, setSize, fail),
-      )
-      .catch(fail);
-    return () => controller.abort();
-  }, [active, model, limit, failed]);
+  }, [model]);
   function trigger(action: Reaction) {
     if (!size || !action) return;
     index.current = (available.indexOf(action) + 1) % available.length;

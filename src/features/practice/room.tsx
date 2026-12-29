@@ -653,6 +653,7 @@ export function Room({
       >
         <section>
           <Player
+            accompany={study === 0 && !studio && !training}
             trainingCaption={guide && <GuideText guide={guide} caption />}
             settings={
               calibrate && (
