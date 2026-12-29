@@ -1,4 +1,5 @@
-import { DailyPractice, type DailyProps } from "./DailyPractice";
+import { DailyPractice, useDailyPlan, type DailyProps } from "./DailyPractice";
+import { Companion } from "../features/companion/Companion";
 import { Button } from "@/components/ui/button";
 import type { LineRef, VersionRef } from "../domain/types.ts";
 import {
@@ -34,6 +35,7 @@ export function HomeScreen({
   onAdd: () => void;
 }) {
   const { s, v } = recent;
+  const today = useDailyPlan(daily);
   const review = pending[0]?.l;
   const cue = review ?? readingLine(v);
   const resume = !!(v.visited || review);
@@ -96,12 +98,17 @@ export function HomeScreen({
             )}
           </div>
         </div>
+        <Companion
+          plan={today.plan}
+          resume={resume}
+          onDaily={() => daily.startDaily(today.plan)}
+        />
         <div className="heroSource">
           <Headphones />
           {source(v.key)}
         </div>
       </section>
-      <DailyPractice {...daily} />
+      <DailyPractice {...daily} {...today} />
       <div className="columns homeColumns">
         <section>
           <div className="row">

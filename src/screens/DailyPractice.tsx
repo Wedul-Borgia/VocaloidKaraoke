@@ -40,17 +40,21 @@ function useToday() {
   return day;
 }
 
-export function DailyPractice({
-  lines,
-  minutes,
-  setMinutes,
-  startDaily,
-}: DailyProps) {
+export function useDailyPlan({ lines, minutes }: DailyProps) {
   const day = useToday();
   const plan = useMemo(
     () => dailyPlan(lines, minutes, day),
     [lines, minutes, day],
   );
+  return { day, plan };
+}
+export function DailyPractice({
+  day,
+  plan,
+  minutes,
+  setMinutes,
+  startDaily,
+}: DailyProps & ReturnType<typeof useDailyPlan>) {
   const {
     words,
     sentences,
