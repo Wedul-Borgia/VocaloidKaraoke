@@ -65,6 +65,8 @@ function youtube() {
 type SampleSeries = {
   pass: number;
   count: number;
+  gap?: number;
+  allowPause?: boolean;
   onPass: (pass: number) => void;
 };
 export type Control = {
@@ -104,6 +106,7 @@ type Props = {
   repeat: () => void;
   controller: { current: Control | null };
   onSampleEnd?: () => void;
+  onAvailable?: (ready: boolean) => void;
   tick: (t: number) => void;
   save: (t: number) => void;
   kana: boolean;
@@ -125,6 +128,7 @@ export function Player({
   repeat,
   controller,
   onSampleEnd,
+  onAvailable,
   tick,
   save,
   kana,
@@ -140,6 +144,10 @@ export function Player({
     [rates, setRates] = useState<number[]>([]),
     [playing, play] = useState(false);
   const [biliState, setBiliState] = useState<BiliState>();
+  const available = ready || !!(biliState && !biliState.blocked);
+  useEffect(() => {
+    onAvailable?.(available);
+  }, [available, onAvailable]);
   const [options, setOptions] = useState(false);
   const optionsId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -282,6 +290,23 @@ export function Player({
     },
     [v.key],
   );
+  function nextPass(segment: NonNullable<typeof sampleRange.current>) {
+    const { series } = segment;
+    if (!series || sampleRange.current !== segment) return;
+    window.clearTimeout(segment.timer);
+    sampleRange.current = null;
+    const next = { ...series, pass: series.pass + 1 };
+    if (
+      controller.current?.sample(
+        segment.start,
+        segment.end,
+        segment.rewind,
+        next,
+      )
+    ) {
+      series.onPass(next.pass);
+    } else onSampleEnd?.();
+  }
   function sync(ms: number) {
     const segment = sampleRange.current;
     if (segment) {
@@ -298,21 +323,10 @@ export function Player({
         if (series && series.pass < series.count) {
           // Keep the gap part of the current sample so any normal stop, seek,
           // or word switch cancels the next pass as well.
-          segment.timer = window.setTimeout(() => {
-            if (sampleRange.current !== segment) return;
-            sampleRange.current = null;
-            const next = { ...series, pass: series.pass + 1 };
-            if (
-              controller.current?.sample(
-                segment.start,
-                segment.end,
-                segment.rewind,
-                next,
-              )
-            ) {
-              series.onPass(next.pass);
-            } else onSampleEnd?.();
-          }, 400);
+          segment.timer = window.setTimeout(
+            () => nextPass(segment),
+            series.gap ?? 400,
+          );
           pauseMedia();
           return;
         }
@@ -369,9 +383,13 @@ export function Player({
     }
   }
   function toggle() {
-    if (playing) return pause();
-    // Starting normal playback during a gap supersedes the queued pass.
-    clearSample();
+    // A training pause keeps the active cue and pass. A normal word preview
+    // still ends when the user takes control of the transport.
+    const segment = sampleRange.current;
+    const resume = segment?.series?.allowPause;
+    if (resume && segment.timer !== undefined) return nextPass(segment);
+    if (playing) return resume ? pauseMedia() : pause();
+    if (!resume) clearSample();
     if (bili) biliRef.current?.resume();
     else if (demo) void playDemo();
     else api.current?.playVideo();

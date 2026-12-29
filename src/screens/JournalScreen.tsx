@@ -3,7 +3,10 @@ import type { Song, LineRef, Line, VersionRef, Entry } from "../domain/types";
 import type { Enter } from "./SongList";
 import { PageHeading } from "../client/AppLayout";
 import type { ReactNode } from "react";
-import { BookOpen, NotebookPen, Play } from "lucide-react";
+import { useState } from "react";
+import type { TrainingRound } from "../domain/training";
+import { TrainingSetup } from "../features/practice/Training";
+import { BookOpen, NotebookPen, Play, ListChecks } from "lucide-react";
 import { clock, journalEntries, isRating } from "../domain/model";
 import {
   Excerpt,
@@ -39,17 +42,21 @@ export function JournalScreen({
   view,
   actions,
   pending,
+  startTraining,
   enter,
 }: {
   songs: Song[];
   view: ReviewView;
   actions: ReactNode;
   pending: LineRef[];
+  startTraining: (round: TrainingRound) => void;
   enter: Enter;
 }) {
+  const [setup, setSetup] = useState(false);
   const review = view.tab === "待复习",
     covers = view.tab === "我的翻唱";
   const matches = matchesReview(view);
+  const matchTraining = matchesReview({ ...view, song: "" });
   const occurrences = new Map<string, number>();
   const entries: RecordRow[] = review
     ? pending.map(({ s, v, l }) => ({
@@ -104,8 +111,27 @@ export function JournalScreen({
   return (
     <>
       <PageHeading page={2}>
-        <div className="libraryActions">{actions}</div>
+        <div className="libraryActions">
+          {!covers && pending.length > 0 && (
+            <button className="primary" onClick={() => setSetup(true)}>
+              <ListChecks />
+              难句专项
+            </button>
+          )}
+          {actions}
+        </div>
       </PageHeading>
+      {setup && (
+        <TrainingSetup
+          rows={pending.filter(({ s, v, l }) =>
+            matchTraining(s, v.label, l.grade, l.jp, l.zh, l.kana, l.note),
+          )}
+          song={view.song}
+          grade={view.grade}
+          close={() => setSetup(false)}
+          start={startTraining}
+        />
+      )}
       <ReviewWorkspace
         journal
         view={view}

@@ -5,6 +5,12 @@ import { SegmentedControl } from "../../components/Controls";
 import { Modal } from "../../components/Modal";
 import { bounds } from "../../domain/practice.ts";
 import "./practice.css";
+import { TrainingSetup, TrainingPanel } from "./Training";
+import {
+  currentTarget,
+  trainingWindow,
+  type TrainingRound,
+} from "../../domain/training";
 import { LineRating } from "./LineRating";
 import { Timeline } from "../editor/Timeline.tsx";
 import { applyLyricLead } from "../../domain/lyrics/timeline.ts";
@@ -51,6 +57,8 @@ import {
 import { Player, type Control } from "../player/player";
 import type { SavedTerm } from "../../domain/types";
 type Props = {
+  training?: TrainingRound;
+  changeTraining: (round?: TrainingRound) => void;
   backLabel: string;
   initialTerm?: SavedTerm;
   songs: Song[];
@@ -73,6 +81,8 @@ const Study = lazy(() =>
 );
 
 export function Room({
+  training,
+  changeTraining,
   songs,
   reading,
   example,
@@ -91,6 +101,15 @@ export function Room({
   position,
 }: Props) {
   const ask = useConfirm();
+  const [setup, setSetup] = useState(false);
+  const [available, setAvailable] = useState(false);
+  const [pass, setPass] = useState(0);
+  const target = training && currentTarget(training);
+  const trainingLine = target && v.lines.find((l) => l.id === target.id);
+  const complete =
+    !!training &&
+    (training.finished || training.answers.length === training.items.length);
+  const attempted = useRef<TrainingRound | undefined>(undefined);
 
   const [targetTerm, setTargetTerm] = useState(initialTerm);
   const [managing, manage] = useState(false);
@@ -172,7 +191,10 @@ export function Room({
   const current = v.lines.findLast(
     (l) => l.a <= lyricTime && (!l.b || l.b > lyricTime),
   );
-  const focus = v.lines.find((l) => l.id === selected) || current;
+  const focus =
+    training && !study
+      ? trainingLine
+      : v.lines.find((l) => l.id === selected) || current;
   const lyrics = useMemo(() => v.lines.filter((l) => l.jp.trim()), [v.lines]);
   const difficult = useMemo(
     () => lyrics.filter((l) => l.grade === grades[0]),
@@ -225,6 +247,54 @@ export function Room({
     repeat(false);
     return startPreview(controller, a, b, kind, setPreview);
   }
+  function stopTraining() {
+    controller.current?.pause();
+    repeat(false);
+    setPass(0);
+  }
+  function playTraining() {
+    if (!training || !trainingLine || complete) return;
+    stopTraining();
+    const clip = trainingWindow(
+      v,
+      trainingLine,
+      controller.current?.duration() || 0,
+      training.lead,
+    );
+    if (!clip)
+      return notify("本句没有有效的起止时间，可跳过或在编辑模式检查。");
+    const started = controller.current?.sample(clip.a, clip.b, true, {
+      count: training.passes,
+      pass: 1,
+      gap: training.gap,
+      allowPause: true,
+      onPass: setPass,
+    });
+    if (started) setPass(1);
+    else notify("请先加载视频，B 站需连接同步扩展。");
+  }
+  function trainingMode(read: boolean) {
+    stopTraining();
+    if (trainingLine) {
+      pick(trainingLine.id);
+      controller.current?.jump(mediaTime(trainingLine.a), false);
+    }
+    setReadingLock(read ? "manual" : "follow");
+    learn(read ? 1 : 0);
+  }
+  useEffect(() => {
+    if (!training) {
+      attempted.current = undefined;
+      return;
+    }
+    if (study || complete || attempted.current === training) return;
+    if (!available) {
+      notify("加载视频后即可练唱，B 站需连接同步扩展。");
+      return;
+    }
+    attempted.current = training;
+    playTraining();
+  }, [training, available, study, complete]);
   function startDrill() {
     const batch = difficult.filter((l) => bounds(v.lines, l, offset, duration));
     if (!batch.length) return notify("请先给困难句设置有效的起止时间。");
@@ -262,9 +332,10 @@ export function Room({
   }, [drilling, step, !!segment]);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    position(v.key, start, true);
+    if (!training) position(v.key, start, true);
   }, []);
   useEffect(() => {
+    if (training && !study) return;
     if (
       study === 1 &&
       (readingLock !== "follow" || holdReadingAt.current === at)
@@ -387,6 +458,19 @@ export function Room({
   }
   return (
     <>
+      {setup && (
+        <TrainingSetup
+          single
+          rows={lyrics.map((l) => ({ s, v, l }))}
+          duration={duration}
+          close={() => setSetup(false)}
+          start={(round) => {
+            setSetup(false);
+            stopTraining();
+            changeTraining(round);
+          }}
+        />
+      )}
       <div className="row roomTop">
         <button className="link" onClick={back}>
           <ChevronLeft />
@@ -464,26 +548,41 @@ export function Room({
             </button>
           </Modal>
         )}
-        <SegmentedControl
-          label="练习模式"
-          className="modeSwitch"
-          options={["练歌模式", "学习模式", "编辑模式"]}
-          index={study}
-          onSelect={(i) => {
-            if (i !== study) {
-              controller.current?.stopSample();
-              setReadingLock("follow");
-              repeat(false);
-            }
-            if (i === 2) controller.current?.pause();
-            setSeed(undefined);
-            learn(i);
-          }}
-        />
-        <button className="manageSong" onClick={() => manage(true)}>
-          <SlidersHorizontal />
-          歌曲管理
-        </button>
+        {training ? (
+          <div className="trainingTop">
+            {study === 1 ? (
+              <button className="primary" onClick={() => trainingMode(false)}>
+                <ChevronLeft />
+                返回专项
+              </button>
+            ) : (
+              <span>{v.label} · 难句专项</span>
+            )}
+          </div>
+        ) : (
+          <>
+            <SegmentedControl
+              label="练习模式"
+              className="modeSwitch"
+              options={["练歌模式", "学习模式", "编辑模式"]}
+              index={study}
+              onSelect={(i) => {
+                if (i !== study) {
+                  controller.current?.stopSample();
+                  setReadingLock("follow");
+                  repeat(false);
+                }
+                if (i === 2) controller.current?.pause();
+                setSeed(undefined);
+                learn(i);
+              }}
+            />
+            <button className="manageSong" onClick={() => manage(true)}>
+              <SlidersHorizontal />
+              歌曲管理
+            </button>
+          </>
+        )}
       </div>
       <div
         className={
@@ -618,11 +717,16 @@ export function Room({
             zh={zh}
             controller={controller}
             tick={tick}
-            save={(t) => position(v.key, t)}
+            save={(t) => {
+              if (!training) position(v.key, t);
+            }}
+            onAvailable={setAvailable}
             navigation={
               study === 2
                 ? undefined
-                : { previous, next, move, practice: study === 0 }
+                : training && !study
+                  ? { practice: false, move: () => {} }
+                  : { previous, next, move, practice: study === 0 }
             }
             loop={
               drilling && segment
@@ -632,7 +736,10 @@ export function Room({
                   : undefined
             }
             repeat={togglePlayerLoop}
-            onSampleEnd={() => setPreview(null)}
+            onSampleEnd={() => {
+              setPreview(null);
+              setPass(0);
+            }}
           />
           {study === 1 && lyrics.length > 1 && (
             <div className="lyricContext" aria-label="前后歌词">
@@ -718,6 +825,30 @@ export function Room({
                   }
                 />
               </Suspense>
+            ) : training ? (
+              <TrainingPanel
+                key={training.answers.length}
+                round={training}
+                line={trainingLine}
+                pass={pass}
+                notice={notice}
+                play={playTraining}
+                stop={stopTraining}
+                study={() => trainingMode(true)}
+                rate={(updated) =>
+                  save(
+                    v.lines.map((l) => (l === trainingLine ? updated : l)),
+                    updated,
+                  )
+                }
+                update={changeTraining}
+                exit={() => {
+                  stopTraining();
+                  if (trainingLine) pick(trainingLine.id);
+                  changeTraining();
+                  if (training.fromJournal) back();
+                }}
+              />
             ) : (
               <>
                 <div className="row practiceHeading">
@@ -730,6 +861,17 @@ export function Room({
                       </small>
                     )}
                   </h3>
+                  {!drilling && lyrics.length > 0 && (
+                    <button
+                      className="openTraining"
+                      onClick={() => {
+                        controller.current?.pause();
+                        setSetup(true);
+                      }}
+                    >
+                      难句专项
+                    </button>
+                  )}
                   {drilling ? (
                     <button
                       className="active"

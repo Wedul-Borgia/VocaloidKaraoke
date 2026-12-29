@@ -12,6 +12,7 @@ import type { Collection } from "../domain/catalog";
 import { HomeScreen } from "../screens/HomeScreen";
 import { LibraryScreen } from "../screens/LibraryScreen";
 import { JournalScreen } from "../screens/JournalScreen";
+import { currentTarget, type TrainingRound } from "../domain/training";
 import { useReview } from "../screens/ReviewWorkspace";
 import type { SavedTerm } from "../domain/types";
 
@@ -48,6 +49,7 @@ export function App({
   initial: Snapshot;
   repository: LibraryRepository;
 }) {
+  const [training, setTraining] = useState<TrainingRound>();
   const [page, setPage] = useState(0),
     [room, open] = useState({
       key: "",
@@ -113,6 +115,7 @@ export function App({
     returnOffset?: number,
     term?: SavedTerm,
   ) {
+    if (!trail.length && returnOffset === undefined) setTraining(undefined);
     close();
     open({
       key: v.key,
@@ -129,7 +132,22 @@ export function App({
     });
     go(4);
   }
+  function changeTraining(next?: TrainingRound) {
+    if (next) {
+      const target = currentTarget(next);
+      if (page !== 4 || room.key !== target.key) {
+        const version = versions.find((x) => x.v.key === target.key)?.v;
+        if (!version) return;
+        enter(
+          version,
+          version.lines.find((l) => l.id === target.id),
+        );
+      }
+    }
+    setTraining(next);
+  }
   function go(next: number) {
+    if (next !== 4) setTraining(undefined);
     setPage(next);
     window.scrollTo(0, 0);
   }
@@ -337,6 +355,7 @@ export function App({
             view={journal}
             actions={backupActions(false)}
             pending={pending}
+            startTraining={changeTraining}
             enter={enter}
           />
         )}
@@ -398,6 +417,8 @@ export function App({
                     : "曲库"
               }
               initialTerm={room.term}
+              training={room.trail.length ? undefined : training}
+              changeTraining={changeTraining}
             />
           </Suspense>
         )}

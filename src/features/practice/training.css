@@ -1,0 +1,265 @@
+.appModal.trainingSetup {
+  width: min(580px, 95vw);
+}
+.trainingFilters,
+.trainingSettings,
+.trainingSelection,
+.trainingControls,
+.trainingRate > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trainingSelection {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.trainingSetup .trainingSelection {
+  margin: 14px 0 6px;
+}
+.trainingFilters label,
+.trainingSettings label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+  color: var(--muted);
+  font-size: 14px;
+}
+.trainingSetup select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+}
+.trainingList {
+  overflow-y: auto;
+  max-height: min(32dvh, 300px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--inset);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.trainingList label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  min-height: 48px;
+}
+.trainingList label + label {
+  border-top: 1px solid var(--border);
+}
+.trainingList label:has(:checked) {
+  background: #12343870;
+}
+.trainingList input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--mint);
+  flex: none;
+  margin: 0;
+}
+.trainingList span {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.trainingList strong {
+  font: 500 17px/1.5 var(--font-ja);
+}
+.trainingList p {
+  padding: 8px 16px;
+}
+.trainingList small,
+.trainingSetup > small,
+.trainingPanel small,
+.trainingTop span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.trainingSetup > small {
+  display: block;
+  margin-top: 8px;
+}
+.trainingSettings {
+  margin: 18px 0 10px;
+}
+.trainingTop {
+  margin-left: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.practiceHeading .openTraining {
+  background: var(--accent-soft);
+  border-color: #266561;
+  margin-left: auto;
+}
+.trainingPanel {
+  padding: 20px var(--inset-x, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.practice.singingRoom > aside.panel > .trainingPanel {
+  flex: 1 0 auto;
+}
+.trainingPanel h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 8px;
+  font-size: 19px;
+}
+.trainingPanel h3 svg,
+.trainingPanel .trainingSelection strong,
+.trainingResult > svg {
+  color: var(--mint);
+}
+.trainingPanel progress {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  background: var(--border);
+  accent-color: var(--mint);
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.trainingPanel progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.trainingPanel progress::-webkit-progress-value {
+  background: var(--mint);
+}
+.trainingText {
+  text-align: center;
+  margin-block: auto;
+  padding-block: 10px;
+}
+.trainingText h2 {
+  display: block;
+  font: 700 clamp(23px, 2vw, 32px)/1.95 var(--font-ja);
+  margin: 18px 0 8px;
+  white-space: pre-wrap;
+}
+.trainingText rt {
+  color: var(--mint);
+  font-size: 0.5em;
+}
+.trainingPanel p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.trainingPanel button {
+  min-height: 42px;
+  justify-content: center;
+}
+.trainingControls button,
+.trainingRate button:not(.link) {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+.trainingPanel > small {
+  text-align: center;
+}
+.trainingRate {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: auto;
+}
+.trainingRate button:last-child:not(.link) {
+  border-color: #277864;
+  color: var(--mint);
+}
+.trainingRate .link {
+  padding-inline: 0;
+}
+.trainingRate p[role="alert"] {
+  color: var(--warning);
+}
+.trainingResult {
+  text-align: center;
+  justify-content: center;
+}
+.trainingResult > svg {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto;
+}
+.trainingResult h3 {
+  justify-content: center;
+}
+.trainingBetter {
+  background: var(--inset);
+  border-radius: 10px;
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+}
+.trainingBetter span {
+  font: 600 17px var(--font-ja);
+  color: var(--foreground);
+}
+@media (max-width: 600px), (min-width: 941px) and (max-width: 1140px) {
+  .practiceHeading:has(.openTraining) .ratedCount,
+  .trainingRate button svg:not(.link svg) {
+    display: none;
+  }
+  .practiceHeading:has(.openTraining) {
+    flex-wrap: wrap;
+  }
+  .trainingPanel {
+    gap: 12px;
+  }
+  .trainingRate > div {
+    gap: 6px;
+  }
+  .trainingSettings,
+  .trainingFilters {
+    gap: 6px;
+  }
+  .trainingSetup select {
+    padding-inline: 4px;
+  }
+  .trainingSettings label {
+    font-size: 13px;
+  }
+  .trainingPanel button {
+    min-height: 44px;
+  }
+  .trainingText h2 {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .trainingList label {
+    padding: 8px;
+    gap: 8px;
+  }
+  .trainingFilters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .trainingSetup .trainingSelection {
+    margin-top: 6px;
+  }
+  .trainingSettings {
+    margin-top: 10px;
+  }
+  .practiceHeading:has(.openTraining) h3 {
+    flex-basis: 100%;
+  }
+  .practiceHeading .openTraining {
+    margin-left: 0;
+  }
+}
