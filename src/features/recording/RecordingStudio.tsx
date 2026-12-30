@@ -1,3 +1,5 @@
+import { LivePitch } from "./LivePitchChart";
+import { PitchPanel } from "./PitchPanel";
 import { useRef, useState, useEffect, useMemo } from "react";
 import {
   Mic2,
@@ -67,6 +69,7 @@ export default function RecordingStudio({
   const [scope, setScope] = useState(lines.length ? "单句" : "整曲");
   const [first, setFirst] = useState(initial),
     [last, setLast] = useState(initial);
+  const [live, setLive] = useState(true);
   const [follow, setFollow] = useState(true);
   const [takes, setTakes] = useState<Take[]>([]);
   const [take, setTake] = useState<Take>();
@@ -180,7 +183,7 @@ export default function RecordingStudio({
   async function start() {
     if (!range || locked) return;
     if (!(await discard())) return;
-    const buffer = await audio.record(range, follow);
+    const buffer = await audio.record(range, follow, live);
     if (!buffer) return;
     setTake({
       id: crypto.randomUUID(),
@@ -408,33 +411,37 @@ export default function RecordingStudio({
           />
         )}
       </div>
-      <div className="takeTracks">
-        <Track
-          label="原唱"
-          start={range?.a ?? 0}
-          length={length || 1}
-          buffer={reference}
-          active={active === "source"}
-          disabled={locked || !range}
-          play={() => listen("source")}
-          seek={seek}
-          position={position}
-          empty="播放器回听 · 选择本地音频可显示波形"
-        />
-        <Track
-          label="录音"
-          start={0}
-          length={length || 1}
-          buffer={busy ? undefined : voice}
-          active={active === "voice"}
-          disabled={locked || !take}
-          play={() => listen("voice")}
-          seek={seek}
-          position={position}
-          marks={busy ? [] : take?.marks}
-          empty={busy ? "录制结束后显示波形" : "录制或选择一份历史录音"}
-        />
-      </div>
+      {busy && live ? (
+        <LivePitch hz={recording?.pitch} />
+      ) : (
+        <div className="takeTracks">
+          <Track
+            label="原唱"
+            start={range?.a ?? 0}
+            length={length || 1}
+            buffer={reference}
+            active={active === "source"}
+            disabled={locked || !range}
+            play={() => listen("source")}
+            seek={seek}
+            position={position}
+            empty="播放器回听 · 选择本地音频可显示波形"
+          />
+          <Track
+            label="录音"
+            start={0}
+            length={length || 1}
+            buffer={busy ? undefined : voice}
+            active={active === "voice"}
+            disabled={locked || !take}
+            play={() => listen("voice")}
+            seek={seek}
+            position={position}
+            marks={busy ? [] : take?.marks}
+            empty={busy ? "录制结束后显示波形" : "录制或选择一份历史录音"}
+          />
+        </div>
+      )}
       <div className="studioTools">
         <input
           hidden
@@ -485,7 +492,32 @@ export default function RecordingStudio({
           />
           跟随原唱录制
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={live}
+            disabled={locked}
+            onChange={(e) => setLive(e.target.checked)}
+          />
+          实时音高
+        </label>
       </div>
+      {take && voice && !busy && (
+        <PitchPanel
+          key={take.id}
+          loading={loading}
+          take={take}
+          takes={takes}
+          voice={voice}
+          local={fileName ? reference : undefined}
+          position={position}
+          playing={active === "voice"}
+          seek={seek}
+          decode={decode}
+          pause={audio.pause}
+          replay={(from, to) => void audio.play("voice", take.range, from, to)}
+        />
+      )}
       {take && !busy && (
         <div className="takeNotes">
           <span>标记当前位置</span>

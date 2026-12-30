@@ -35,7 +35,7 @@ export function useComparison(controller: { current: Control | null }) {
   function problem() {
     return controller.current?.videoSource().problem() || "";
   }
-  async function play(side: Side, range: Range, at = position) {
+  async function play(side: Side, range: Range, at = position, until?: number) {
     if (capture.current) return;
     pause();
     const gen = generation.current;
@@ -43,6 +43,7 @@ export function useComparison(controller: { current: Control | null }) {
     const buffer = side === "source" ? reference : voice;
     const offset = side === "source" ? range.a : 0;
     const length = Math.min(
+      until ?? Infinity,
       range.b - range.a,
       buffer ? buffer.duration * 1000 - offset : Infinity,
     );
@@ -78,7 +79,8 @@ export function useComparison(controller: { current: Control | null }) {
       timer.current = window.setInterval(() => {
         const time = clock();
         if (!ready && time >= start - 100 && time < start + 800) ready = true;
-        if (ready && time >= length - 10) return seek(0);
+        if (ready && time >= length - 10)
+          return seek(until === undefined ? 0 : start);
         if (ready && time > last) {
           move(time);
           last = time;
@@ -94,7 +96,7 @@ export function useComparison(controller: { current: Control | null }) {
       report("无法播放，请检查音频设备。");
     }
   }
-  async function record(range: Range, follow: boolean) {
+  async function record(range: Range, follow: boolean, live: boolean) {
     if (capture.current) return;
     if (follow && !reference && problem()) return report(problem());
     if (follow && reference && reference.duration * 1000 + 5 < range.b)
@@ -108,6 +110,7 @@ export function useComparison(controller: { current: Control | null }) {
       const ctx = audio();
       const { samples, warning } = await captureVoice({
         context: ctx,
+        live,
         range,
         signal: session.signal,
         reference: follow ? reference : undefined,

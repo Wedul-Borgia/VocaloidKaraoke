@@ -1,13 +1,20 @@
+import { createLivePitch } from "./livePitch";
 import type { Range } from "../../domain/recording";
 import type { Control } from "../player/player";
 
-export type Tick = { elapsed: number; level: number; waiting?: boolean };
+export type Tick = {
+  elapsed: number;
+  level: number;
+  waiting?: boolean;
+  pitch?: Float32Array | null;
+};
 type Options = {
   context: AudioContext;
   signal: AbortSignal;
   range: Range;
   reference?: AudioBuffer;
   player?: Control;
+  live: boolean;
   tick: (progress: Tick) => void;
 };
 const loaded = new WeakSet<AudioContext>();
@@ -17,6 +24,7 @@ export async function captureVoice({
   range,
   reference,
   player,
+  live,
   tick,
 }: Options) {
   if (!navigator.mediaDevices?.getUserMedia || !context.audioWorklet)
@@ -40,6 +48,7 @@ export async function captureVoice({
     processor: AudioWorkletNode | undefined,
     backing: AudioBufferSourceNode | undefined;
   let timer: number | undefined;
+  let monitor: ReturnType<typeof createLivePitch> | undefined;
   let startedPlayer = false;
   try {
     signal.throwIfAborted();
@@ -62,6 +71,7 @@ export async function captureVoice({
     });
     processor = sink;
     mic.connect(sink).connect(context.destination);
+    if (live) monitor = createLivePitch(rate);
     let startFrame = Math.ceil((context.currentTime + 3) * rate);
     if (reference) {
       backing = context.createBufferSource();
@@ -165,13 +175,21 @@ export async function captureVoice({
           if (now - lastTick > 40) {
             let level = 0;
             for (const x of pcm) level = Math.max(level, Math.abs(x));
-            tick({ elapsed: (offset * 1000) / rate, level });
+            tick({
+              elapsed: (offset * 1000) / rate,
+              level,
+              pitch:
+                aligned && offset >= 0
+                  ? monitor?.read(chunks, size)
+                  : undefined,
+            });
             lastTick = now;
           }
         };
       },
     );
   } finally {
+    monitor?.close();
     clearInterval(timer);
     signal.removeEventListener("abort", release);
     release();

@@ -233,9 +233,12 @@ setInterval(()=>{if(!paused&&!frozen){ms+=50;send()}},50)
   await click("录音对照");
   await click("开始录音");
   await btn("停止录音").waitFor();
-  await p.waitForFunction(
-    () => Number(document.querySelector('[aria-label="录音定位"]').value) > 350,
-  );
+  // Both the live chart and the waveform view show the take clock.
+  await p.waitForFunction(() => {
+    const clock = document.querySelector(".recordStudio .studioBar strong");
+    const seconds = clock?.textContent.match(/^(\d+):(\d+(?:\.\d+)?)/);
+    return seconds && Number(seconds[1]) * 60 + Number(seconds[2]) > 0.35;
+  });
   await p
     .frameLocator("iframe")
     .locator("body")

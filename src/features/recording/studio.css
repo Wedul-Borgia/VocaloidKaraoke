@@ -272,3 +272,105 @@
     min-height: 38px;
   }
 }
+
+.livePitch {
+  padding: 8px 16px 10px 12px;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-block: 95px;
+}
+.livePitchHeader {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  gap: 7px;
+  color: var(--mint);
+  font-weight: 600;
+  font-size: 14px;
+}
+.livePitchHeader > :last-child {
+  margin-left: auto;
+}
+.livePitchHeader strong {
+  font-size: 20px;
+}
+.livePitchHeader strong span {
+  font-size: 14px;
+  color: #eaf5ff;
+  margin-left: 4px;
+}
+.livePitchPlot {
+  position: relative;
+  margin: 4px 0 0 40px;
+  height: 102px;
+  background: repeating-linear-gradient(
+    90deg,
+    #64789526 0 1px,
+    transparent 1px 25%
+  );
+  border-right: 1px solid #43deca80;
+  display: grid;
+  place-items: center;
+}
+.livePitchPlot span {
+  position: absolute;
+  left: -40px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  transform: translateY(-50%);
+}
+.livePitchPlot span::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #6478953b;
+}
+.livePitchPlot svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.livePitchPlot i {
+  position: absolute;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  transform: translate(50%, -50%);
+  background: var(--mint);
+  box-shadow: 0 0 0 4px #43deca26;
+  border-radius: 50%;
+}
+.livePitchPlot small {
+  z-index: 1;
+  background: #091522;
+  padding: 4px;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .studioTools label + label {
+    margin-left: 6px;
+  }
+  .livePitchHeader small {
+    font-size: 12px;
+  }
+  .livePitchPlot {
+    height: 92px;
+  }
+  .livePitchHeader {
+    font-size: 13px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .livePitchHeader strong {
+    font-size: 17px;
+  }
+}
