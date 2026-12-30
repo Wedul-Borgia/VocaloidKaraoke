@@ -30,6 +30,7 @@ export function fragmentTrack(
   );
   return {
     whole,
+    lead,
     chars: chars.map((c) => c.label),
     times,
     exact: offsets.map((n) => points.has(n)),

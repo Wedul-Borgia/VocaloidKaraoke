@@ -1,0 +1,220 @@
+.fragmentBody button.voiceLaunch {
+  border: 1px solid #336966;
+  background: #153437;
+  border-radius: 9px;
+  padding: 7px 10px;
+  gap: 6px;
+  min-height: 34px;
+}
+.fragmentBody .fragmentMeta {
+  flex-wrap: wrap;
+}
+.voicePractice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.voicePractice p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.voiceHeader,
+.voiceTools,
+.voiceTempo,
+.voiceButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.voiceHeader,
+.voiceTools {
+  justify-content: space-between;
+}
+.voiceHeader,
+.voiceTempo,
+.voicePractice .voiceNote {
+  font-size: 13px;
+  color: var(--muted);
+}
+.voicePractice .link {
+  font-size: 13px;
+  color: var(--mint);
+  padding: 4px 0;
+  gap: 5px;
+}
+.voicePractice svg,
+.fragmentBody .voiceLaunch svg {
+  width: 16px;
+  height: 16px;
+}
+.voiceOriginal {
+  text-align: center;
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 700;
+  line-height: 1.6;
+  max-height: 15dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.voiceTools strong,
+.voiceResult strong,
+.voiceAdvice strong {
+  font-size: 14px;
+  color: var(--mint);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.voiceStrip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  max-height: 25dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 3px 0;
+}
+.voiceStrip button {
+  display: grid;
+  gap: 4px;
+  grid-template-rows: 1fr auto;
+  font-size: 20px;
+  line-height: 1.35;
+  position: relative;
+  min-width: 58px;
+  padding: 9px 4px 6px;
+  color: var(--foreground);
+  background: #14273a;
+  border: 1px solid #324961;
+  border-radius: 11px;
+  transition:
+    background-color 90ms,
+    color 90ms;
+}
+.voiceStrip button[data-tip="true"]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffbc85;
+}
+.voiceStrip button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.voiceStrip small {
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.voiceStrip button[aria-current="step"],
+.voiceStrip button:not(:disabled):hover {
+  background: #194b4a;
+  border-color: #49dbcc;
+  color: #abfff6;
+}
+.voiceStrip button[data-status="hit"] small,
+.voiceStrip button[aria-current="step"] small {
+  color: var(--mint);
+}
+.voiceStrip button[data-status="miss"] small {
+  color: #ffb487;
+}
+.voiceRail {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  overflow: hidden;
+}
+.voiceRail span {
+  flex-basis: 0;
+  border-radius: 4px;
+  background: #31495b;
+}
+.voiceRail span[data-active="true"] {
+  background: var(--mint);
+}
+.voicePad,
+.voiceResult,
+.voiceAdvice {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--inset);
+  padding: 12px 15px;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.5;
+}
+.voicePractice .voicePad {
+  background: #153b41;
+  border-color: #48ded2;
+  align-items: center;
+  touch-action: manipulation;
+  user-select: none;
+  color: var(--mint);
+  transform: none;
+}
+.voicePad strong {
+  font-size: 19px;
+}
+.voicePad span {
+  font-size: 13px;
+  color: #c8eee9;
+}
+.voiceTempo span {
+  margin-right: auto;
+}
+.voiceTempo button {
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 14px;
+}
+.voiceTempo button[aria-pressed="true"] {
+  background: #19413e;
+  border-color: #317672;
+  color: var(--mint);
+}
+.voiceButtons button {
+  flex: 1;
+  min-height: 45px;
+  font-size: 15px;
+}
+.voicePractice .voiceNote {
+  text-align: center;
+  line-height: 1.6;
+}
+@media (max-width: 940px) {
+  .voicePractice {
+    gap: 9px;
+  }
+  .voiceStrip button {
+    min-width: 54px;
+    font-size: 18px;
+  }
+  .voiceTempo button,
+  .voicePractice .link,
+  .fragmentBody button.voiceLaunch {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voiceStrip button {
+    transition: none;
+  }
+}

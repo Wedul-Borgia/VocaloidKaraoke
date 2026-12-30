@@ -1,5 +1,7 @@
+import { PronunciationPractice } from "./PronunciationPractice";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
+  AudioLines,
   Scissors,
   Play,
   Square,
@@ -50,6 +52,7 @@ export function FragmentPractice({
   rate,
 }: Props) {
   const { chars, whole } = track;
+  const [voice, setVoice] = useState(false);
   const [span, select] = useState(initial);
   const [custom, adjust] = useState<Interval>();
   const [stage, setStage] = useState(0);
@@ -137,15 +140,31 @@ export function FragmentPractice({
     if (from === null) return;
     select({ from, to: index });
   }
+  const modal = {
+    className: "fragmentModal",
+    close: exit,
+    closeLabel: "退出拆练",
+    dismissOutside: true,
+  };
+  if (voice)
+    return (
+      <Modal {...modal} title="发音与节奏" icon={AudioLines} section={1}>
+        <PronunciationPractice
+          line={line}
+          track={track}
+          span={span}
+          custom={custom}
+          control={control}
+          speed={speed}
+          setSpeed={setSpeed}
+          rates={rates}
+          available={available}
+          back={() => setVoice(false)}
+        />
+      </Modal>
+    );
   return (
-    <Modal
-      title="难句拆练"
-      icon={Scissors}
-      className="fragmentModal"
-      close={exit}
-      closeLabel="退出拆练"
-      dismissOutside
-    >
+    <Modal {...modal} title="难句拆练" icon={Scissors} section={0}>
       <div className="fragmentBody">
         <div className="fragmentInstruction">
           <span>
@@ -232,6 +251,18 @@ export function FragmentPractice({
         </div>
         {line.zh && <p className="fragmentTranslation">{line.zh}</p>}
         <div className="fragmentMeta">
+          <button
+            className="link voiceLaunch"
+            disabled={saving || !selected.trim()}
+            onClick={() => {
+              stop();
+              setFirst(null);
+              setVoice(true);
+            }}
+          >
+            <AudioLines />
+            发音与节奏
+          </button>
           <span>
             {custom
               ? "已微调 · 仅本次"
