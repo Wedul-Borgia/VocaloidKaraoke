@@ -1,4 +1,12 @@
+export type ChatTurn = { question: string; answer: string };
 type StudyRequest = { key: string; model: string } & (
+  | {
+      mode: "companionChat";
+      question: string;
+      history: ChatTurn[];
+      lyric?: string;
+      word?: string;
+    }
   | { mode: "deepRead"; prompt: string }
   | {
       provider: string;

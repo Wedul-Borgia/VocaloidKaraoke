@@ -1,3 +1,4 @@
+import { ChatEntry } from "./CompanionChat";
 import { useCompanionDrag } from "./drag";
 import { homeBounds } from "./position";
 import { HomeDialogue, type HomeActions } from "./HomeDialogue";
@@ -136,6 +137,14 @@ export function Companion({
         </>
       )}
       <div className="companionControls">
+        {active && (
+          <ChatEntry
+            place="home"
+            react={() => {
+              if (model.expressions.脸红) trigger("脸红");
+            }}
+          />
+        )}
         <input
           type="file"
           hidden

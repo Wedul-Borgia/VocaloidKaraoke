@@ -1,3 +1,4 @@
+import { ChatEntry } from "../companion/CompanionChat";
 import { StudyAssistant } from "../companion/StudyAssistant";
 import type { SavedTerm } from "../../domain/types";
 import { bounds } from "../../domain/practice";
@@ -387,6 +388,7 @@ export function Study({
               拆练
             </button>
           )}
+          {word && <ChatEntry place="word" lyric={line.jp} word={word[0]} />}
           {!word && (
             <StudyAssistant
               key={line.id}

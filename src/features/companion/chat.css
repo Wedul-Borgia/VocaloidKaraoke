@@ -1,0 +1,262 @@
+.chatEntry {
+  white-space: nowrap;
+  max-width: 136px;
+  overflow: hidden;
+}
+.companionControls .chatEntry,
+.followBar .chatEntry {
+  color: var(--mint);
+  gap: 4px;
+}
+dialog.appModal.companionChat[open] {
+  --modal-padding: 22px;
+  display: flex;
+  flex-direction: column;
+  width: min(472px, 94vw);
+  height: min(670px, 90dvh);
+  max-height: 94dvh;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid #38546b;
+  background: var(--panel);
+}
+dialog.companionChat::backdrop {
+  background: #050c18a6;
+  backdrop-filter: blur(2px);
+}
+.companionChat > .modalHeading {
+  margin: 0 0 8px;
+  flex-shrink: 0;
+}
+.companionChat p {
+  margin: 0;
+  line-height: 1.66;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.companionChat .chatMeta,
+.chatComposer > div,
+.chatIssue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.companionChat .chatMeta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.chatMeta .link {
+  color: var(--mint);
+  font-size: 13px;
+  padding: 5px;
+}
+.companionChat svg {
+  width: 16px;
+  height: 16px;
+}
+.chatContext {
+  background: var(--inset);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+}
+.chatContext label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  max-height: 48px;
+  overflow: auto;
+}
+.chatContext input {
+  accent-color: var(--mint);
+}
+.chatContext div {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+  margin-top: 4px;
+  max-height: 78px;
+  overflow: auto;
+}
+.chatLog {
+  min-height: 110px;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 14px 3px 15px 0;
+  font-size: 15px;
+}
+.chatWelcome {
+  padding: 10px 4px;
+}
+.chatWelcome strong,
+.chatReply strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mint);
+}
+.chatWelcome strong {
+  font-size: 18px;
+  margin-bottom: 7px;
+}
+.chatWelcome p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.chatPrompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+.chatPrompts button {
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 36px;
+  border-radius: 20px;
+  padding: 7px 13px;
+  background: #142d41;
+  color: #e1f3ff;
+  border-color: #305269;
+}
+.chatPrompts button:hover {
+  color: var(--mint);
+  border-color: #44958f;
+}
+.chatTurn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.chatTurn + .chatTurn {
+  margin-top: 18px;
+}
+.chatUser,
+.chatReply {
+  padding: 10px 13px;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+}
+.chatReply {
+  background: #182b3f;
+  border-radius: 4px 15px 15px;
+}
+.chatReply strong {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.chatReply small {
+  color: var(--muted);
+}
+.chatUser {
+  align-self: flex-end;
+  background: #164744;
+  color: #dcfff9;
+  border-radius: 15px 4px 15px 15px;
+}
+.chatWaiting {
+  font-size: 14px;
+  color: var(--mint);
+  padding: 6px 2px;
+}
+.chatIssue {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+.chatIssue button {
+  flex-shrink: 0;
+}
+.chatComposer {
+  border: 1px solid #38526a;
+  background: var(--inset);
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+.chatComposer:focus-within {
+  border-color: var(--mint);
+}
+.chatComposer > div {
+  font-size: 12px;
+  color: var(--muted);
+}
+.chatComposer button {
+  min-height: 34px;
+  font-size: 14px;
+  padding: 6px 13px;
+}
+.companionChat .chatComposer textarea {
+  display: block;
+  resize: none;
+  background: transparent;
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  min-height: 52px;
+}
+.chatNotice {
+  display: block;
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.studyBubble .askChat {
+  margin-left: 6px;
+}
+@media (max-height: 640px) {
+  dialog.appModal.companionChat[open] {
+    overflow: auto;
+    height: 96dvh;
+  }
+  .companionChat .chatLog {
+    flex: none;
+    max-height: 36dvh;
+  }
+}
+@media (max-width: 1130px) {
+  .followBar .chatEntry svg {
+    display: none;
+  }
+}
+
+.chatContext small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (min-width: 961px) {
+  /* Keep the live companion visible beside the conversation. */
+  dialog.appModal.companionChat.homeChat[open] {
+    margin-left: clamp(24px, calc(59vw - 472px), calc(50vw - 236px));
+  }
+  body:has(.companionStage[data-moved-left="true"])
+    dialog.appModal.homeChat[open] {
+    margin-left: max(16px, calc(46vw - 472px));
+  }
+  dialog.homeChat::backdrop {
+    backdrop-filter: none;
+    background:
+      linear-gradient(90deg, #040c18c9 15%, #040c1880 49%, transparent 72%),
+      linear-gradient(0deg, #040c18cf, transparent 55%);
+  }
+  body:has(dialog.homeChat[open])
+    .hero
+    :is(.companionControls, .companionHint) {
+    opacity: 0;
+  }
+}

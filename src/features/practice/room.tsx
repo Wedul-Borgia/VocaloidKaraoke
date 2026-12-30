@@ -1,3 +1,4 @@
+import { ChatEntry } from "../companion/CompanionChat";
 import { FragmentPractice } from "./FragmentPractice";
 import { useFragmentSelection } from "./useFragmentSelection";
 import { fragmentTrack, type Span } from "../../domain/fragment";
@@ -1197,6 +1198,7 @@ export function Room({
                       {drilling ? "本轮困难句" : loop ? "单句循环" : "当前歌词"}
                       　{cursor < 0 ? "—" : cursor + 1} / {choices.length}
                     </small>
+                    <ChatEntry place="practice" lyric={focus?.jp} />
                     <button
                       className="link fragmentEntry"
                       title="拖选歌词或长按一个字开始拆练"
