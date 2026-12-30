@@ -21,6 +21,7 @@ test("排除单帧尖峰，保留无声间隔，平稳段不能越过断点", ()
     lo: 220,
     hi: 330,
     voiced: 140,
+    reliable: 140,
     longest: 60,
   });
   assert.equal(pitchStats(track([0, 0])).voiced, 0);

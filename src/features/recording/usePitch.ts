@@ -1,3 +1,4 @@
+import { alignedVoice } from "./alignedVoice";
 import { useState, useEffect } from "react";
 import type { PitchTrack } from "../../domain/pitch";
 import { analyzePitch } from "./analyzePitch";
@@ -6,6 +7,7 @@ export function usePitch(
   offset: number,
   length: number,
   decode: (file: Blob) => Promise<AudioBuffer>,
+  shift = 0,
 ) {
   const [result, set] = useState<{
     source: AudioBuffer | Blob;
@@ -21,7 +23,10 @@ export function usePitch(
     const session = new AbortController();
     async function run(input: AudioBuffer | Blob) {
       try {
-        const buffer = input instanceof Blob ? await decode(input) : input;
+        const buffer =
+          input instanceof Blob
+            ? alignedVoice(await decode(input), shift, length)
+            : input;
         if (session.signal.aborted) return;
         if (buffer.duration * 1000 <= offset) {
           set({ source: input, error: "参考音频未覆盖此时间段。" });
@@ -44,6 +49,6 @@ export function usePitch(
     }
     void run(source);
     return () => session.abort();
-  }, [source, offset, length, decode]);
+  }, [source, offset, length, decode, shift]);
   return source && result?.source === source ? result : undefined;
 }

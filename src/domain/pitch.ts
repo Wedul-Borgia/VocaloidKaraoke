@@ -25,6 +25,7 @@ export function pitchStats(track: PitchTrack) {
   const { hz } = track;
   let first = -1,
     count = 0,
+    reliable = 0,
     lo = Infinity,
     hi = 0,
     longest = 0;
@@ -43,6 +44,7 @@ export function pitchStats(track: PitchTrack) {
     }
     if (first < 0) first = centre(i);
     count++;
+    if (track.confidence[i] >= 0.92) reliable++;
     lo = Math.min(lo, f);
     hi = Math.max(hi, f);
     while (lows.length > l && hz[lows.at(-1)!] >= f) lows.pop();
@@ -56,7 +58,14 @@ export function pitchStats(track: PitchTrack) {
     }
     longest = Math.max(longest, (i - start + 1) * hop);
   }
-  return { lo, hi, first, voiced: count * hop, longest };
+  return {
+    lo,
+    hi,
+    first,
+    voiced: count * hop,
+    longest,
+    reliable: reliable * hop,
+  };
 }
 
 export type PitchIssue = { start: number; end: number; mean: number };

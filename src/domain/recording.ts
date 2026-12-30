@@ -11,6 +11,7 @@ export type Take = {
   label: string;
   audio: Blob;
   marks: Mark[];
+  shiftMs?: number;
 };
 export function recordRange(
   v: Version,
@@ -37,7 +38,10 @@ export function envelope(
 ) {
   const peaks: number[] = [];
   for (let i = 0; i < count; i++) {
-    const a = Math.floor(((start + (length * i) / count) * rate) / 1000);
+    const a = Math.max(
+      0,
+      Math.floor(((start + (length * i) / count) * rate) / 1000),
+    );
     const b = Math.min(
       pcm.length,
       Math.floor(((start + (length * (i + 1)) / count) * rate) / 1000),

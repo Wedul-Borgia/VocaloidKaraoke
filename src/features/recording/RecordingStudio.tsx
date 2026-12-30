@@ -1,8 +1,14 @@
+import { Calibration } from "./Calibration";
+import { MicCheck } from "./MicCheck";
+import { shiftLabel } from "../../domain/calibration";
+import "./calibration.css";
 import { LivePitch } from "./LivePitchChart";
 import { PitchPanel } from "./PitchPanel";
 import { useRef, useState, useEffect, useMemo } from "react";
 import {
   Mic2,
+  SlidersHorizontal,
+  AudioLines,
   Square,
   Download,
   Save,
@@ -56,7 +62,13 @@ export default function RecordingStudio({
   close: () => void;
 }) {
   const ask = useConfirm();
-  const audio = useComparison(controller);
+  const [takes, setTakes] = useState<Take[]>([]);
+  const [take, setTake] = useState<Take>();
+  const [tool, setTool] = useState<"mic" | "calibration">();
+  const shift = take?.shiftMs ?? 0;
+  const audio = useComparison(controller, take);
+  const calibrationDirty =
+    !!take && (takes.find((t) => t.id === take.id)?.shiftMs ?? 0) !== shift;
   const { position, active, reference, voice, busy, recording, report, seek } =
     audio;
   const original = useRef(controller.current?.read() ?? 0);
@@ -71,8 +83,7 @@ export default function RecordingStudio({
     [last, setLast] = useState(initial);
   const [live, setLive] = useState(true);
   const [follow, setFollow] = useState(true);
-  const [takes, setTakes] = useState<Take[]>([]);
-  const [take, setTake] = useState<Take>();
+
   const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(true);
   const demoAudio = useRef<AudioBuffer | undefined>(undefined);
@@ -141,7 +152,7 @@ export default function RecordingStudio({
         "放弃未保存的更改？",
         "放弃更改",
         stored
-          ? "本次标记调整尚未保存。"
+          ? "本次标记或校准尚未保存。"
           : "这次录音还未保存，放弃后无法恢复。",
       ))
     );
@@ -437,7 +448,13 @@ export default function RecordingStudio({
             play={() => listen("voice")}
             seek={seek}
             position={position}
-            marks={busy ? [] : take?.marks}
+            marks={
+              busy
+                ? []
+                : take?.marks
+                    .map((m) => ({ ...m, at: m.at + shift }))
+                    .filter((m) => m.at >= 0 && m.at < length)
+            }
             empty={busy ? "录制结束后显示波形" : "录制或选择一份历史录音"}
           />
         </div>
@@ -502,6 +519,53 @@ export default function RecordingStudio({
           实时音高
         </label>
       </div>
+      {!busy && (
+        <div className="studioDiagnostics">
+          <button
+            disabled={locked}
+            onClick={() => {
+              audio.pause();
+              setTool("mic");
+            }}
+          >
+            <AudioLines />
+            麦克风检测
+          </button>
+          {take && audio.rawVoice && (
+            <button
+              className={shift ? "hasShift" : ""}
+              disabled={locked}
+              onClick={() => {
+                audio.pause();
+                setTool("calibration");
+              }}
+            >
+              <SlidersHorizontal />
+              录音校准{shift ? " · " + shiftLabel(shift) : ""}
+            </button>
+          )}
+        </div>
+      )}
+      {tool === "mic" && <MicCheck close={() => setTool(undefined)} />}
+      {tool === "calibration" && take && audio.rawVoice && (
+        <Calibration
+          raw={audio.rawVoice}
+          reference={reference}
+          songStart={take.range.a}
+          duration={length}
+          initial={shift}
+          position={position}
+          close={() => setTool(undefined)}
+          apply={(ms) => {
+            if (ms !== shift) {
+              setTake({ ...take, shiftMs: ms });
+              setDirty(true);
+              report("");
+            }
+            setTool(undefined);
+          }}
+        />
+      )}
       {take && voice && !busy && (
         <PitchPanel
           key={take.id}
@@ -537,16 +601,19 @@ export default function RecordingStudio({
               key={kind}
               disabled={
                 locked ||
+                position < shift ||
                 position >= (voice?.duration ?? 0) * 1000 ||
                 take.marks.some(
-                  (m) => m.kind === kind && m.at === Math.round(position),
+                  (m) =>
+                    m.kind === kind && m.at === Math.round(position) - shift,
                 )
               }
               onClick={() =>
                 mark(
-                  [...take.marks, { at: Math.round(position), kind }].sort(
-                    (a, b) => a.at - b.at,
-                  ),
+                  [
+                    ...take.marks,
+                    { at: Math.round(position) - shift, kind },
+                  ].sort((a, b) => a.at - b.at),
                 )
               }
             >
@@ -556,8 +623,14 @@ export default function RecordingStudio({
           ))}
           {take.marks.map((m, i) => (
             <div key={i}>
-              <button onClick={() => seek(m.at)} disabled={locked}>
-                {clock(m.at, true)} · {m.kind}
+              <button
+                onClick={() => seek(m.at + shift)}
+                disabled={locked || m.at + shift < 0 || m.at + shift >= length}
+              >
+                {m.at + shift < 0 || m.at + shift >= length
+                  ? "超出范围"
+                  : clock(m.at + shift, true)}{" "}
+                · {m.kind}
               </button>
               <button
                 aria-label={"移除" + m.kind + "标记"}
@@ -608,7 +681,11 @@ export default function RecordingStudio({
               onClick={persist}
             >
               <Save />
-              {stored ? "保存标记" : "保存录音"}
+              {stored
+                ? calibrationDirty
+                  ? "保存校准"
+                  : "保存标记"
+                : "保存录音"}
             </button>
           </>
         )}

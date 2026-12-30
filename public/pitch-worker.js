@@ -33,7 +33,10 @@ function detect(pcm, rate, frames, first) {
     normalized[0] = 1;
     for (let t = 1; t <= maxLag; t++) {
       let diff = 0;
-      for (let i = start; i < start + span; i++) {
+      // Centre each pair of spans on the frame. A fixed left edge biases
+      // short periods towards earlier samples during slides and vibrato.
+      const edge = centre - Math.floor((span + t) / 2);
+      for (let i = edge; i < edge + span; i++) {
         const d = data[i] - data[i + t];
         diff += d * d;
       }
@@ -66,7 +69,9 @@ function detect(pcm, rate, frames, first) {
     const l = raw[lag - 1],
       m = raw[lag],
       r = raw[lag + 1];
-    const shift = (l - r) / (2 * (l + r - 2 * m));
+    const curvature = l + r - 2 * m;
+    if (curvature <= 0) continue;
+    const shift = (l - r) / (2 * curvature);
     const f = sr / (lag + Math.min(0.5, Math.max(-0.5, shift)));
     if (!(f >= 69.8 && f <= 1003)) continue;
     hz[k] = f;

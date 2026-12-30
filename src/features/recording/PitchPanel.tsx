@@ -91,11 +91,11 @@ function Analysis({
   const older = takes.filter(
     (t) => t.id !== take.id && t.range.a === a && t.range.b === b,
   );
-  const source =
-    choice === "local" ? local : older.find((t) => t.id === choice)?.audio;
+  const history = older.find((t) => t.id === choice);
+  const source = choice === "local" ? local : history?.audio;
   const mine = usePitch(voice, 0, length, decode);
   const offset = choice === "local" ? a : 0;
-  const other = usePitch(source, offset, length, decode);
+  const other = usePitch(source, offset, length, decode, history?.shiftMs);
   const track = mine?.track,
     reference = other?.track;
   const stats = useMemo(() => track && pitchStats(track), [track]);
@@ -162,6 +162,13 @@ function Analysis({
                 首次起声<strong>{seconds(stats.first)}</strong>
               </span>
             </div>
+            <small className="pitchTrust">
+              高可信音高占可辨时长的{" "}
+              {Math.round((100 * stats.reliable) / stats.voiced)}% ·{" "}
+              {stats.reliable < stats.voiced * 0.8
+                ? "弱声或噪声较多，建议戴耳机复测。"
+                : "仅反映周期清晰度，混音仍可能误判。"}
+            </small>
             <label className="pitchSelect">
               参考人声
               <select

@@ -18,6 +18,17 @@ type Options = {
   tick: (progress: Tick) => void;
 };
 const loaded = new WeakSet<AudioContext>();
+export function requestMic() {
+  return navigator.mediaDevices.getUserMedia({
+    audio: {
+      channelCount: 1,
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+    },
+    video: false,
+  });
+}
 export async function captureVoice({
   context,
   signal,
@@ -33,15 +44,7 @@ export async function captureVoice({
   const length = Math.ceil(((range.b - range.a) * rate) / 1000);
   await context.resume();
   signal.throwIfAborted();
-  const media = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-    },
-    video: false,
-  });
+  const media = await requestMic();
   const release = () => media.getTracks().forEach((track) => track.stop());
   signal.addEventListener("abort", release, { once: true });
   let mic: MediaStreamAudioSourceNode | undefined,

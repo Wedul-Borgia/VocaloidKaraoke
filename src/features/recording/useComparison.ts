@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { alignedVoice } from "./alignedVoice";
+import { useMemo, useEffect, useRef, useState } from "react";
 import type { Control } from "../player/player";
-import type { Range } from "../../domain/recording";
+import type { Range, Take } from "../../domain/recording";
 import { captureVoice, type Tick } from "./capture";
 
 type Side = "source" | "voice" | "before";
-export function useComparison(controller: { current: Control | null }) {
+export function useComparison(
+  controller: { current: Control | null },
+  take?: Take,
+) {
   const context = useRef<AudioContext | null>(null);
   const node = useRef<AudioBufferSourceNode | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -14,7 +18,14 @@ export function useComparison(controller: { current: Control | null }) {
   const [active, setActive] = useState<Side>();
   const [recording, setRecording] = useState<Tick | null>();
   const [issue, report] = useState("");
-  const [voice, setVoice] = useState<AudioBuffer>();
+  const [rawVoice, setVoice] = useState<AudioBuffer>();
+  const shift = take?.shiftMs ?? 0;
+  const duration = take ? take.range.b - take.range.a : 0;
+  const voice = useMemo(
+    () =>
+      rawVoice && shift ? alignedVoice(rawVoice, shift, duration) : rawVoice,
+    [rawVoice, shift, duration],
+  );
   const [reference, setReference] = useState<AudioBuffer>();
   const busy = recording !== undefined;
   function audio() {
@@ -202,6 +213,7 @@ export function useComparison(controller: { current: Control | null }) {
     record,
     stop,
     voice,
+    rawVoice,
     setVoice,
     reference,
     setReference,
