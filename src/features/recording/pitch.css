@@ -243,3 +243,134 @@
 .pitchPanel[data-open="true"] {
   scroll-margin-top: 4px;
 }
+
+.pitchIssues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 7px;
+}
+.pitchIssues strong {
+  grid-column: 1/-1;
+}
+.pitchIssueRow {
+  display: flex;
+  gap: 5px;
+}
+.pitchIssueRow button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+}
+.pitchIssueRow button:last-child {
+  color: var(--mint);
+}
+.pitchGraph .pitchPrevious {
+  stroke: #a6b6cc;
+  stroke-dasharray: 2 6;
+  stroke-width: 2;
+}
+dialog.appModal.pitchRetry {
+  width: min(600px, 96vw);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.pitchRetry .retryBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.pitchRetry .retryIntro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+.pitchRetry .retryIntro strong {
+  color: #f1c580;
+}
+.pitchRetry .retryIntro div {
+  width: 100%;
+  font: 700 22px/1.5 var(--font-ja);
+  overflow-wrap: anywhere;
+}
+.pitchRetry .pitchReadout {
+  min-height: 20px;
+  font-size: 12px;
+}
+.pitchRetry .pitchReadout span:nth-child(3) {
+  color: #a6b6cc;
+}
+.pitchRetry .pitchReadout small {
+  margin-left: auto;
+}
+.pitchRetry .pitchGraph {
+  height: 135px;
+}
+.retryListen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.retryListen button {
+  justify-content: center;
+  min-height: 42px;
+  font-size: 13px;
+  padding: 6px 2px;
+  gap: 4px;
+}
+.retryListen button[aria-pressed="true"],
+.pitchRetry .modalActions .retryRecord {
+  color: var(--mint);
+  background: #123b40;
+  border-color: #24726e;
+}
+.retryBar,
+.retryBar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.retryBar {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.retryBar label {
+  min-height: 34px;
+  cursor: pointer;
+}
+.retryBar input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--mint);
+}
+.retryStatus,
+.retryResult {
+  border-radius: 10px;
+  background: #14273a;
+  padding: 10px 12px;
+  line-height: 1.7;
+}
+.retryStatus,
+.retryResult strong {
+  color: var(--mint);
+}
+.retryResult strong {
+  font-size: 17px;
+}
+@media (max-width: 520px) {
+  .retryListen button {
+    font-size: 12px;
+  }
+  .retryListen button[aria-pressed="true"] svg {
+    display: none;
+  }
+  .pitchRetry .retryIntro div {
+    font-size: 19px;
+  }
+  .pitchRetry .pitchGraph {
+    height: 108px;
+  }
+  .pitchRetry .retryBody {
+    gap: 7px;
+  }
+}

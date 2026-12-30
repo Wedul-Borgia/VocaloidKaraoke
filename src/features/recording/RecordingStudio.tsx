@@ -514,6 +514,17 @@ export default function RecordingStudio({
           playing={active === "voice"}
           seek={seek}
           decode={decode}
+          live={live}
+          lyricAt={(at) => {
+            const ms = at + (v.lyricLeadMs ?? 0);
+            return (
+              lines.findLast((l) => l.a <= ms && (!l.b || ms < l.b))?.jp ?? ""
+            );
+          }}
+          saveRetry={async (clip) => {
+            await saveTake(clip);
+            setTakes((old) => [clip, ...old]);
+          }}
           pause={audio.pause}
           replay={(from, to) => void audio.play("voice", take.range, from, to)}
         />

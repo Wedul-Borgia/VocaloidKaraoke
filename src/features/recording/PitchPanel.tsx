@@ -4,26 +4,30 @@ import {
   ChevronDown,
   Play,
   Pause,
+  Repeat2,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { clock } from "../../domain/model";
 import {
-  centre,
   cents,
   comparePitch,
   hop,
   pitchStats,
-  type PitchTrack,
   type PitchIssue,
 } from "../../domain/pitch";
 import type { Take } from "../../domain/recording";
 import { RoundFeedback } from "../companion/Feedback";
-import { analyzePitch } from "./analyzePitch";
+import { usePitch } from "./usePitch";
+import { PitchGraph } from "./PitchGraph";
+import { PitchRetry } from "./PitchRetry";
 import "./pitch.css";
 
 type Props = {
   loading: boolean;
+  live: boolean;
+  lyricAt: (at: number) => string;
+  saveRetry: (take: Take) => Promise<void>;
   voice: AudioBuffer;
   local?: AudioBuffer;
   take: Take;
@@ -35,51 +39,6 @@ type Props = {
   pause: () => void;
   decode: (file: Blob) => Promise<AudioBuffer>;
 };
-function usePitch(
-  source: AudioBuffer | Blob | undefined,
-  offset: number,
-  length: number,
-  decode: Props["decode"],
-) {
-  const [result, set] = useState<{
-    source: AudioBuffer | Blob;
-    track?: PitchTrack;
-    error?: string;
-  }>();
-  useEffect(() => {
-    if (!source) {
-      set(undefined);
-      return;
-    }
-    const session = new AbortController();
-    async function run(input: AudioBuffer | Blob) {
-      try {
-        const buffer = input instanceof Blob ? await decode(input) : input;
-        if (session.signal.aborted) return;
-        if (buffer.duration * 1000 <= offset) {
-          set({ source: input, error: "参考音频未覆盖此时间段。" });
-          return;
-        }
-        const track = await analyzePitch(
-          buffer,
-          offset,
-          length,
-          session.signal,
-        );
-        if (!session.signal.aborted) set({ source: input, track });
-      } catch {
-        if (!session.signal.aborted)
-          set({
-            source: input,
-            error: "本机分析失败，请重新打开分析或检查音频。",
-          });
-      }
-    }
-    void run(source);
-    return () => session.abort();
-  }, [source, offset, length, decode]);
-  return source && result?.source === source ? result : undefined;
-}
 const seconds = (ms: number) => (ms / 1000).toFixed(2) + " 秒";
 const signed = (n: number) => (Math.round(n) > 0 ? "+" : "") + Math.round(n);
 function label(issue: PitchIssue) {
@@ -108,6 +67,9 @@ export function PitchPanel(props: Props) {
   );
 }
 function Analysis({
+  live,
+  lyricAt,
+  saveRetry,
   voice,
   local,
   take,
@@ -119,6 +81,7 @@ function Analysis({
   pause,
   decode,
 }: Props) {
+  const [retry, setRetry] = useState<PitchIssue>();
   const [choice, choose] = useState("");
   const [zoomAt, setZoomAt] = useState<number>();
   const zoom = zoomAt !== undefined;
@@ -131,7 +94,8 @@ function Analysis({
   const source =
     choice === "local" ? local : older.find((t) => t.id === choice)?.audio;
   const mine = usePitch(voice, 0, length, decode);
-  const other = usePitch(source, choice === "local" ? a : 0, length, decode);
+  const offset = choice === "local" ? a : 0;
+  const other = usePitch(source, offset, length, decode);
   const track = mine?.track,
     reference = other?.track;
   const stats = useMemo(() => track && pitchStats(track), [track]);
@@ -277,25 +241,54 @@ function Analysis({
                 <p role="status">{comparison.warning}</p>
               ) : first ? (
                 <div className="pitchIssues">
-                  <strong>建议回听</strong>
+                  <strong>建议回听与复练</strong>
                   {comparison.issues.map((item) => (
-                    <button
-                      key={item.start}
-                      onClick={() =>
-                        replay(
-                          Math.max(0, item.start - 300),
-                          Math.min(length, item.end + 300),
-                        )
-                      }
-                    >
-                      <Play />
-                      {clock(item.start, true)} · {label(item)}
-                    </button>
+                    <div className="pitchIssueRow" key={item.start}>
+                      <button
+                        onClick={() =>
+                          replay(
+                            Math.max(0, item.start - 300),
+                            Math.min(length, item.end + 300),
+                          )
+                        }
+                      >
+                        <Play />
+                        {clock(item.start, true)} · {label(item)}
+                      </button>
+                      <button
+                        aria-label={
+                          "复练 " + clock(item.start, true) + " " + label(item)
+                        }
+                        onClick={() => {
+                          pause();
+                          setRetry(item);
+                        }}
+                      >
+                        <Repeat2 />
+                        复练
+                      </button>
+                    </div>
                   ))}
                 </div>
               ) : (
                 <p>可比部分没有发现持续 0.24 秒以上的明显偏差。</p>
               ))}
+            {retry && other?.buffer && reference && (
+              <PitchRetry
+                issue={retry}
+                original={voice}
+                track={track}
+                refAudio={other.buffer}
+                reference={reference}
+                offset={offset}
+                take={take}
+                save={saveRetry}
+                lyricAt={lyricAt}
+                live={live}
+                decode={decode}
+                close={() => setRetry(undefined)}
+              />
+            )}
             {first && choice === "local" && (
               <RoundFeedback>
                 {clock(first.start, true) +
@@ -311,113 +304,6 @@ function Analysis({
           </>
         )
       )}
-    </div>
-  );
-}
-
-function PitchGraph({
-  track,
-  reference,
-  position,
-  start,
-  length,
-  seek,
-  issues,
-}: {
-  track: PitchTrack;
-  reference?: PitchTrack;
-  position: number;
-  start: number;
-  length: number;
-  seek: Props["seek"];
-  issues?: PitchIssue[];
-}) {
-  const graph = useMemo(() => {
-    const left = Math.floor(start / hop),
-      right = Math.ceil((start + length) / hop);
-    let lo = Infinity,
-      hi = -Infinity;
-    for (const data of [track, reference])
-      if (data)
-        for (let i = left; i < Math.min(data.hz.length, right); i++) {
-          const f = data.hz[i];
-          if (f) {
-            lo = Math.min(lo, f);
-            hi = Math.max(hi, f);
-          }
-        }
-    if (!hi || lo > hi) {
-      lo = 110;
-      hi = 440;
-    }
-    const mid = (Math.log2(lo) + Math.log2(hi)) / 2;
-    const span = Math.max(0.5, Math.log2(hi / lo) + 0.2);
-    function path(data: PitchTrack) {
-      let d = "",
-        prev = 0;
-      const step = Math.max(1, Math.floor((right - left) / 1800));
-      for (let i = left; i < Math.min(right, data.hz.length); i += step) {
-        const f = data.hz[i];
-        if (!f) {
-          prev = 0;
-          continue;
-        }
-        const x = (1000 * (centre(i) - start)) / length,
-          y = 100 * (0.5 - (Math.log2(f) - mid) / span);
-        d +=
-          (prev && Math.abs(cents(f, prev)) < 450 ? "L" : "M") +
-          x.toFixed(2) +
-          " " +
-          y.toFixed(2);
-        prev = f;
-      }
-      return d;
-    }
-    return {
-      voice: path(track),
-      ref: reference && path(reference),
-      labels: [0.1, 0.5, 0.9].map((t) =>
-        Math.round(2 ** (mid + (0.5 - t) * span)),
-      ),
-    };
-  }, [track, reference, start, length]);
-  return (
-    <div className="pitchGraph">
-      {graph.labels.map((n, i) => (
-        <span key={i} style={{ top: 10 + i * 40 + "%" }}>
-          {n}
-        </span>
-      ))}
-      <div>
-        <svg
-          viewBox="0 0 1000 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {issues?.map((issue) => (
-            <rect
-              key={issue.start}
-              x={(1000 * (issue.start - start)) / length}
-              y="0"
-              width={(1000 * (issue.end - issue.start)) / length}
-              height="100"
-              fill={issue.mean > 0 ? "#ff8e9222" : "#76aaff22"}
-            />
-          ))}
-          {graph.ref && <path className="pitchReference" d={graph.ref} />}
-          <path d={graph.voice} />
-        </svg>
-        <i style={{ left: (100 * (position - start)) / length + "%" }} />
-        <input
-          type="range"
-          aria-label="音高曲线定位"
-          min={start}
-          max={start + length}
-          step={hop}
-          value={position}
-          onChange={(e) => seek(+e.target.value)}
-        />
-      </div>
     </div>
   );
 }

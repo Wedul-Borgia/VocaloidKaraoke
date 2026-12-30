@@ -3,7 +3,7 @@ import type { Control } from "../player/player";
 import type { Range } from "../../domain/recording";
 import { captureVoice, type Tick } from "./capture";
 
-type Side = "source" | "voice";
+type Side = "source" | "voice" | "before";
 export function useComparison(controller: { current: Control | null }) {
   const context = useRef<AudioContext | null>(null);
   const node = useRef<AudioBufferSourceNode | null>(null);
@@ -35,13 +35,19 @@ export function useComparison(controller: { current: Control | null }) {
   function problem() {
     return controller.current?.videoSource().problem() || "";
   }
-  async function play(side: Side, range: Range, at = position, until?: number) {
+  async function play(
+    side: Side,
+    range: Range,
+    at = position,
+    until?: number,
+    clip?: { buffer: AudioBuffer; loop: boolean },
+  ) {
     if (capture.current) return;
     pause();
     const gen = generation.current;
     report("");
-    const buffer = side === "source" ? reference : voice;
-    const offset = side === "source" ? range.a : 0;
+    const buffer = clip?.buffer ?? (side === "source" ? reference : voice);
+    const offset = clip || side === "source" ? range.a : 0;
     const length = Math.min(
       until ?? Infinity,
       range.b - range.a,
@@ -60,7 +66,17 @@ export function useComparison(controller: { current: Control | null }) {
         source.buffer = buffer;
         source.connect(ctx.destination);
         const origin = ctx.currentTime;
-        source.start(origin, (offset + start) / 1000, (length - start) / 1000);
+        if (clip?.loop) {
+          source.loop = true;
+          source.loopStart = offset / 1000;
+          source.loopEnd = (offset + length) / 1000;
+          source.start(origin, source.loopStart);
+        } else
+          source.start(
+            origin,
+            (offset + start) / 1000,
+            (length - start) / 1000,
+          );
         node.current = source;
         clock = () => start + (ctx.currentTime - origin) * 1000;
       } else {
@@ -78,6 +94,7 @@ export function useComparison(controller: { current: Control | null }) {
         ready = !!buffer;
       timer.current = window.setInterval(() => {
         const time = clock();
+        if (clip?.loop) return move(time % length);
         if (!ready && time >= start - 100 && time < start + 800) ready = true;
         if (ready && time >= length - 10)
           return seek(until === undefined ? 0 : start);
