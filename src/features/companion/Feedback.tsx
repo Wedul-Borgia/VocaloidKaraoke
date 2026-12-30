@@ -6,6 +6,7 @@ import type { Response } from "./advice";
 export type Feedback = Response & {
   at: number;
   run: () => void;
+  split?: () => void;
   dismiss: () => void;
 };
 export function FeedbackBubble({
@@ -55,6 +56,12 @@ export function FeedbackBubble({
         {name} · {clock(feedback.at)}
       </strong>
       <p role="status">{feedback.text}</p>
+      {feedback.split && (
+        <button className="startHint" onClick={feedback.split}>
+          <Sparkles />
+          拆开练习
+        </button>
+      )}
       {action !== "none" && (
         <button className="startHint" onClick={feedback.run}>
           {

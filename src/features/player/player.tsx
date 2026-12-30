@@ -77,6 +77,7 @@ type SampleSeries = {
   echo?: { start: number; onTick: (position: number | null) => void };
   onPass: (pass: number) => void;
   onGap?: () => void;
+  onComplete?: () => void;
 };
 export type Control = {
   videoSource: () => import("../alignment/video-audio.ts").VideoSource;
@@ -87,6 +88,8 @@ export type Control = {
     series?: SampleSeries,
   ) => boolean;
   stopSample: () => void;
+  playback: () => { rate: number; rates: number[]; running: boolean };
+  setSpeed: (rate: number) => void;
   toggle: () => void;
   jump: (t: number, play?: boolean) => void;
   startAt: (ms: number) => boolean;
@@ -356,6 +359,7 @@ export function Player({
     } else {
       pause();
       if (segment.rewind) seek(segment.start, false);
+      series?.onComplete?.();
     }
   }
   function advanceResponse(segment: Sample) {
@@ -555,6 +559,25 @@ export function Player({
     return () => window.removeEventListener("keydown", key);
   });
   controller.current = {
+    playback: () => ({
+      rate: demo
+        ? (audio.current?.playbackRate ?? 1)
+        : bili
+          ? biliRate.current
+          : (api.current?.getPlaybackRate() ?? 1),
+      rates: bili
+        ? biliState?.rate === undefined
+          ? []
+          : [0.5, 0.75, 1]
+        : rates,
+      running: demo ? !!audio.current && !audio.current.paused : playing,
+    }),
+    setSpeed(rate) {
+      if (demo && audio.current) audio.current.playbackRate = rate;
+      else if (bili) {
+        if (biliState?.rate !== undefined) biliRef.current?.setRate(rate);
+      } else api.current?.setPlaybackRate(rate);
+    },
     videoSource: () => {
       const previous = at.current;
       return {

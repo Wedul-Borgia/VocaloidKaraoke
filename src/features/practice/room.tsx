@@ -1,3 +1,6 @@
+import { FragmentPractice } from "./FragmentPractice";
+import { useFragmentSelection } from "./useFragmentSelection";
+import { fragmentTrack, type Span } from "../../domain/fragment";
 import {
   ratingAdvice,
   replayAdvice,
@@ -22,7 +25,7 @@ import { LineRating } from "./LineRating";
 import { Timeline } from "../editor/Timeline.tsx";
 import { applyLyricLead } from "../../domain/lyrics/timeline.ts";
 
-import { Furigana } from "../reading/Furigana.tsx";
+import { Furigana, cachedTokens } from "../reading/Furigana.tsx";
 import { replaceLyrics } from "../../domain/lyrics/enhanced.ts";
 import { LyricsTool, type LyricSeed } from "../lyrics/LyricsTool";
 import {
@@ -35,6 +38,7 @@ import {
   useState,
 } from "react";
 import {
+  Scissors,
   ChevronLeft,
   SlidersHorizontal,
   Plus,
@@ -371,7 +375,7 @@ export function Room({
     if (!training) position(v.key, start, true);
   }, []);
   useEffect(() => {
-    if (studio || (training && !study)) return;
+    if (fragment || studio || (training && !study)) return;
     if (
       study === 1 &&
       (readingLock !== "follow" || holdReadingAt.current === at)
@@ -457,6 +461,63 @@ export function Room({
   }
 
   const [feedback, setFeedback] = useState<Feedback>();
+  type FragmentSession = {
+    line: Line;
+    track: NonNullable<ReturnType<typeof fragmentTrack>>;
+    initial: Span;
+    previous: number;
+    speed: number;
+    running: boolean;
+    rates: number[];
+  };
+  const [fragment, setFragment] = useState<FragmentSession>();
+  function openFragment(line: Line, span?: Span) {
+    const player = controller.current;
+    if (!player || !available) {
+      toast.error("请先加载视频，B 站需连接同步扩展。");
+      return;
+    }
+    const track = fragmentTrack(
+      v.lines,
+      line,
+      cachedTokens(line.jp) ?? [],
+      offset,
+      player.duration(),
+    );
+    if (!track) {
+      toast.error("本句缺少有效时间，请先在编辑模式校准。");
+      return;
+    }
+    const { rate, rates, running } = player.playback();
+    const initial =
+      span && Math.max(span.from, span.to) < track.chars.length
+        ? span
+        : { from: 0, to: track.chars.length - 1 };
+    setFragment({
+      line,
+      track,
+      initial,
+      previous: player.read(),
+      speed: rate,
+      running: running && !preview,
+      rates,
+    });
+    player.pause();
+    request.current++;
+    setFeedback(undefined);
+  }
+  function exitFragment() {
+    if (!fragment) return;
+    const player = controller.current;
+    if (player) {
+      player.pause();
+      player.setSpeed(fragment.speed);
+      if (fragment.running) player.startAt(fragment.previous);
+      else player.jump(fragment.previous, false);
+    }
+    setFragment(undefined);
+  }
+  const selection = useFragmentSelection(shownLines, openFragment);
   const request = useRef(0);
   const replays = useRef({ id: "", count: 0 });
   useEffect(() => {
@@ -470,6 +531,7 @@ export function Room({
     const dismiss = () => setFeedback(undefined);
     setFeedback({
       ...advice,
+      split: advice.action === "read" ? () => openFragment(target) : undefined,
       at: target.a,
       dismiss,
       run: () => {
@@ -847,7 +909,7 @@ export function Room({
             }
             tick={tick}
             save={(t) => {
-              if (!training && !studio) position(v.key, t);
+              if (!training && !studio && !fragment) position(v.key, t);
             }}
             onAvailable={setAvailable}
             navigation={
@@ -858,11 +920,13 @@ export function Room({
                   : { previous, next, move, practice: study === 0 }
             }
             loop={
-              drilling && segment
-                ? { ...segment, advance }
-                : loop
-                  ? segment
-                  : undefined
+              fragment
+                ? undefined
+                : drilling && segment
+                  ? { ...segment, advance }
+                  : loop
+                    ? segment
+                    : undefined
             }
             repeat={guide ? playTraining : togglePlayerLoop}
             onSampleEnd={() => {
@@ -910,6 +974,7 @@ export function Room({
             {study ? (
               <Suspense fallback={<LoadingSkeleton />}>
                 <Study
+                  openFragment={training ? undefined : openFragment}
                   targetTerm={focus?.id === line ? targetTerm : undefined}
                   consumeTerm={() => setTargetTerm(undefined)}
                   saveAll={save}
@@ -1133,6 +1198,15 @@ export function Room({
                       　{cursor < 0 ? "—" : cursor + 1} / {choices.length}
                     </small>
                     <button
+                      className="link fragmentEntry"
+                      title="拖选歌词或长按一个字开始拆练"
+                      disabled={!focus?.jp.trim()}
+                      onClick={() => focus && openFragment(focus)}
+                    >
+                      <Scissors />
+                      拆练
+                    </button>
+                    <button
                       className="link"
                       aria-pressed={follow}
                       onClick={() => setFollow(!follow)}
@@ -1153,6 +1227,7 @@ export function Room({
                 )}
                 <div
                   ref={list}
+                  {...selection}
                   className="list"
                   role="group"
                   onClick={(e) => {
@@ -1171,6 +1246,7 @@ export function Room({
                   }}
                   onTouchMove={browseList}
                   onPointerDown={(e) => {
+                    selection.onPointerDown(e);
                     if (e.target === e.currentTarget) browseList();
                   }}
                   onKeyDown={(e) => {
@@ -1214,6 +1290,29 @@ export function Room({
           </aside>
         )}
       </div>
+      {fragment && (
+        <FragmentPractice
+          line={fragment.line}
+          track={fragment.track}
+          initial={fragment.initial}
+          rates={fragment.rates}
+          available={available}
+          control={controller}
+          close={exitFragment}
+          rate={(grade) => {
+            const original = v.lines.find(
+              (item) => item.id === fragment.line.id,
+            );
+            if (!original) return Promise.resolve(false);
+            if (original.grade === grade) return Promise.resolve(true);
+            const updated = { ...original, grade, date: Date.now() };
+            return save(
+              v.lines.map((row) => (row === original ? updated : row)),
+              updated,
+            );
+          }}
+        />
+      )}
       {log && (
         <Modal icon={Pencil} title="心得与翻唱" close={close}>
           <form

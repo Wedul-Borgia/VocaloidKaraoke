@@ -8,6 +8,7 @@ import { useStudyTokens, type Preview } from "./WordPreview";
 
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
+  Scissors,
   AudioLines,
   ChevronDown,
   Lock,
@@ -27,6 +28,7 @@ import { useReadingLayout } from "../settings/reading-layout";
 import { useProfile } from "../settings/ai-profile";
 
 type Props = Omit<ReadingProps, "enter"> & {
+  openFragment?: (line: Line) => void;
   preview: Preview;
   locked: boolean;
   setLock: (
@@ -53,6 +55,7 @@ type Props = Omit<ReadingProps, "enter"> & {
 export function Study({
   locked,
   setLock,
+  openFragment,
   preview,
   listen,
   stopSample,
@@ -378,6 +381,12 @@ export function Study({
             <Repeat1 />
             {loop ? "停止循环" : "循环本句"}
           </button>
+          {openFragment && (
+            <button onClick={() => openFragment(line)}>
+              <Scissors />
+              拆练
+            </button>
+          )}
           {!word && (
             <StudyAssistant
               key={line.id}

@@ -68,7 +68,7 @@ export function ratingAdvice(
 ): Response | undefined {
   if (!after) return;
   if (after === grades[0])
-    return { text: "先把读音和意思弄清楚，再回来唱。", action: "read" };
+    return { text: "这句有点难？拆开慢听，再连起来唱吧。", action: "read" };
   if (after === grades[1])
     return {
       text:

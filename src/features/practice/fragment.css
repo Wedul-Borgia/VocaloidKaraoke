@@ -1,0 +1,248 @@
+dialog.appModal.fragmentModal {
+  width: min(484px, 94vw);
+  max-height: min(90dvh, 780px);
+  margin: auto max(3vw, calc((100vw - 1570px) / 2)) auto auto;
+  --modal-padding: 22px;
+}
+dialog.fragmentModal::backdrop {
+  background: #030b17a8;
+  backdrop-filter: blur(2px);
+}
+.fragmentModal .modalHeading {
+  margin-bottom: 12px;
+}
+.fragmentBody {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fragmentBody p {
+  margin: 0;
+}
+.fragmentInstruction,
+.fragmentMeta,
+.fragmentOptions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 6px;
+}
+.fragmentBody .link {
+  padding: 3px;
+  color: var(--mint);
+  font-size: 13px;
+}
+.fragmentText {
+  display: flex;
+  align-content: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 18px 12px;
+  row-gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--inset);
+  max-height: 24dvh;
+  overflow: auto;
+  align-content: safe center;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+.fragmentText button {
+  background: transparent;
+  white-space: pre;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 700;
+  min-width: 0.55em;
+  min-height: 42px;
+  padding: 0 0.07em;
+  cursor: text;
+  transition: none;
+  transform: none;
+}
+.fragmentText button[aria-pressed="true"] {
+  background: #20474b;
+  color: #8dffeb;
+  box-shadow: inset 0 -2px #43e2cb;
+}
+.fragmentText button[data-start="true"] {
+  border-radius: 7px 0 0 7px;
+}
+.fragmentText button[data-end="true"] {
+  border-radius: 0 7px 7px 0;
+}
+.fragmentText button[data-start="true"][data-end="true"] {
+  border-radius: 7px;
+}
+.fragmentTranslation {
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--muted);
+}
+.fragmentMeta {
+  margin-top: 2px;
+}
+.fragmentEdges,
+.fragmentSteps {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fragmentEdges > div,
+.fragmentOptions > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.fragmentEdges > div {
+  background: var(--inset);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.fragmentEdges span {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.fragmentEdges time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+}
+.fragmentEdges button {
+  padding: 3px;
+  min-height: 36px;
+  min-width: 32px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--mint);
+}
+.fragmentEdges button:nth-child(2) {
+  order: 1;
+}
+.fragmentSteps {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.fragmentSteps button,
+.fragmentOptions button {
+  min-height: 36px;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.fragmentSteps button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding-inline: 2px;
+}
+.fragmentSteps button[data-done="true"] {
+  color: var(--mint);
+}
+.fragmentSteps button[aria-pressed="true"],
+.fragmentOptions button[aria-pressed="true"] {
+  background: #183c41;
+  color: var(--mint);
+  box-shadow: inset 0 0 0 1px #326763;
+}
+.fragmentBody .fragmentPlay {
+  position: relative;
+  overflow: hidden;
+  min-height: 46px;
+  font-size: 15px;
+}
+.fragmentPlay > span {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  transform-origin: left;
+  background: #087971;
+  animation: fragmentTime linear both;
+}
+@keyframes fragmentTime {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.fragmentTip {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fragmentResult {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.fragmentResult strong {
+  font-size: 16px;
+}
+.singingRoom .list .lineJapanese {
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: text;
+}
+.followBar .fragmentEntry {
+  gap: 4px;
+  white-space: nowrap;
+}
+@media (max-width: 940px) {
+  dialog.appModal.fragmentModal[open] {
+    margin: auto auto 0;
+    width: 100vw;
+    max-width: none;
+    max-height: 93dvh;
+    --modal-padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    border-radius: 21px 21px 0 0;
+  }
+  .fragmentBody {
+    gap: 10px;
+  }
+  .fragmentEdges {
+    gap: 6px;
+  }
+  .fragmentEdges button {
+    min-width: 30px;
+    min-height: 40px;
+  }
+  .fragmentSteps button,
+  .fragmentOptions button {
+    min-height: 42px;
+  }
+  .fragmentText {
+    padding: 13px 6px;
+  }
+  .fragmentText button {
+    padding-inline: 2px;
+  }
+  .fragmentEdges time {
+    font-size: 12px;
+  }
+  .fragmentInstruction {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fragmentPlay > span {
+    animation: none;
+    display: none;
+  }
+}
