@@ -1,6 +1,5 @@
 import { ChatEntry } from "./CompanionChat";
-import { useCompanionDrag } from "./drag";
-import { homeBounds } from "./position";
+import { useCompanionLayer } from "./CompanionProvider";
 import { HomeDialogue, type HomeActions } from "./HomeDialogue";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,22 +13,17 @@ import {
 import * as Popover from "@radix-ui/react-popover";
 import type { DailyPlan } from "../../domain/daily";
 import { reactions, type Reaction } from "./local";
-import { useAvatar } from "./useAvatar";
 import { useCompanion, useDesktop } from "./useCompanion";
 import { practiceHint } from "./hints";
-import "./companion.css";
 
-export function Companion({
-  home,
-  plan,
-  resume,
-  onDaily,
-}: {
+type HomeProps = {
   home: HomeActions;
   plan: DailyPlan;
   resume: boolean;
   onDaily: () => void;
-}) {
+};
+
+export function Companion({ home, onDaily, plan, resume }: HomeProps) {
   const wide = useDesktop();
   const {
     model,
@@ -43,25 +37,15 @@ export function Companion({
     select,
     close,
     error,
-    failed,
     busy,
   } = useCompanion(wide);
   const { hidden, marked, mini, hints, limit } = prefs;
   const [open, setOpen] = useState(false);
-  const [size, setSize] = useState(0);
+  const { size, trigger: react } = useCompanionLayer();
   const input = useRef<HTMLInputElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const index = useRef(0);
   const active = wide && model && !hidden;
-  const drag = useCompanionDrag(
-    ".hero",
-    homeBounds,
-    prefs.homePosition,
-    (pos) => preferences({ homePosition: pos }),
-  );
   const current = !!model && saved?.model === model;
   const available = reactions.filter((key) => model?.expressions[key]);
-  const hint = practiceHint(plan, resume);
   useEffect(() => {
     if (!wide) setOpen(false);
   }, [wide]);
@@ -69,16 +53,8 @@ export function Companion({
   useEffect(() => {
     if (wide && error && manual.current) setOpen(true);
   }, [wide, error]);
-  useAvatar(canvas, active ? model : null, limit, setSize, failed);
-  useEffect(() => {
-    index.current = 0;
-  }, [model]);
   function trigger(action: Reaction) {
-    if (!size || !action) return;
-    index.current = (available.indexOf(action) + 1) % available.length;
-    canvas.current?.dispatchEvent(
-      new CustomEvent("companion-reaction", { detail: action }),
-    );
+    react(action);
     setOpen(false);
   }
   if (!wide) return null;
@@ -86,35 +62,6 @@ export function Companion({
     <>
       {active && (
         <>
-          <div
-            className="companionStage"
-            data-moved-left={!!drag.position && drag.position.x < 0.515}
-            data-dragging={drag.dragging}
-            style={drag.style}
-          >
-            <canvas
-              {...drag.handlers}
-              ref={canvas}
-              key={model.token + limit}
-              data-watermark={marked}
-              data-ready={!!size}
-              data-mini={mini}
-              role={available.length ? "button" : undefined}
-              tabIndex={available.length ? 0 : undefined}
-              aria-label="Live2D 练歌伴侣"
-              title={
-                available.length ? "拖动调整位置，点击切换动作" : "拖动调整位置"
-              }
-              onClick={() => trigger(available[index.current])}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  if (!e.repeat) e.currentTarget.click();
-                }
-              }}
-            />
-            {!size && <span role="status">正在加载伴侣…</span>}
-          </div>
           {model.credits && (
             <small className="companionCredits">
               {model.credits.split(" · ").map((c) => (
@@ -126,7 +73,7 @@ export function Companion({
             <HomeDialogue
               home={home}
               name={model.name}
-              hint={hint}
+              hint={practiceHint(plan, resume)}
               onDaily={onDaily}
               hide={() => preferences({ hints: false })}
               react={() => {
@@ -136,7 +83,7 @@ export function Companion({
           )}
         </>
       )}
-      <div className="companionControls">
+      <div className="companionControls" data-active={!!active}>
         {active && (
           <ChatEntry
             place="home"
@@ -241,7 +188,6 @@ export function Companion({
                         aria-pressed={n === limit}
                         onClick={() => {
                           if (n !== limit) {
-                            setSize(0);
                             preferences({ limit: n });
                             setOpen(false);
                           }
@@ -301,12 +247,14 @@ export function Companion({
                       </label>
                     )}
                   </div>
-                  {prefs.homePosition && (
+                  {(prefs.position || prefs.dock) && (
                     <button
                       className="companionPick"
-                      onClick={() => preferences({ homePosition: null })}
+                      onClick={() =>
+                        preferences({ position: null, dock: null })
+                      }
                     >
-                      恢复首页位置
+                      恢复默认位置
                     </button>
                   )}
                   {!current && !model.builtin && (

@@ -28,7 +28,7 @@ try {
     await p.mouse.down();
     await p.mouse.move(cx + dx, cy + dy, { steps: 8 });
     await p.mouse.up();
-    return el.boundingBox();
+    return actor.boundingBox();
   }
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:5173/", {
     timeout: 45000,
@@ -47,24 +47,107 @@ try {
       () => (el.dataset.reacted = "true"),
     ),
   );
-  const initial = await home.boundingBox();
-  const moved = await drag(home, -285, 50);
+  const actor = p.locator(".floatingPartner");
+  async function trackRenderer() {
+    await home.evaluate((canvas) => {
+      const gl = canvas.getContext("webgl2");
+      const stats = (window.liveRenderer = {
+        canvas,
+        gl,
+        uploads: 0,
+        draws: 0,
+      });
+      const upload = gl.texImage2D,
+        draw = gl.drawElements;
+      gl.texImage2D = function (...args) {
+        if (args.some((x) => x instanceof ImageBitmap)) stats.uploads++;
+        return upload.apply(this, args);
+      };
+      gl.drawElements = function (...args) {
+        stats.draws++;
+        return draw.apply(this, args);
+      };
+    });
+  }
+  async function checkRenderer() {
+    const state = await p.evaluate(() => {
+      const layer = document.querySelector(".floatingPartner");
+      const { canvas, gl, uploads } = window.liveRenderer;
+      return [
+        layer?.parentElement ===
+          document.querySelector(".siteHeader")?.parentElement,
+        layer?.querySelector("canvas") === canvas,
+        canvas.getContext("webgl2") === gl && !gl.isContextLost(),
+        canvas.dataset.ready,
+        uploads,
+      ];
+    });
+    assert.deepEqual(state, [true, true, true, "true", 0]);
+  }
+  async function checkHidden() {
+    await actor.waitFor({ state: "hidden" });
+    await checkRenderer();
+    await p.waitForTimeout(120);
+    const frames = await p.evaluate(() => window.liveRenderer.draws);
+    await p.waitForTimeout(140);
+    assert.equal(await p.evaluate(() => window.liveRenderer.draws), frames);
+  }
+  await trackRenderer();
+  async function checkPosition(expected) {
+    if (await p.evaluate(() => !!window.liveRenderer)) await checkRenderer();
+    const rect = await actor.boundingBox();
+    for (const field of ["x", "y", "width", "height"])
+      assert.ok(
+        Math.abs(rect[field] - expected[field]) < 1,
+        field + " " + rect[field] + " vs " + expected[field],
+      );
+  }
+  const initial = await actor.boundingBox();
   assert.ok(
-    Math.abs(moved.x - initial.x + 285) < 2 &&
-      Math.abs(moved.y - initial.y - 50) < 2,
+    initial.height > initial.width &&
+      1440 - initial.x - initial.width < 24 &&
+      900 - initial.y - initial.height < 24,
+  );
+  const moved = await drag(home, -410, -380);
+  assert.ok(
+    Math.abs(moved.x - initial.x + 410) < 2 &&
+      Math.abs(moved.y - initial.y + 380) < 2,
   );
   assert.equal(await home.getAttribute("data-reacted"), null);
   await home.click();
   assert.equal(await home.getAttribute("data-reacted"), "true");
   assert.equal(await p.locator(".hero").evaluate((el) => el.scrollTop), 0);
-  await shot(".hero", "miku-home");
+  await shot(".companionStage", "miku-home");
+  for (const name of ["我的曲库", "练习手帐", "生词本", "首页"]) {
+    await click(name);
+    await home.waitFor();
+    assert.equal(await actor.count(), 1);
+    await checkPosition(moved);
+  }
+  await click(/^(开始|继续)练习$/);
+  await stage.waitFor();
+  await checkPosition(moved);
+  await click("首页");
+  await home.waitFor();
+  await checkPosition(moved);
   await p.reload();
   await home.waitFor();
-  assert.ok(Math.abs((await home.boundingBox()).x - moved.x) < 2);
+  await checkPosition(moved);
+  await drag(home, 1230, -690);
+  const edge = await actor.boundingBox();
+  assert.ok(Math.abs(edge.x + edge.width - 1440) < 1 && Math.abs(edge.y) < 1);
+  await p.setViewportSize({ width: 1024, height: 680 });
+  const small = await actor.boundingBox();
+  assert.ok(
+    Math.abs(small.x + small.width - 1024) < 1 && Math.abs(small.y) < 1,
+  );
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await checkPosition(edge);
+  await drag(home, -320, 300);
   await click("练歌伴侣");
-  await click("恢复首页位置");
+  await click("恢复默认位置");
   await p.keyboard.press("Escape");
-  assert.ok(Math.abs((await home.boundingBox()).x - initial.x) < 2);
+  await checkPosition(initial);
   await click("关闭练歌伴侣");
   requests.length = 0;
   await p.reload();
@@ -73,31 +156,82 @@ try {
   assert.equal(requests.length, 0);
   await btn("显示内置 Miku").click();
   await home.waitFor();
+  await trackRenderer();
   assert.equal(requests.filter((r) => r.endsWith(".moc3")).length, 1);
-  await click("开始练习");
+  await click(/^(开始|继续)练习$/);
   await stage.waitFor();
-  const original = await stage.boundingBox();
-  const changed = await drag(stage, -320, -75);
+  await checkPosition(initial);
+  const original = await actor.boundingBox();
+  await click("录音对照");
+  await p.locator(".recordStudio").waitFor();
+  await checkHidden();
+  await p.keyboard.press("Escape");
+  await stage.waitFor();
+  await checkPosition(original);
+  const changed = await drag(stage, -490, -300);
   assert.ok(
-    Math.abs(changed.x - original.x + 320) < 2 &&
-      Math.abs(changed.y - original.y + 75) < 2,
+    Math.abs(changed.x - original.x + 490) < 2 &&
+      Math.abs(changed.y - original.y + 300) < 2,
   );
   assert.ok(await btn("播放").isVisible());
-  await shot(".screen", "miku-stage");
+  await shot(".stagePartner", "miku-stage");
   await stage.click();
   await btn("暂停").waitFor();
   await click("暂停");
   await click("学习模式");
   await stage.waitFor({ state: "detached" });
+  await home.waitFor();
+  await checkPosition(changed);
+  await click("编辑模式");
+  await checkHidden();
   await click("练歌模式");
   await stage.waitFor();
-  assert.ok(Math.abs((await stage.boundingBox()).x - changed.x) < 2);
+  await checkPosition(changed);
+  await click("首页");
+  await home.waitFor();
+  await checkPosition(changed);
+  await click(/^(开始|继续)练习$/);
+  await stage.waitFor();
+  await checkPosition(changed);
   await click("播放器设置");
+  await click("隐藏");
+  await stage.waitFor({ state: "detached" });
+  await checkHidden();
+  await click("显示");
+  await stage.waitFor();
+  await checkPosition(changed);
   await click("复位");
-  assert.ok(Math.abs((await stage.boundingBox()).x - original.x) < 2);
+  await checkPosition(original);
+  await p.keyboard.press("Escape");
+  await click("首页");
+  await home.waitFor();
+  await checkPosition(initial);
+  assert.equal(requests.filter((r) => r.endsWith(".moc3")).length, 1);
+  await p.evaluate(() =>
+    localStorage.setItem(
+      "uta-note:miku-display",
+      JSON.stringify({
+        homePosition: { x: 0.62, y: 0.2 },
+        stagePosition: { x: 0.1, y: 0.3 },
+        marked: false,
+      }),
+    ),
+  );
+  await p.reload();
+  await home.waitFor();
+  await checkPosition({
+    ...initial,
+    x: (1440 - initial.width) * 0.62,
+    y: (900 - initial.height) * 0.2,
+  });
+  await click("练歌伴侣");
+  await click("恢复默认位置");
+  await p.reload();
+  await home.waitFor();
+  await checkPosition(initial);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS narrow, builtin, click/drag, persisted position, reset, hide/show and playback",
+    "PASS persistent WebGL canvas, hidden rendering pause, shared viewport drag, resize, reload, legacy migration, reset, hide/show, mobile and playback",
   );
 } finally {
   await b.close();

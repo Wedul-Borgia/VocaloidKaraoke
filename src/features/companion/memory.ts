@@ -1,3 +1,4 @@
+import { clampPosition } from "./position";
 import type { LocalModel } from "./local";
 
 export type Position = { x: number; y: number };
@@ -7,10 +8,10 @@ export const defaults = {
   mini: false,
   hints: true,
   feedback: true,
-  homePosition: null as Position | null,
-  stagePosition: null as Position | null,
+  position: null as Position | null,
+  dock: null as "left" | "right" | null,
   hidden: false,
-  stage: "right" as "left" | "right" | "off",
+  stageHidden: false,
 };
 export type Preferences = typeof defaults;
 export type Saved = { model: LocalModel; preferences: Preferences; id: string };
@@ -52,12 +53,34 @@ function readDisplay() {
   }
 }
 const builtinKey = "uta-note:miku-display";
+// Older releases stored offsets relative to the home banner and video.
+function restorePreferences(
+  saved:
+    | (Partial<Preferences> & {
+        stage?: "left" | "right" | "off";
+        homePosition?: Position;
+        stagePosition?: Position;
+      })
+    | null,
+): Preferences {
+  const { homePosition, stagePosition, stage, ...prefs } = saved ?? {};
+  const pos = prefs.position ?? homePosition ?? stagePosition;
+  return {
+    ...defaults,
+    ...prefs,
+    dock: prefs.dock ?? (stage === "left" ? "left" : null),
+    stageHidden: prefs.stageHidden ?? stage === "off",
+    position:
+      pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)
+        ? clampPosition(pos)
+        : null,
+  };
+}
 export function builtinPreferences(): Preferences {
   try {
-    return {
-      ...defaults,
-      ...JSON.parse(localStorage.getItem(builtinKey) ?? "null"),
-    };
+    return restorePreferences(
+      JSON.parse(localStorage.getItem(builtinKey) ?? "null"),
+    );
   } catch {
     return defaults;
   }
@@ -88,10 +111,9 @@ export function recall() {
         finish({
           id,
           model: files.result,
-          preferences: {
-            ...defaults,
-            ...(display?.id === id ? display.preferences : preferences),
-          },
+          preferences: restorePreferences(
+            display?.id === id ? display.preferences : preferences,
+          ),
         });
       };
     };

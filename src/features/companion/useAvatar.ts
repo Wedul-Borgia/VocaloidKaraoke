@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import type { LocalModel } from "./local";
 import type { VocalFrame } from "./performance";
 
@@ -11,6 +11,10 @@ export function useAvatar(
   onError: (error: unknown) => void,
   frame?: (now: number) => VocalFrame,
 ) {
+  const performanceFrame = useRef(frame);
+  useLayoutEffect(() => {
+    performanceFrame.current = frame;
+  }, [frame]);
   const error = useRef(onError);
   error.current = onError;
   useEffect(() => {
@@ -25,9 +29,16 @@ export function useAvatar(
     };
     import("./render")
       .then(({ render }) =>
-        render(node, { model, limit }, controller.signal, onReady, fail, frame),
+        render(
+          node,
+          { model, limit },
+          controller.signal,
+          onReady,
+          fail,
+          (now) => performanceFrame.current?.(now),
+        ),
       )
       .catch(fail);
     return () => controller.abort();
-  }, [canvas, model, limit, onReady, frame]);
+  }, [canvas, model, limit, onReady]);
 }

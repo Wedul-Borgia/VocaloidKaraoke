@@ -1,0 +1,24 @@
+:root {
+  --partner-height: min(32dvh, 310px, 24vw);
+}
+
+/* Shared viewport geometry. Only the model's interactive area catches input. */
+.floatingPartner {
+  position: fixed;
+  z-index: 20;
+  height: var(--partner-height);
+  aspect-ratio: 0.64;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.floatingPartner[hidden] {
+  display: none;
+}
+.floatingPartner canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 8px #03091759);
+}

@@ -1,0 +1,453 @@
+dialog.appModal.recordArchive {
+  width: min(1020px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  font-size: 14px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  scrollbar-gutter: stable;
+}
+.recordArchive :is(small, .archiveFoot) {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.recordArchive button:not(.modalHeading button) {
+  min-height: 36px;
+  font-size: 13px;
+  padding: 7px 11px;
+  gap: 5px;
+}
+.recordArchive button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.recordArchive input:not([type="checkbox"], [type="range"]),
+.recordArchive select,
+.recordArchive textarea {
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  min-height: 38px;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.recordArchive input[type="checkbox"] {
+  accent-color: var(--mint);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.recordArchive .archiveTop,
+.archiveFilters,
+.archiveTools,
+.archiveCaption,
+.archiveHeading,
+.archiveFlags,
+.archiveBatch,
+.archiveCaption strong,
+.archivePlayer label,
+.archiveGrowth label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.archiveTop,
+.archiveCaption,
+.archiveHeading {
+  justify-content: space-between;
+}
+.archiveTop > span {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+.archiveTop strong,
+.archiveCaption strong svg,
+.archiveEmpty svg {
+  color: var(--mint);
+}
+.archiveFilters {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.archiveFilters label {
+  position: relative;
+  flex: 1 1 185px;
+  min-width: 0;
+}
+.archiveFilters label svg {
+  width: 16px;
+  height: 16px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 10px;
+  color: var(--muted);
+}
+.recordArchive .archiveFilters label input[type="search"] {
+  width: 100%;
+  padding-left: 34px;
+}
+.archiveFilters select {
+  flex: 0 1 155px;
+}
+.archiveFilters input[type="date"] {
+  width: 154px;
+  color-scheme: dark;
+}
+.archiveFilters select:last-of-type {
+  flex-basis: 117px;
+}
+.archiveBatch,
+.archiveTools {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.archiveBatch {
+  margin: 12px 0;
+  background: #132739;
+  padding: 10px;
+  border-radius: 12px;
+}
+.archiveBatch small {
+  margin-right: auto;
+}
+.archiveBatch .archiveDanger {
+  color: #ff9db0;
+}
+.archiveGrid {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.83fr) minmax(0, 1.45fr);
+  gap: 18px;
+  align-items: start;
+}
+.archiveCollection,
+.archiveDetails {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  min-width: 0;
+  background: #0c1928;
+}
+.archiveCollection {
+  position: sticky;
+  top: 82px;
+  overflow: hidden;
+}
+.archiveCollection > .archiveCaption {
+  background: #14263a;
+  padding: 11px 14px;
+}
+.archiveList {
+  max-height: clamp(250px, 54dvh, 650px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px;
+}
+.archiveList > div {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  gap: 4px;
+  border: 1px solid transparent;
+}
+.archiveList > div + div {
+  margin-top: 3px;
+}
+.archiveList > div[data-current="true"] {
+  background: #11363e;
+  border-color: #21716d;
+}
+.archiveList > div > input {
+  margin-left: 8px;
+}
+.recordArchive .archiveList > div > button {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 11px 10px;
+  gap: 3px;
+  box-shadow: none;
+}
+.recordArchive .archiveList > div > button:hover {
+  background: #79afd410;
+}
+.archiveList button :is(span, small, strong) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.archiveList button span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+.archiveList button span:nth-child(2) {
+  color: #b4c7dd;
+}
+.archiveList button span svg:first-of-type,
+.archiveFlags button:first-child[aria-pressed="true"] {
+  color: #ff91ab;
+  fill: currentColor;
+}
+.archiveList button span svg:last-child[aria-label="个人最佳"],
+.archiveFlags button:last-child[aria-pressed="true"] {
+  color: #ffcb77;
+  fill: none;
+}
+.archiveFlags button:first-child[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.archiveList > div[data-current="true"] strong,
+.archiveSegment {
+  color: var(--mint);
+}
+.archiveSegment {
+  margin-bottom: 10px;
+}
+.archiveDetails {
+  padding: 16px;
+  gap: 10px;
+  scroll-margin-top: 86px;
+}
+.archiveHeading {
+  align-items: flex-start;
+}
+.archiveHeading > div:first-child {
+  min-width: 0;
+}
+.archiveHeading h3 {
+  font-size: 21px;
+  line-height: 1.45;
+  margin: 4px 0 0;
+}
+.archiveHeading p,
+.archiveDetails p {
+  margin: 0;
+}
+.archiveNote {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  color: #c5d4e4;
+  background: #132538;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+.archiveFlags {
+  gap: 5px;
+  flex-shrink: 0;
+}
+.archiveCaption svg {
+  width: 17px;
+  height: 17px;
+}
+.archivePlayer,
+.archiveGrowth,
+.archiveChart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.archivePlayer,
+.archiveGrowth {
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+  margin-top: 3px;
+}
+.archivePlayer label,
+.archiveGrowth label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.archivePlayer select,
+.archiveGrowth select {
+  flex: 1;
+  width: 0;
+}
+.archivePlayer .takeTrack {
+  grid-template-columns: 78px minmax(0, 1fr);
+  padding: 7px 12px 7px 7px;
+  gap: 12px;
+}
+.archivePlayer .takeWave {
+  height: 46px;
+}
+.archiveGrowth input[type="file"] {
+  width: 100%;
+}
+.archiveGrowth input::file-selector-button {
+  background: #20384b;
+  border: 0;
+  color: #cbdced;
+  padding: 5px 9px;
+  border-radius: 7px;
+  margin-right: 10px;
+}
+.archiveGrowth .archiveAnalyze {
+  justify-content: center;
+  color: var(--mint);
+  border-color: #23665f;
+  background: #10343b;
+}
+.archiveChart {
+  padding: 12px;
+  background: #13273b;
+  border-radius: 12px;
+  gap: 7px;
+}
+.archiveChart > strong {
+  font-size: 16px;
+}
+.archiveChart > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 68px;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+}
+.archiveChart span:last-child {
+  text-align: right;
+}
+.archiveChart i,
+.archiveChart b {
+  display: block;
+  border-radius: 8px;
+  height: 7px;
+  background: #203c52;
+}
+.archiveChart b {
+  background: var(--mint);
+  min-width: 2px;
+}
+.archiveEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 46px 12px;
+  text-align: center;
+}
+.archiveEmpty > svg {
+  width: 30px;
+  height: 30px;
+}
+.archiveEmpty p,
+.archiveFoot {
+  margin: 6px 0;
+  color: var(--muted);
+}
+.archiveFoot {
+  margin: 14px 0 0;
+}
+.archiveEdit form label {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.archiveEdit textarea {
+  resize: vertical;
+}
+@media (max-width: 740px) {
+  .archiveGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .archiveCollection {
+    position: static;
+  }
+  .archiveList {
+    max-height: 218px;
+  }
+  .archiveFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .archiveFilters label {
+    grid-column: 1/-1;
+  }
+  .archiveFilters input[type="date"],
+  .archiveFilters select {
+    width: 100%;
+  }
+  .archiveDetails {
+    padding: 12px;
+  }
+  .archiveHeading {
+    flex-wrap: wrap;
+  }
+  .archiveHeading h3 {
+    font-size: 18px;
+  }
+  .archiveTools,
+  .archiveFlags {
+    gap: 5px;
+  }
+  .recordArchive button:not(.modalHeading button) {
+    min-height: 40px;
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+  .archiveChart > div {
+    grid-template-columns: 85px minmax(0, 1fr) 56px;
+    gap: 4px;
+  }
+  .archivePlayer .takeTrack {
+    grid-template-columns: 65px minmax(0, 1fr);
+    gap: 7px;
+  }
+  .archiveCaption small {
+    font-size: 11px;
+  }
+  .archiveCaption {
+    flex-wrap: wrap;
+  }
+  .archiveList > div > button small {
+    font-size: 11px;
+  }
+  .recordArchive .archiveList > div > button {
+    padding: 8px;
+  }
+}
+
+.recordArchive .archiveTools select {
+  max-width: 140px;
+  min-height: 36px;
+}
+.archiveSegment {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.archiveChart {
+  scroll-margin-block: 90px 16px;
+}
+.archiveDetails button,
+.archiveTop button {
+  white-space: nowrap;
+}
+@media (min-width: 741px) {
+  .archiveDetails {
+    gap: 8px;
+  }
+  .archiveDetails .archiveTools button {
+    padding: 6px 9px;
+  }
+  .archiveHeading > div:first-child {
+    flex: 1;
+  }
+}
+@media (max-width: 850px) {
+  .archiveHeading {
+    flex-wrap: wrap;
+  }
+}

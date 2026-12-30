@@ -52,7 +52,7 @@ export async function render(
   signal: AbortSignal,
   onReady: (bytes: number) => void,
   onError: (error: unknown) => void,
-  performanceFrame?: (now: number) => VocalFrame,
+  performanceFrame: (now: number) => VocalFrame | undefined,
 ) {
   let renderer: Renderer | undefined;
   let avatar: Live2DModel<Cubism4InternalModel> | undefined;
@@ -144,7 +144,7 @@ export async function render(
   actor.emit("modelLoaded", inner);
   if (physics) inner.physics = runtime.createPhysics(inner.coreModel, physics);
   const view = renderer;
-  const portrait =
+  const miku =
     model.name.toLowerCase() === "miku" && expressions.比心 && expressions.水印;
   function resize() {
     const w = canvas.clientWidth,
@@ -152,9 +152,9 @@ export async function render(
     if (!w || !h) return;
     view.resize(w, h);
     actor.anchor.set(0.5, 0);
-    if (portrait) {
+    if (miku) {
       // This model has a transparent gutter on the left and a full-length canvas.
-      const height = Math.min(2.45 * h, 1.95 * w);
+      const height = Math.min(h * 0.95, 1.95 * w);
       actor.scale.set(height / inner.height);
       actor.position.set(w / 2 - height * 0.116, 0);
     } else {
@@ -263,8 +263,11 @@ export async function render(
   inner.on("beforeModelUpdate", () => {
     if (canvas.dataset.watermark === "false") applyExpression("水印");
     if (canvas.dataset.mini === "true") applyExpression("Q版");
-    if (performanceFrame) {
-      perform(performanceFrame(performance.now()));
+    const vocal = performanceFrame(performance.now());
+    if (vocal) perform(vocal);
+    else if (canvas.dataset.phase) {
+      delete canvas.dataset.phase;
+      mic = leek = tilt = pitch = 0;
     }
     const age = performance.now() - reaction;
     if (action && age < 2400) {
@@ -289,12 +292,13 @@ export async function render(
       weights.set(key, weight);
       applyExpression(key, weight);
     }
-    // Keep the hair accessories within the banner during the forward lean.
-    if (portrait)
+    // Keep the hair accessories within the canvas during the forward lean.
+    if (miku)
       actor.y =
         view.screen.height *
-        (canvas.dataset.mini === "true" ? 0.02 : 0.1) *
-        (weights.get("前倾") ?? 0);
+        (0.01 +
+          (canvas.dataset.mini === "true" ? 0.01 : 0.04) *
+            (weights.get("前倾") ?? 0));
   });
   sync();
 }

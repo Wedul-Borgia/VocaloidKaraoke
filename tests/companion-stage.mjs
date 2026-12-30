@@ -106,12 +106,19 @@ try {
   );
   await phase("sing");
   await click("暂停");
+  const originalCanvas = await canvas.elementHandle();
   await click("全屏播放");
   await canvas.waitFor({ state: "detached" });
+  await page.locator(".floatingPartner").waitFor({ state: "hidden" });
+  assert.ok(await originalCanvas.evaluate((el) => el.isConnected));
   await click("退出全屏");
   await phase("idle");
+  assert.ok(
+    await canvas.evaluate((el, original) => el === original, originalCanvas),
+  );
   await click("学习模式");
   await canvas.waitFor({ state: "detached" });
+  await page.locator(".companionStage canvas[data-ready=true]").waitFor();
   await click("练歌模式");
   await phase("idle");
   await page.setViewportSize({ width: 390, height: 844 });

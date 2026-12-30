@@ -3,10 +3,16 @@ import type { Song, LineRef, Line, VersionRef, Entry } from "../domain/types";
 import type { Enter } from "./SongList";
 import { PageHeading } from "../client/AppLayout";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { TrainingRound } from "../domain/training";
 import { TrainingSetup } from "../features/practice/Training";
-import { BookOpen, NotebookPen, Play, ListChecks } from "lucide-react";
+import {
+  AudioLines,
+  BookOpen,
+  NotebookPen,
+  Play,
+  ListChecks,
+} from "lucide-react";
 import { clock, journalEntries, isRating } from "../domain/model";
 import {
   Excerpt,
@@ -15,6 +21,9 @@ import {
   type ReviewView,
 } from "./ReviewWorkspace";
 
+const RecordingArchive = lazy(
+  () => import("../features/recording/RecordingArchive"),
+);
 const tabs = ["全部记录", "待复习", "我的翻唱"];
 type RecordRow = VersionRef & {
   key: string;
@@ -52,6 +61,7 @@ export function JournalScreen({
   startTraining: (round: TrainingRound) => void;
   enter: Enter;
 }) {
+  const [archive, setArchive] = useState(false);
   const [setup, setSetup] = useState(false);
   const review = view.tab === "待复习",
     covers = view.tab === "我的翻唱";
@@ -118,9 +128,18 @@ export function JournalScreen({
               难句专项
             </button>
           )}
+          <button onClick={() => setArchive(true)}>
+            <AudioLines />
+            录音档案
+          </button>
           {actions}
         </div>
       </PageHeading>
+      {archive && (
+        <Suspense fallback={<div role="status">正在打开录音档案…</div>}>
+          <RecordingArchive songs={songs} close={() => setArchive(false)} />
+        </Suspense>
+      )}
       {setup && (
         <TrainingSetup
           rows={pending.filter(({ s, v, l }) =>

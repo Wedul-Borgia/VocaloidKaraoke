@@ -1,3 +1,4 @@
+import "./floating.css";
 import {
   useRef,
   useState,
@@ -5,7 +6,7 @@ import {
   type MouseEvent,
 } from "react";
 import type { Position } from "./memory";
-import { clampPosition, type Bounds } from "./position";
+import { clampPosition, defaultPosition } from "./position";
 
 type Gesture = {
   id: number;
@@ -17,15 +18,14 @@ type Gesture = {
   moved?: Position;
 };
 export function useCompanionDrag(
-  selector: string,
-  bounds: Bounds,
+  dock: "left" | "right" | null,
   stored: Position | null,
   commit: (position: Position) => void,
 ) {
   const drag = useRef<Gesture | null>(null);
   const suppress = useRef(false);
   const [live, setLive] = useState<Position | null>(null);
-  const position = live ?? (stored && clampPosition(stored, bounds));
+  const position = live ?? stored ?? defaultPosition(dock);
   function cancel() {
     drag.current = null;
     setLive(null);
@@ -33,21 +33,18 @@ export function useCompanionDrag(
   const handlers = {
     onPointerDown(e: ReactPointerEvent<HTMLElement>) {
       if (!e.isPrimary || e.button !== 0 || drag.current) return;
-      const container = e.currentTarget.closest(selector);
-      if (!container) return;
-      const box = container.getBoundingClientRect();
       const actor = e.currentTarget.parentElement!.getBoundingClientRect();
       suppress.current = false;
       drag.current = {
         id: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
-        width: box.width,
-        height: box.height,
-        origin: {
-          x: (actor.left - box.left) / box.width,
-          y: (actor.top - box.top) / box.height,
-        },
+        width: Math.max(1, document.documentElement.clientWidth - actor.width),
+        height: Math.max(
+          1,
+          document.documentElement.clientHeight - actor.height,
+        ),
+        origin: { x: actor.left, y: actor.top },
       };
       e.currentTarget.setPointerCapture(e.pointerId);
     },
@@ -58,10 +55,10 @@ export function useCompanionDrag(
         y = e.clientY - g.startY;
       if (!g.moved && Math.hypot(x, y) < 6) return;
       suppress.current = true;
-      g.moved = clampPosition(
-        { x: g.origin.x + x / g.width, y: g.origin.y + y / g.height },
-        bounds,
-      );
+      g.moved = clampPosition({
+        x: (g.origin.x + x) / g.width,
+        y: (g.origin.y + y) / g.height,
+      });
       setLive(g.moved);
     },
     onPointerUp(e: ReactPointerEvent<HTMLElement>) {
@@ -84,13 +81,10 @@ export function useCompanionDrag(
     handlers,
     dragging: !!live,
     position,
-    style: position
-      ? {
-          left: position.x * 100 + "%",
-          top: position.y * 100 + "%",
-          right: "auto",
-          bottom: "auto",
-        }
-      : undefined,
+    style: {
+      left: position.x * 100 + "%",
+      top: position.y * 100 + "%",
+      transform: `translate(${-position.x * 100}%, ${-position.y * 100}%)`,
+    },
   };
 }

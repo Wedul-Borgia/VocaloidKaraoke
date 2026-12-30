@@ -46,7 +46,7 @@ export function ChatEntry({
     wide &&
     !!model &&
     !prefs.hidden &&
-    (place !== "practice" || prefs.stage !== "off");
+    (place !== "practice" || !prefs.stageHidden);
   useEffect(() => {
     if (!visible) setContext(undefined);
   }, [visible]);

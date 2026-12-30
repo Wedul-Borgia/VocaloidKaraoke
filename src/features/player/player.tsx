@@ -1,4 +1,5 @@
-import { FeedbackBubble, type Feedback } from "../companion/Feedback";
+import { HideCompanion } from "../companion/CompanionProvider";
+import type { Feedback } from "../companion/Feedback";
 import {
   StageCompanion,
   StagePlacement,
@@ -98,7 +99,7 @@ export type Control = {
   duration: () => number;
 };
 type Props = {
-  accompany?: boolean;
+  accompany?: "sing" | "hidden";
   feedback?: Feedback;
   trainingCaption?: React.ReactNode;
   settings: React.ReactNode;
@@ -261,7 +262,7 @@ export function Player({
   const [responding, setResponding] = useState<boolean | null>(null);
   const running = responding ?? playing;
   const ktv = useKtv(stage, running);
-  const partner = useStagePartner(!!accompany && !ktv.active);
+  const partner = useStagePartner(accompany === "sing" && !ktv.active);
   const feedbackEnabled =
     !!partner && partner.side !== "off" && partner.prefs.feedback !== false;
   useEffect(() => {
@@ -930,11 +931,12 @@ export function Player({
               )}
             </button>
           )}
-          {partner && partner.side !== "off" && available && (
+          {(ktv.active ||
+            accompany === "hidden" ||
+            partner?.side === "off") && <HideCompanion />}
+          {partner && partner.side !== "off" && (
             <StageCompanion
-              toggle={toggle}
-              key={partner.model.token + partner.prefs.limit}
-              partner={partner}
+              toggle={available ? toggle : undefined}
               feedback={feedbackEnabled ? feedback : undefined}
               line={line}
               lyrics={lyrics}
@@ -948,14 +950,6 @@ export function Player({
                     ? biliRate.current
                     : api.current?.getPlaybackRate?.()) || 1
               }
-              external={!demo}
-            />
-          )}
-          {feedback && feedbackEnabled && (
-            <FeedbackBubble
-              feedback={feedback}
-              name={partner.model.name}
-              side={partner.side}
             />
           )}
         </div>

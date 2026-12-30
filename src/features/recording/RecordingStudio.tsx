@@ -1,3 +1,5 @@
+import RecordingArchive from "./RecordingArchive";
+import { takeInfo } from "../../domain/archive";
 import { Calibration } from "./Calibration";
 import { MicCheck } from "./MicCheck";
 import { shiftLabel } from "../../domain/calibration";
@@ -6,6 +8,7 @@ import { LivePitch } from "./LivePitchChart";
 import { PitchPanel } from "./PitchPanel";
 import { useRef, useState, useEffect, useMemo } from "react";
 import {
+  FolderOpen,
   Mic2,
   SlidersHorizontal,
   AudioLines,
@@ -43,7 +46,7 @@ function stamp(t: Take) {
   return (
     new Date(t.created).toLocaleString("zh-CN", { hour12: false }) +
     " · " +
-    t.label +
+    (t.title || t.label) +
     " · " +
     clock(t.range.a)
   );
@@ -64,6 +67,7 @@ export default function RecordingStudio({
   const ask = useConfirm();
   const [takes, setTakes] = useState<Take[]>([]);
   const [take, setTake] = useState<Take>();
+  const [archive, setArchive] = useState(false);
   const [tool, setTool] = useState<"mic" | "calibration">();
   const shift = take?.shiftMs ?? 0;
   const audio = useComparison(controller, take);
@@ -196,15 +200,21 @@ export default function RecordingStudio({
     if (!(await discard())) return;
     const buffer = await audio.record(range, follow, live);
     if (!buffer) return;
-    setTake({
-      id: crypto.randomUUID(),
-      version: v.key,
-      created: Date.now(),
-      label: take?.label ?? scope,
-      range,
-      audio: voiceWav(buffer.getChannelData(0), buffer.sampleRate),
-      marks: [],
-    });
+    setTake(
+      takeInfo(
+        {
+          id: crypto.randomUUID(),
+          version: v.key,
+          created: Date.now(),
+          label: take?.label ?? scope,
+          range,
+          audio: voiceWav(buffer.getChannelData(0), buffer.sampleRate),
+          marks: [],
+        },
+        song,
+        v,
+      ),
+    );
     setDirty(true);
   }
   async function persist() {
@@ -525,6 +535,16 @@ export default function RecordingStudio({
             disabled={locked}
             onClick={() => {
               audio.pause();
+              setArchive(true);
+            }}
+          >
+            <FolderOpen />
+            录音档案
+          </button>
+          <button
+            disabled={locked}
+            onClick={() => {
+              audio.pause();
               setTool("mic");
             }}
           >
@@ -545,6 +565,38 @@ export default function RecordingStudio({
             </button>
           )}
         </div>
+      )}
+      {archive && (
+        <RecordingArchive
+          close={() => setArchive(false)}
+          scope={{
+            song,
+            v,
+            active: take?.id,
+            dirty,
+            sync: (rows) => {
+              setTakes(rows);
+              if (stored && take) {
+                const next = rows.find((t) => t.id === take.id);
+                if (next)
+                  setTake(
+                    dirty
+                      ? { ...next, marks: take.marks, shiftMs: take.shiftMs }
+                      : next,
+                  );
+                else if (!dirty) {
+                  audio.setVoice(undefined);
+                  setTake(undefined);
+                  seek(0);
+                }
+              }
+            },
+            load: (t) => {
+              setArchive(false);
+              void load(t);
+            },
+          }}
+        />
       )}
       {tool === "mic" && <MicCheck close={() => setTool(undefined)} />}
       {tool === "calibration" && take && audio.rawVoice && (
@@ -586,6 +638,7 @@ export default function RecordingStudio({
             );
           }}
           saveRetry={async (clip) => {
+            clip = takeInfo(clip, song, v);
             await saveTake(clip);
             setTakes((old) => [clip, ...old]);
           }}

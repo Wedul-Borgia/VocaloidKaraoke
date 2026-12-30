@@ -12,6 +12,11 @@ export type Take = {
   audio: Blob;
   marks: Mark[];
   shiftMs?: number;
+  title?: string;
+  note?: string;
+  favorite?: boolean;
+  best?: boolean;
+  origin?: { song: string; version: string; line: string };
 };
 export function recordRange(
   v: Version,

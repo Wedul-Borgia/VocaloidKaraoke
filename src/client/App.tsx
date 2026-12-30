@@ -9,6 +9,7 @@ import { backup } from "../browser/download";
 import { Modal } from "../components/Modal";
 import { planImport, parseBackup, mergeBackup } from "../domain/library.ts";
 import type { Collection } from "../domain/catalog";
+import { CompanionProvider } from "../features/companion/CompanionProvider";
 import { HomeScreen } from "../screens/HomeScreen";
 import { LibraryScreen } from "../screens/LibraryScreen";
 import { JournalScreen } from "../screens/JournalScreen";
@@ -278,7 +279,7 @@ export function App({
     }
   }
   return (
-    <>
+    <CompanionProvider>
       <AppHeader page={page} go={go} versions={versions} enter={enter} />
       <main className="wrap" key={page} data-screen={page}>
         {outdated && !failed && page !== 4 && (
@@ -602,6 +603,6 @@ export function App({
           </Modal>
         )
       )}
-    </>
+    </CompanionProvider>
   );
 }

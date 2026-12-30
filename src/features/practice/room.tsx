@@ -779,7 +779,13 @@ export function Room({
       >
         <section>
           <Player
-            accompany={study === 0 && !studio && !training}
+            accompany={
+              studio || study === 2
+                ? "hidden"
+                : study === 0 && !training
+                  ? "sing"
+                  : undefined
+            }
             feedback={feedback}
             trainingCaption={guide && <GuideText guide={guide} caption />}
             settings={

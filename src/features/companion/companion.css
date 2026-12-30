@@ -1,19 +1,5 @@
-.companionStage {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 38%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 50% 72%, #39eed51f, transparent 70%);
-}
-.companionStage canvas {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-}
 .companionStage canvas[title] {
+  pointer-events: auto;
   touch-action: none;
   user-select: none;
   cursor: grab;
@@ -21,25 +7,25 @@
 .companionStage[data-dragging="true"] canvas {
   cursor: grabbing;
 }
-.companionStage[data-moved-left="true"] ~ .companionHint {
+body:has(.companionStage[data-near-hint="true"]) .companionHint {
   right: 1.5%;
   top: 21%;
   border-radius: 16px 16px 16px 3px;
 }
-.companionStage[data-moved-left="true"] ~ .companionCredits {
+body:has(.companionStage[data-near-hint="true"]) .companionCredits {
   left: auto;
   right: 11%;
   bottom: 12px;
 }
-.hero:has(.companionStage) .heroInfo {
+.hero:has(.companionControls[data-active="true"]) .heroInfo {
   position: relative;
   z-index: 1;
   pointer-events: none;
 }
-.hero:has(.companionStage) .heroInfo > * {
+.hero:has(.companionControls[data-active="true"]) .heroInfo > * {
   pointer-events: auto;
 }
-.hero:has(.companionStage) {
+.hero:has(.companionControls[data-active="true"]) {
   overflow: clip;
 }
 .companionCredits,
@@ -63,10 +49,10 @@
   font-size: 14px;
   max-width: none;
 }
-.hero:has(.companionStage) .heroInfo {
+.hero:has(.companionControls[data-active="true"]) .heroInfo {
   width: 46%;
 }
-.hero:has(.companionStage)::before {
+.hero:has(.companionControls[data-active="true"])::before {
   background:
     linear-gradient(
       90deg,
@@ -84,7 +70,7 @@
   text-shadow: 0 1px 3px #000;
   color: #dae7f4;
 }
-.hero:has(.companionStage) .heroSource {
+.hero:has(.companionControls[data-active="true"]) .heroSource {
   background: #0b1929aa;
   padding: 4px 8px;
   border-radius: 8px;
@@ -150,11 +136,11 @@
 .companionSaved button:hover {
   color: white;
 }
-.companionStage canvas[data-ready="false"] {
+.floatingPartner canvas[data-ready="false"] {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .companionStage canvas[data-ready="true"],
+  .floatingPartner canvas[data-ready="true"],
   .companionHint {
     animation: companionIn 260ms ease-out both;
   }
@@ -430,18 +416,19 @@
 .partnerFeedback {
   position: absolute;
   top: 4%;
-  width: min(268px, 59%);
+  width: 268px;
+  pointer-events: auto;
   padding: 10px 13px;
-  max-height: 68%;
+  max-height: 96%;
   overflow: auto;
   scrollbar-width: thin;
 }
 .partnerFeedback[data-side="right"] {
-  right: 3%;
+  right: 100%;
   border-bottom-right-radius: 3px;
 }
 .partnerFeedback[data-side="left"] {
-  left: 3%;
+  left: 100%;
   border-bottom-left-radius: 3px;
 }
 .partnerFeedback .startHint {

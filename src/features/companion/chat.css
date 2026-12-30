@@ -246,7 +246,8 @@ dialog.companionChat::backdrop {
   }
   body:has(.companionStage[data-moved-left="true"])
     dialog.appModal.homeChat[open] {
-    margin-left: max(16px, calc(46vw - 472px));
+    margin-left: auto;
+    margin-right: clamp(16px, calc(45vw - 472px), 15vw);
   }
   dialog.homeChat::backdrop {
     backdrop-filter: none;
