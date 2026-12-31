@@ -1,3 +1,4 @@
+import { disk, diskTakes, rpc, writeItems } from "./disk";
 import { sameRange } from "../domain/archive";
 import type { Take } from "../domain/recording";
 // Recordings have their own retention and export rules. Library backups never
@@ -27,6 +28,7 @@ async function transaction<T>(
   }
 }
 export async function recordings(version?: string): Promise<Take[]> {
+  if (disk) return diskTakes(version);
   const all: Take[] = await transaction("readonly", (store) =>
     version === undefined
       ? store.getAll()
@@ -35,15 +37,20 @@ export async function recordings(version?: string): Promise<Take[]> {
   return all.sort((a, b) => b.created - a.created);
 }
 export const saveTake = (take: Take) =>
-  transaction("readwrite", (store) => store.put(take));
+  disk
+    ? writeItems("recordings", [[take.id, take]])
+    : transaction("readwrite", (store) => store.put(take));
 export const removeTake = (id: string) =>
-  transaction("readwrite", (store) => store.delete(id));
+  disk
+    ? rpc({ op: "patch", bucket: "recordings", ids: [id], patch: null })
+    : transaction("readwrite", (store) => store.delete(id));
 
 // Read and patch inside one transaction. Old takes need no database upgrade.
 type Change = Pick<Take, "title" | "note" | "favorite" | "best">;
 export async function changeTakes(ids: string[], patch: Change | null) {
   if (!ids.length) return;
   if (patch?.best && ids.length !== 1) throw Error("请选择一份最佳录音");
+  if (disk) return rpc<void>({ op: "patch", bucket: "recordings", ids, patch });
   await transaction("readwrite", (store) => {
     const requests = ids.map((id) => {
       if (!patch) return store.delete(id);
@@ -69,4 +76,35 @@ export async function changeTakes(ids: string[], patch: Change | null) {
     });
     return requests[0];
   });
+}
+
+// Never overwrite local audio or displace a previously selected best take.
+export async function restoreTakes(incoming: Take[]) {
+  if (!incoming.length) return 0;
+  if (disk)
+    return writeItems(
+      "recordings",
+      incoming.map((t) => [t.id, t]),
+      true,
+    );
+  let count = 0;
+  await transaction("readwrite", (store) => {
+    const req = store.getAll();
+    req.onsuccess = () => {
+      const group = (t: Take) =>
+        JSON.stringify([t.version, t.range.a, t.range.b]);
+      const ids = new Set(req.result.map((t) => t.id));
+      const best = new Set(req.result.filter((t) => t.best).map(group));
+      for (const take of incoming) {
+        if (ids.has(take.id)) continue;
+        const key = group(take);
+        store.add(take.best && best.has(key) ? { ...take, best: false } : take);
+        if (take.best) best.add(key);
+        ids.add(take.id);
+        count++;
+      }
+    };
+    return req;
+  });
+  return count;
 }

@@ -9,11 +9,14 @@ export function libraryIndex(songs: Song[], includeLines = true) {
     .sort((a, b) => b.l.date - a.l.date);
   const pending = lines.filter((x) => x.l.grade && x.l.grade !== "已唱顺");
   const recent = pending[0] || versions[0];
+  const lastVisit = new Map<Song, number>();
+  // Versions are already ordered by most recent practice.
+  for (const { s, v } of versions)
+    if (!lastVisit.has(s)) lastVisit.set(s, v.visited);
   const library = [...songs].sort(
     (a, b) =>
       Number(a.id === "demo") - Number(b.id === "demo") ||
-      Math.max(...b.versions.map((v) => v.visited)) -
-        Math.max(...a.versions.map((v) => v.visited)),
+      (lastVisit.get(b) ?? -Infinity) - (lastVisit.get(a) ?? -Infinity),
   );
   return { versions, lines, pending, recent, library };
 }
@@ -22,19 +25,27 @@ export function planImport(
   versions: VersionRef[],
   incoming: Song[],
 ) {
-  const duplicateVideos = incoming.filter((song) =>
-    song.versions.some((v) =>
-      versions.some(
-        (existing) => existing.v.key === v.key && existing.s.id !== song.id,
-      ),
-    ),
-  );
-  const conflicts = incoming.filter(
-    (x) => !duplicateVideos.includes(x) && songs.some((s) => s.id === x.id),
-  );
-  const additions = incoming.filter(
-    (s) => !conflicts.includes(s) && !duplicateVideos.includes(s),
-  );
+  const duplicateVideos: Song[] = [],
+    conflicts: Song[] = [],
+    additions: Song[] = [];
+  if (incoming.length) {
+    const ids = new Set(songs.map((song) => song.id));
+    const owners = new Map<string, string | null>();
+    for (const { s, v } of versions) {
+      const owner = owners.get(v.key);
+      owners.set(v.key, owner === undefined || owner === s.id ? s.id : null);
+    }
+    for (const song of incoming) {
+      if (
+        song.versions.some(
+          (v) => owners.has(v.key) && owners.get(v.key) !== song.id,
+        )
+      )
+        duplicateVideos.push(song);
+      else if (ids.has(song.id)) conflicts.push(song);
+      else additions.push(song);
+    }
+  }
   return { duplicateVideos, conflicts, additions };
 }
 
@@ -44,7 +55,11 @@ export function parseBackup(text: string, versions: VersionRef[]) {
   const existing = new Map(versions.map(({ v }) => [v.key, v.lyricLeadMs]));
   for (const song of imported)
     for (const v of song.versions) {
-      if (v.key !== "demo" && !v.key.startsWith("yt:"))
+      if (
+        v.key !== "demo" &&
+        !v.key.startsWith("local:") &&
+        !v.key.startsWith("yt:")
+      )
         v.lyricLeadMs ??= existing.get(v.key) ?? 0;
     }
   return imported;

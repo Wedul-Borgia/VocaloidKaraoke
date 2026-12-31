@@ -13,7 +13,8 @@ import { useConfirm } from "@/components/ui/confirm";
 import { LoadingSkeleton } from "@/components/ui/skeleton";
 import { SegmentedControl } from "../../components/Controls";
 import { Modal } from "../../components/Modal";
-import { bounds } from "../../domain/practice.ts";
+import { bounds,lyricAtTime } from "../../domain/practice.ts";
+import {allowsInterfaceMotion} from "../../browser/motion";
 import "./practice.css";
 import { GuideText, useTrainingGuide } from "./TrainingGuide";
 import { TrainingSetup, TrainingPanel } from "./Training";
@@ -212,13 +213,13 @@ export function Room({
       reportCalibration(e instanceof Error ? e.message : "无法应用校准。");
     }
   }
-  const current = v.lines.findLast(
-    (l) => l.a <= lyricTime && (!l.b || l.b > lyricTime),
-  );
+  const atTime=useMemo(()=>lyricAtTime(v.lines),[v.lines]);
+  const current = atTime(lyricTime);
+  const selectedLine=useMemo(()=>v.lines.find(l=>l.id===selected),[v.lines,selected]);
   const focus =
     training && !study
       ? trainingLine
-      : v.lines.find((l) => l.id === selected) || current;
+      : selectedLine || current;
   const lyrics = useMemo(() => v.lines.filter((l) => l.jp.trim()), [v.lines]);
   const difficult = useMemo(
     () => lyrics.filter((l) => l.grade === grades[0]),
@@ -226,7 +227,7 @@ export function Room({
   );
   const rated = useMemo(() => lyrics.filter((l) => l.grade).length, [lyrics]);
   const duration = controller.current?.duration() || 0;
-  const segment = focus && bounds(v.lines, focus, offset, duration);
+  const segment = useMemo(()=>focus && bounds(v.lines, focus, offset, duration),[v.lines,focus,offset,duration]);
   const guide = useTrainingGuide(
     !study && !complete ? training : undefined,
     trainingLine,
@@ -245,9 +246,9 @@ export function Room({
   }, [lyrics, drill]);
   const drilling = drill.length > 0;
   const shownLines = drilling ? queue : v.lines;
-  const step = queue.findIndex((l) => l.id === selected);
+  const step = useMemo(()=>queue.findIndex((l) => l.id === selected),[queue,selected]);
   const choices = drilling ? queue : lyrics;
-  const cursor = drilling ? step : choices.findIndex((l) => l.id === focus?.id);
+  const cursor = useMemo(()=>drilling ? step : choices.findIndex((l) => l.id === focus?.id),[drilling,step,choices,focus]);
   const previous =
     cursor < 0 ? choices.findLast((l) => l.a < lyricTime) : choices[cursor - 1];
   const next =
@@ -372,6 +373,7 @@ export function Room({
     if (drilling && (step < 0 || !segment)) repeat(false);
   }, [drilling, step, !!segment]);
   const list = useRef<HTMLDivElement>(null);
+  const followFrame=useRef(0);
   useEffect(() => {
     if (!training) position(v.key, start, true);
   }, []);
@@ -391,7 +393,7 @@ export function Room({
       (!focus ||
         lyricTime >= focus.a ||
         lyricTime < focus.a - 2000 ||
-        (v.key !== "demo" && !v.key.startsWith("yt:")))
+        (v.key !== "demo" && !v.key.startsWith("local:") && !v.key.startsWith("yt:")))
     )
       pick(current.id);
   }, [current?.id, loop, drilling, lyricTime, study, at, readingLock]);
@@ -399,19 +401,39 @@ export function Room({
     const parent = list.current,
       el = parent?.querySelector<HTMLElement>(".active");
     if (!parent || !el || !follow) return;
-    const center = () => {
+    const center = (animate=false) => {
+      cancelAnimationFrame(followFrame.current);
       const row = el.getBoundingClientRect(),
         box = parent.getBoundingClientRect();
       const delta = row.top - box.top - (parent.clientHeight - row.height) / 2;
-      if (Math.abs(delta) > 1) parent.scrollTop += delta;
+      const from=parent.scrollTop;
+      const to=Math.max(0,Math.min(parent.scrollHeight-parent.clientHeight,from+delta));
+      if(Math.abs(to-from)<=1)return;
+      if(!animate||Math.abs(delta)>parent.clientHeight*.75||!allowsInterfaceMotion()){
+        parent.scrollTop=to;
+        return;
+      }
+      const start=performance.now();
+      const frame=(now:number)=>{
+        const t=Math.min(1,Math.max(0,(now-start)/170));
+        parent.scrollTop=from+(to-from)*(1-(1-t)**3);
+        if(t<1)followFrame.current=requestAnimationFrame(frame);
+      };
+      followFrame.current=requestAnimationFrame(frame);
     };
-    center();
-    const observer = new ResizeObserver(center);
+    center(true);
+    let height=parent.clientHeight,rowHeight=el.offsetHeight;
+    const observer = new ResizeObserver(()=>{
+      if(height===parent.clientHeight&&rowHeight===el.offsetHeight)return;
+      height=parent.clientHeight;rowHeight=el.offsetHeight;
+      center();
+    });
     observer.observe(parent);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {observer.disconnect();cancelAnimationFrame(followFrame.current);};
   }, [focus?.id, study, drilling, follow, kana, zh]);
   function browseList() {
+    cancelAnimationFrame(followFrame.current);
     if (list.current && list.current.scrollHeight > list.current.clientHeight)
       setFollow(false);
   }
@@ -1201,7 +1223,7 @@ export function Room({
                 {lyrics.length > 0 && (
                   <div className="followBar">
                     <small>
-                      {drilling ? "本轮困难句" : loop ? "单句循环" : "当前歌词"}
+                      {drilling ? "本轮困难句" : loop ? "单句循环" : follow?"当前歌词":"手动浏览"}
                       　{cursor < 0 ? "—" : cursor + 1} / {choices.length}
                     </small>
                     <ChatEntry place="practice" lyric={focus?.jp} />

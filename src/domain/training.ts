@@ -8,6 +8,8 @@ export const trainingStyles = {
   fade: "渐隐歌词",
   mask: "关键词遮挡",
   blind: "完全脱稿",
+  dictation: "歌词听写",
+  fill: "歌词填空",
 };
 export type TrainingStyle = keyof typeof trainingStyles;
 const hints = [
@@ -22,13 +24,13 @@ export function trainingHint(style: TrainingStyle, pass: number) {
   const level =
     style === "fade"
       ? Math.max(0, Math.min(4, pass - 1))
-      : style === "mask"
+      : style === "mask" || style === "fill"
         ? 3
-        : style === "blind"
+        : style === "blind" || style === "dictation"
           ? 4
           : 0;
   return {
-    label: hints[level],
+    label: style === "dictation" ? "听写整句" : style === "fill" ? "填写空缺" : hints[level],
     kana: level <= 1,
     zh: level === 0,
     masked: level === 3,
@@ -68,6 +70,7 @@ export type TrainingRound = {
   daily?: boolean;
   style: TrainingStyle;
   items: TrainingTarget[];
+  checks?: (boolean | null)[];
   answers: string[]; // Empty string records a skip, never a rating reset.
   lead: number;
   passes: number;

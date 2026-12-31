@@ -1,3 +1,5 @@
+import { localFile } from "../../browser/store";
+import { mediaPattern, videoFile } from "../../domain/media";
 import { HideCompanion } from "../companion/CompanionProvider";
 import type { Feedback } from "../companion/Feedback";
 import {
@@ -6,11 +8,12 @@ import {
   useStagePartner,
 } from "../companion/StageCompanion";
 import { Hint } from "@/components/ui/tooltip";
-import type { Segment } from "../../domain/practice.ts";
+import {lyricAtTime,type Segment} from "../../domain/practice.ts";
 import { usePracticeTime } from "./usePracticeTime";
 import { PlayerCaptions } from "./PlayerCaptions";
 import { useKtv, KtvHeader, KtvLyrics } from "./Ktv.tsx";
 import {
+  type CSSProperties,
   useId,
   useLayoutEffect,
   useEffect,
@@ -155,9 +158,12 @@ export function Player({
   kana,
   zh,
 }: Props) {
-  const demo = v.key === "demo",
-    bili = !demo && !v.key.startsWith("yt:");
-  const [loaded, setLoad] = useState(demo),
+  const local = v.key.startsWith("local:");
+  const video = v.key.startsWith("local:video:");
+  const [reloadMedia, reload] = useState(0);
+  const nativeMedia = local || v.key === "demo",
+    bili = !nativeMedia && !v.key.startsWith("yt:");
+  const [loaded, setLoad] = useState(nativeMedia),
     [ready, setReady] = useState(false),
     [msg, message] = useState("");
   const [pos, setPos] = useState(start),
@@ -262,7 +268,8 @@ export function Player({
   const [responding, setResponding] = useState<boolean | null>(null);
   const running = responding ?? playing;
   const ktv = useKtv(stage, running);
-  const partner = useStagePartner(accompany === "sing" && !ktv.active);
+  const partner = useStagePartner(accompany === "sing");
+  const showPartner = partner && partner.side !== "off" && (!ktv.active || ktv.prefs.partner);
   const feedbackEnabled =
     !!partner && partner.side !== "off" && partner.prefs.feedback !== false;
   useEffect(() => {
@@ -296,6 +303,20 @@ export function Player({
     ktv.enter();
   }
   const lyrics = useMemo(() => v.lines.filter((l) => l.jp.trim()), [v.lines]);
+  const cueAt=useMemo(()=>lyricAtTime(lyrics),[lyrics]);
+  const cueMarks=useMemo(()=>{
+    if(!duration)return "none";
+    const marks:string[]=[];
+    let previous=0;
+    for(const line of lyrics){
+      const percent=100*(line.a-offset)/duration;
+      if(percent-previous<2||percent>=99)continue;
+      const x=percent.toFixed(3)+"%";
+      marks.push(`transparent ${x}, var(--panel) ${x} calc(${x} + 1px), transparent calc(${x} + 1px)`);
+      previous=percent;
+    }
+    return marks.length?`linear-gradient(90deg,${marks.join(",")})`:"none";
+  },[lyrics,offset,duration]);
   const capturing = useRef(false);
   const biliEnded = useRef(false);
   const biliRate = useRef(1);
@@ -400,7 +421,7 @@ export function Player({
       ) {
         const echo = segment.series?.echo;
         if (echo) {
-          const rate = demo
+          const rate = nativeMedia
             ? audio.current?.playbackRate
             : bili
               ? biliRate.current
@@ -448,7 +469,7 @@ export function Player({
       biliRef.current?.seek(ms, play);
       return;
     }
-    if (demo && audio.current) audio.current.currentTime = ms / 1000;
+    if (nativeMedia && audio.current) audio.current.currentTime = ms / 1000;
     else api.current?.seekTo(ms / 1000, true);
     sync(ms);
   }
@@ -461,7 +482,10 @@ export function Player({
       biliRef.current?.pause();
       return;
     }
-    if (demo) audio.current?.pause();
+    if (nativeMedia) {
+      audio.current?.pause();
+      play(false);
+    }
     else api.current?.pauseVideo();
   }
   async function playDemo() {
@@ -471,7 +495,7 @@ export function Player({
     } catch (error) {
       // A pause can cancel a pending play request before audio starts.
       if (error instanceof DOMException && error.name === "AbortError") return;
-      message("示例音频播放失败，请重新点击播放。");
+      message(local ? "本地媒体播放失败，请检查格式。" : "示例音频播放失败，请重新点击播放。");
     }
   }
   function toggle() {
@@ -497,13 +521,13 @@ export function Player({
     if (playing) return resume ? pauseMedia() : pause();
     if (!resume) clearSample();
     if (bili) biliRef.current?.resume();
-    else if (demo) void playDemo();
+    else if (nativeMedia) void playDemo();
     else api.current?.playVideo();
   }
   function navigate(target?: Line) {
     if (!target) return;
     if (ktv.active) jumpLine(target);
-    else navigation?.move(target, playing);
+    else navigation?.move(target, nativeMedia && audio.current ? !audio.current.paused : playing);
   }
   function scrub(ms: number) {
     if (trainingCaption) {
@@ -561,7 +585,7 @@ export function Player({
   });
   controller.current = {
     playback: () => ({
-      rate: demo
+      rate: nativeMedia
         ? (audio.current?.playbackRate ?? 1)
         : bili
           ? biliRate.current
@@ -571,10 +595,10 @@ export function Player({
           ? []
           : [0.5, 0.75, 1]
         : rates,
-      running: demo ? !!audio.current && !audio.current.paused : playing,
+      running: nativeMedia ? !!audio.current && !audio.current.paused : playing,
     }),
     setSpeed(rate) {
-      if (demo && audio.current) audio.current.playbackRate = rate;
+      if (nativeMedia && audio.current) audio.current.playbackRate = rate;
       else if (bili) {
         if (biliState?.rate !== undefined) biliRef.current?.setRate(rate);
       } else api.current?.setPlaybackRate(rate);
@@ -582,7 +606,7 @@ export function Player({
     videoSource: () => {
       const previous = at.current;
       return {
-        kind: demo ? "demo" : bili ? "bili" : "youtube",
+        kind: nativeMedia ? "demo" : bili ? "bili" : "youtube",
         duration,
         demoUrl: audio.current?.src,
         direct:
@@ -593,7 +617,7 @@ export function Player({
         problem: () => {
           if (bili && !biliState)
             return "请先加载 B 站视频并连接歌词同步扩展。";
-          if (!bili && !demo && !api.current) return "请先加载 YouTube 视频。";
+          if (!bili && !nativeMedia && !api.current) return "请先加载 YouTube 视频。";
           if (biliState?.blocked)
             return "请先在视频里点击播放，允许浏览器播放视频。";
           if (
@@ -636,13 +660,13 @@ export function Player({
       const segment = {
         start,
         end,
-        started: demo,
+        started: nativeMedia,
         series,
         rewind,
         requested: performance.now(),
       };
       sampleRange.current = segment;
-      if (demo) {
+      if (nativeMedia) {
         const check = () => {
           if (sampleRange.current !== segment || !audio.current) return;
           if (audio.current.currentTime * 1000 >= end) {
@@ -654,7 +678,7 @@ export function Player({
         };
         requestAnimationFrame(check);
       }
-      if (demo) void playDemo();
+      if (nativeMedia) void playDemo();
       else if (!bili) api.current?.playVideo();
       return true;
     },
@@ -662,7 +686,7 @@ export function Player({
     startAt(ms) {
       if (!(ready || biliState)) return false;
       seek(ms, true);
-      if (demo) void playDemo();
+      if (nativeMedia) void playDemo();
       else if (!bili) api.current?.playVideo();
       return true;
     },
@@ -670,7 +694,7 @@ export function Player({
     pause,
     duration: () => duration,
     read: () =>
-      demo && audio.current
+      nativeMedia && audio.current
         ? Math.round(audio.current.currentTime * 1000)
         : api.current
           ? Math.round(api.current.getCurrentTime() * 1000)
@@ -682,19 +706,49 @@ export function Player({
       player: YTPlayer | undefined,
       url = "";
     const timeout = setTimeout(() => {
-      if (alive && !demo && !api.current)
+      if (alive && !nativeMedia && !api.current)
         message("加载超时，可打开原站或重试。");
     }, 12000);
-    if (demo) {
+    if (nativeMedia) {
       const el = audio.current!;
-      url = melody();
-      el.src = url;
+      if (local) {
+        setReady(false);
+        message("正在读取本地文件…");
+        el.onerror = () => { if (alive) { setReady(false); message("无法解码，请关联浏览器支持的文件。"); } };
+        localFile(v.key).then(file => {
+          if (!alive) return;
+          if (!file) return message("此浏览器没有媒体文件，请重新关联。");
+          url = URL.createObjectURL(file);
+          el.src = url;
+        }).catch(() => {if (alive) message("读取本地文件失败。");});
+      } else {
+        url = melody();
+        el.src = url;
+      }
       el.onloadedmetadata = () => {
-        el.currentTime = Math.min(15, at.current / 1000);
-        length(15000);
+        if (!alive) return;
+        // MediaRecorder WebM files may omit duration until the first seek.
+        if (local && !Number.isFinite(el.duration)) {
+          el.ondurationchange = () => {
+            if (Number.isFinite(el.duration)) initialize();
+          };
+          el.onseeked = () => {
+            if (!Number.isFinite(el.duration)) message("无法读取时长，请重新关联带时长信息的文件。");
+          };
+          el.currentTime = 1e9;
+          return;
+        }
+        initialize();
+      };
+      function initialize() {
+        if (!alive) return;
+        el.ondurationchange = el.onseeked = null;
+        el.currentTime = Math.min(el.duration, at.current / 1000);
+        length(local ? Math.round(el.duration * 1000) : 15000);
+        message("");
         setRates([0.5, 0.75, 1, 1.25]);
         setReady(true);
-      };
+      }
     } else
       youtube()
         .then(() => {
@@ -738,28 +792,28 @@ export function Player({
       api.current = null;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [loaded]);
+  }, [loaded, reloadMedia]);
   useEffect(() => {
     if (!ready) return;
     let previous = false;
     const h = setInterval(() => {
       const a = audio.current!,
         p = api.current;
-      if (!demo && !p) return;
-      const t = (demo ? a.currentTime : p!.getCurrentTime()) * 1000;
-      const running = demo ? !a.paused : p!.getPlayerState() === 1;
-      const ended = demo ? a.ended : p!.getPlayerState() === 0;
+      if (!nativeMedia && !p) return;
+      const t = (nativeMedia ? a.currentTime : p!.getCurrentTime()) * 1000;
+      const running = nativeMedia ? !a.paused : p!.getPlayerState() === 1;
+      const ended = nativeMedia ? a.ended : p!.getPlayerState() === 0;
       const l = latest.current.loop;
-      if (!demo) length(Math.round(p!.getDuration() * 1000));
+      if (!nativeMedia) length(Math.round(p!.getDuration() * 1000));
       if (l && l.b > l.a && ((running && t >= l.b) || (ended && previous))) {
         const target = l.advance ? l.advance() : l.a;
         if (target === null) pause();
         seek(target ?? l.a, target !== null);
         if (target !== null && !running) {
-          if (demo) void playDemo();
+          if (nativeMedia) void playDemo();
           else p?.playVideo();
         }
-      } else if (running || previous || demo || p!.getPlayerState() === 2)
+      } else if (running || previous || nativeMedia || p!.getPlayerState() === 2)
         sync(t);
       if (!capturing.current && previous && !running)
         latest.current.save(at.current);
@@ -787,7 +841,7 @@ export function Player({
   const displayTime = clock(bili ? Math.ceil(pos / 1000) * 1000 : pos);
   const lyricPos = pos + offset;
   const activeLine = ktv.active
-    ? lyrics.findLast((l) => l.a <= lyricPos && (!l.b || l.b > lyricPos))
+    ? cueAt(lyricPos)
     : undefined;
   const previousLine =
     ktv.active && !trainingCaption
@@ -876,13 +930,16 @@ export function Player({
         {ktv.active && (
           <KtvHeader
             mode={ktv}
+            partnerAvailable={!!partner && partner.side !== "off"}
             lineNumber={activeLine ? lyrics.indexOf(activeLine) + 1 : 0}
             count={lyrics.length}
             {...{ title, kana, zh, toggleKana, toggleZh }}
           />
         )}
         <div className="screen art">
-          {demo ? (
+          {video ? (
+            <video className="localVideo" playsInline ref={node => { audio.current = node; }} onClick={toggle} />
+          ) : nativeMedia ? (
             <audio ref={audio} />
           ) : bili ? (
             <BiliPlayer
@@ -931,11 +988,12 @@ export function Player({
               )}
             </button>
           )}
-          {(ktv.active ||
+          {((ktv.active && !showPartner) ||
             accompany === "hidden" ||
             partner?.side === "off") && <HideCompanion />}
-          {partner && partner.side !== "off" && (
+          {showPartner && (
             <StageCompanion
+              target={ktv.active ? stage.current ?? undefined : undefined}
               toggle={available ? toggle : undefined}
               feedback={feedbackEnabled ? feedback : undefined}
               line={line}
@@ -944,7 +1002,7 @@ export function Player({
               position={lyricPos}
               playing={playing && responding === null}
               rate={
-                (demo
+                (nativeMedia
                   ? audio.current?.playbackRate
                   : bili
                     ? biliRate.current
@@ -982,13 +1040,26 @@ export function Player({
         )}
         <div className="transport">
           {ktv.active && (!biliState || biliState.blocked) && biliStatus}
-          {(ktv.active || demo) && msg && <small>{msg}</small>}
+          {local && !ready && <label className="localRelink">重新关联媒体
+            <input type="file" accept={video?"video/*":"audio/*"} onChange={async e => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              if (!mediaPattern.test(file.name) || videoFile(file.name) !== video || !file.size)
+                return message("请选择相同类型的有效媒体文件。");
+              try { await localFile(v.key, file); reload(n=>n+1); }
+              catch { message("关联失败，请检查浏览器可用空间。"); }
+            }} />
+          </label>}
+          {(ktv.active || nativeMedia) && msg && <small>{msg}</small>}
           {(ready || biliState) && (
             <>
               <div className="timeline">
                 <small title={clock(pos, true)}>{displayTime}</small>
                 <input
                   aria-label="播放进度"
+                  aria-valuetext={displayTime+" / "+clock(duration)}
+                  style={{"--played":Math.min(100,100*pos/(duration||1))+"%","--cues":cueMarks} as CSSProperties}
                   type="range"
                   min={0}
                   max={duration || 1}
@@ -1039,6 +1110,7 @@ export function Player({
                   )}
                   <button
                     className="rewindButton"
+                    aria-label="回退 3 秒"
                     title="回退 3 秒"
                     onClick={() =>
                       scrub(
@@ -1126,7 +1198,7 @@ export function Player({
                       aria-label="倍速"
                       defaultValue={1}
                       onChange={(e) => {
-                        if (demo) audio.current!.playbackRate = +e.target.value;
+                        if (nativeMedia) audio.current!.playbackRate = +e.target.value;
                         else api.current?.setPlaybackRate(+e.target.value);
                       }}
                     >
@@ -1141,7 +1213,7 @@ export function Player({
               )}
               {!ktv.active && (
                 <div className="playerExtras">
-                  {(settings || !demo) && (
+                  {(settings || !nativeMedia) && (
                     <button
                       title="播放器设置"
                       aria-label="播放器设置"
@@ -1171,7 +1243,7 @@ export function Player({
           {biliState?.blocked && (
             <small role="alert">自动播放受限，请点击视频内的播放键。</small>
           )}
-          {!demo && msg && (
+          {!nativeMedia && msg && (
             <div className="row playerError" role="alert">
               <small>{msg}</small>
               <button
@@ -1184,7 +1256,7 @@ export function Player({
               </button>
             </div>
           )}
-          {(settings || !demo) && (
+          {(settings || !nativeMedia) && (
             <div
               id={optionsId}
               className="playerOptions"
@@ -1203,7 +1275,7 @@ export function Player({
             >
               {partner && <StagePlacement partner={partner} />}
               {settings}
-              {!demo && (
+              {!nativeMedia && (
                 <div className="videoInfo">
                   <div className="sourceInfo">
                     <strong>视频来源</strong>

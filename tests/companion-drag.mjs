@@ -36,9 +36,14 @@ try {
   await p.waitForLoadState("networkidle");
   assert.equal(requests.length, 0);
   await p.setViewportSize({ width: 1440, height: 900 });
-  await home.waitFor();
-  assert.equal(await home.getAttribute("data-watermark"), "true");
+  assert.ok(process.env.LIVE2D_DIR, "请设置 LIVE2D_DIR");
   await click("练歌伴侣");
+  await p.getByLabel("选择 Live2D 文件夹").setInputFiles(process.env.LIVE2D_DIR);
+  await home.waitFor();
+  assert.equal(await home.getAttribute("data-watermark"), "false");
+  await click("练歌伴侣");
+  await click("记住此模型");
+  await p.getByText("已记住此模型").waitFor();
   await p.getByRole("checkbox", { name: "显示模型水印" }).uncheck();
   await p.keyboard.press("Escape");
   await home.evaluate((el) =>
@@ -152,12 +157,10 @@ try {
   requests.length = 0;
   await p.reload();
   await click("练歌伴侣");
-  await btn("显示内置 Miku").waitFor();
-  assert.equal(requests.length, 0);
-  await btn("显示内置 Miku").click();
+  await p.locator(".companionSaved button").first().click();
   await home.waitFor();
   await trackRenderer();
-  assert.equal(requests.filter((r) => r.endsWith(".moc3")).length, 1);
+  assert.equal(requests.filter((r) => r.endsWith(".moc3")).length, 0);
   await click(/^(开始|继续)练习$/);
   await stage.waitFor();
   await checkPosition(initial);
@@ -206,17 +209,14 @@ try {
   await click("首页");
   await home.waitFor();
   await checkPosition(initial);
-  assert.equal(requests.filter((r) => r.endsWith(".moc3")).length, 1);
-  await p.evaluate(() =>
-    localStorage.setItem(
-      "uta-note:miku-display",
-      JSON.stringify({
-        homePosition: { x: 0.62, y: 0.2 },
-        stagePosition: { x: 0.1, y: 0.3 },
-        marked: false,
-      }),
-    ),
-  );
+  assert.equal(requests.filter((r) => r.endsWith(".moc3")).length, 0);
+  await p.evaluate(() => {
+    const key = "uta-note:companion-display";
+    const display = JSON.parse(localStorage.getItem(key));
+    display.preferences = { homePosition: { x: 0.62, y: 0.2 },
+      stagePosition: { x: 0.1, y: 0.3 }, marked: false };
+    localStorage.setItem(key, JSON.stringify(display));
+  });
   await p.reload();
   await home.waitFor();
   await checkPosition({

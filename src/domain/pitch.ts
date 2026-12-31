@@ -71,6 +71,7 @@ export function pitchStats(track: PitchTrack) {
 export type PitchIssue = { start: number; end: number; mean: number };
 export function comparePitch(voice: PitchTrack, ref: PitchTrack) {
   const issues: PitchIssue[] = [];
+  let low = 0, high = 0, near = 0, absolute = 0;
   let frames = 0,
     far = 0,
     start = -1,
@@ -95,7 +96,11 @@ export function comparePitch(voice: PitchTrack, ref: PitchTrack) {
     }
     frames++;
     const d = cents(a, b);
+    absolute += Math.abs(d);
     if (Math.abs(d) > 600) far++;
+    else if (Math.abs(d) < 50) near++;
+    else if (d < 0) low++;
+    else high++;
     if (Math.abs(d) < 50 || Math.abs(d) > 600) {
       end(i);
       continue;
@@ -114,9 +119,45 @@ export function comparePitch(voice: PitchTrack, ref: PitchTrack) {
         : "";
   return {
     overlap,
+    distribution: warning ? undefined : {
+      low: low * hop, high: high * hop, near: near * hop, far: far * hop,
+      meanAbsolute: Math.round(absolute / frames),
+    },
     warning,
     issues: warning
       ? []
       : issues.sort((a, b) => b.end - b.start - (a.end - a.start)).slice(0, 3),
+  };
+}
+
+const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+export const semitone = (hz: number) => 69 + 12 * Math.log2(hz / 440);
+export function note(pitch: number) {
+  const key = Math.round(pitch);
+  return names[((key % 12) + 12) % 12] + (Math.floor(key / 12) - 1);
+}
+export function nearestCents(hz: number) {
+  const n = semitone(hz);
+  return Math.round((n - Math.round(n)) * 100);
+}
+
+// Quantiles suppress isolated extremes. Keep the original frame for replay.
+export function vocalProfile(track: PitchTrack) {
+  const frames: number[] = [];
+  const { hz, confidence } = track;
+  for (let i = 0; i < hz.length; i++) {
+    if (hz[i] > 0 && Number.isFinite(hz[i]) && confidence[i] >= 0.92) frames.push(i);
+  }
+  if (frames.length * hop < 400) return;
+  frames.sort((a,b) => hz[a] - hz[b]);
+  function point(q: number) {
+    const i = frames[Math.round((frames.length - 1) * q)];
+    return { at: centre(i), label: note(semitone(hz[i])), hz: hz[i] };
+  }
+  const low = point(0.05), high = point(0.95);
+  return {
+    low, high, middle: point(0.5),
+    span: Math.round(cents(high.hz, low.hz) / 10) / 10,
+    duration: frames.length * hop,
   };
 }

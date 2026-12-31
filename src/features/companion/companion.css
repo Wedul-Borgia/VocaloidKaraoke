@@ -244,7 +244,7 @@ body:has(.companionStage[data-near-hint="true"]) .companionCredits {
   border: 1px solid #395267;
   border-radius: 16px;
   box-shadow: 0 14px 40px #0006;
-  width: 296px;
+  width: 336px;
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
   font-size: 15px;
@@ -471,4 +471,42 @@ body:has(.companionStage[data-near-hint="true"]) .companionCredits {
   .roundFeedback {
     animation: companionIn 180ms ease-out both;
   }
+}
+
+.liveImport { display: grid; gap: 10px; margin: 12px 0; }
+.liveImport a { color: #74e4d4; text-decoration: underline; text-underline-offset: 3px; }
+.liveImport button { display: grid; gap: 5px; padding: 16px 6px; border-radius: 12px; border: 1px dashed #63beb9; background: #173446; color: #e9fffb; cursor: pointer; }
+.liveImport small { color: #bfd1e1; font-size: 11px; }
+.liveImport button.installCore { background: #77e4d2; color: #10283a; border: 0; font-weight: 600; padding: 11px; }
+.liveImport button.installCore:hover { background: #99efdf; }
+.liveImport button:hover, .liveImport button:focus-visible { background: #245063; }
+
+.partnerScales, .modelLibrary { margin: 12px 0; padding: 12px; background: #0c1928; border-radius: 12px; font-size: 13px; }
+.partnerScales label { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-bottom: 10px; }
+.partnerScales input { grid-column: 1 / -1; width: 100%; accent-color: var(--mint); }
+.partnerScales output, .partnerScales button, .modelLibrary small { color: var(--mint); }
+.modelLibrary small { float: right; }
+.modelLibrary .companionSaved { margin: 6px 0 0; border-top: 1px solid #25394e; padding-top: 6px; }
+.companionSaved > :first-child { min-width: 0; flex: 1; text-align: left; overflow-wrap: anywhere; }
+.companionSaved input { border: 1px solid #517289; padding: 5px; border-radius: 6px; }
+
+.partnerActions { margin: 12px 0; font-size: 13px; }
+.partnerActions summary { color: var(--mint); cursor: pointer; padding: 6px 0; }
+.partnerActions label { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
+.partnerActions select { max-width: 65%; border-radius: 6px; background: #172e43; color: #eafaff; padding: 6px; }
+.partnerActions input { accent-color: var(--mint); }
+
+.floatingPartner .voiceStop {
+  position: absolute;
+  bottom: 2px;
+  z-index: 2;
+  pointer-events: auto;
+  border: 1px solid #ff9797;
+  border-radius: 20px;
+  background: #441c28;
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
 }

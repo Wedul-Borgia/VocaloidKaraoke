@@ -8,7 +8,7 @@ try {
   const errors = [],
     uploads = [];
   p.on("pageerror", (e) => errors.push(e.message)).on("request", (r) => {
-    if (r.method() === "POST" && r.url().includes("/api/"))
+    if (r.method() === "POST" && r.url().includes("/api/") && !(new URL(r.url()).pathname === "/api/storage" && r.postData() === '{"op":"status"}'))
       uploads.push(r.url());
   });
   p.setDefaultTimeout(18000);
@@ -56,6 +56,8 @@ try {
   await click("音高分析");
   const summary = panel.locator(".pitchSummary");
   await summary.waitFor();
+  assert.equal(await panel.locator(".vocalProfile button").count(), 3);
+  assert.match(await panel.locator(".vocalProfile").innerText(), /A4/);
   console.log(await summary.innerText());
   assert.match(await summary.innerText(), /43\d–44\d Hz/);
   assert.equal(await panel.locator(".pitchReference").count(), 0);
@@ -83,6 +85,10 @@ try {
   await p.getByLabel("参考人声").selectOption("local");
   await panel.locator(".pitchReference").waitFor({ state: "attached" });
   await panel.locator(".pitchIssues").waitFor();
+  assert.match(await panel.locator(".pitchBalance").innerText(), /平均绝对偏差/);
+  await panel.getByText("录音复练教练").click();
+  await btn("复练最长偏差段").waitFor();
+  await panel.getByText("录音复练教练").click();
   const issues = await panel.locator(".pitchIssues").innerText();
   console.log(issues);
   assert.match(issues, /偏高/);

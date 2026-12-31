@@ -279,6 +279,21 @@
 .catalogToolbar + .resultLine {
   margin-bottom: 12px;
 }
+.catalogPager {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:var(--space-2);
+  margin:12px 0 16px;
+  font-variant-numeric:tabular-nums;
+}
+.catalogPager :is(button,select) {
+  min-width:0;
+  min-height:var(--button-lg);
+  padding-inline:clamp(6px,2vw,16px);
+}
+.catalogPager button svg {width:16px;}
+@media(max-width:380px){.catalogPager button svg{display:none;}}
 .catalogList,
 .panel.recentList {
   padding-inline: 0;
@@ -291,6 +306,16 @@
 }
 .songEntry + .songEntry {
   border-top: 1px solid var(--border);
+}
+/* Keep the initial rows and keyboard targets fully laid out. */
+.catalogList .songEntry:nth-child(n+24):not(:focus-within) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 104px;
+}
+@media (max-width: 680px) {
+  .catalogList .songEntry:nth-child(n+24):not(:focus-within) {
+    contain-intrinsic-block-size: auto 132px;
+  }
 }
 .songEntry .song {
   display: flex;

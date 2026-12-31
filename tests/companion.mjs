@@ -121,7 +121,8 @@ try {
       await menu.click();
       const mark = page.getByRole("checkbox", { name: "显示模型水印" });
       if (await mark.count()) {
-        assert(await mark.isChecked());
+        assert.equal(await mark.isChecked(), false);
+        await mark.check();
         await mark.uncheck();
       }
       await page.keyboard.press("Escape");

@@ -37,6 +37,12 @@ try {
     reducedMotion: "reduce",
   });
   const errors = [];
+  const requests = [];
+  await p.addInitScript(()=>localStorage.setItem("uta:deepseek:profile",JSON.stringify({key:"test-only",model:"deepseek-flash"})));
+  await p.route("**/api/study", route=>{
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({json:{answer:"2\n先复习词义，再练习难句。"}});
+  });
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(10000);
   const button = (name) => p.getByRole("button", { name, exact: true }).first();
@@ -63,6 +69,16 @@ try {
   await p.getByText("曲库已导入").waitFor();
   await click("首页");
   await click("5 分钟");
+  await daily.getByText("私人练歌教练").click();
+  await button("开始难句拆练").waitFor();
+  assert.equal(requests.length,0);
+  await click("生成 AI 建议");
+  await button("开始综合复习").waitFor();
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].history.length,0);
+  assert.ok(!requests[0].question.includes(song.name));
+  assert.ok(!requests[0].question.includes(v.lines[1].jp));
+  await daily.getByText("私人练歌教练").click();
   assert.equal(await button("5 分钟").getAttribute("aria-pressed"), "true");
   await daily.getByText(/查看清单/).click();
   assert.equal(await daily.locator("li").count(), 3);

@@ -5,6 +5,7 @@ import {
   readdirSync,
   mkdirSync,
 } from "node:fs";
+copyFileSync("node_modules/node-unrar-js/esm/js/unrar.wasm", "public/unrar.wasm");
 const source = "node_modules/kuromoji/";
 const target = "public/kuromoji/";
 mkdirSync(target + "dict", { recursive: true });

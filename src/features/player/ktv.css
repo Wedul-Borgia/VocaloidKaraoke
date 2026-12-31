@@ -558,3 +558,22 @@ html[data-keyboard] .ktv .transport {
     -webkit-text-stroke: 0;
   }
 }
+
+.ktvSettings select {
+  margin-left: auto;
+  padding: 6px 10px;
+  background: #142b40;
+  color: #e9f7ff;
+  border: 1px solid #435f77;
+  border-radius: 8px;
+}
+.ktvSettings .ktvOptions button[aria-pressed="true"] { color: var(--mint); border-color: var(--mint); }
+.ktvSettings .ktvOptions button:disabled { opacity: .55; }
+.ktv .ktvText { font-family: var(--ktv-font, inherit); }
+.ktv.overlay .ktvLyrics { padding-top: 6vh; padding-bottom: calc(var(--bottom) + var(--lift, 0px)); }
+.ktv.overlay:has(iframe:not([inert])) .ktvLyrics {
+  padding-bottom: calc(var(--bottom) + min(7vh, 56px) + var(--lift, 0px));
+}
+.partnerHost { display: contents; }
+.ktv .partnerHost .floatingPartner { z-index: 1; }
+.ktv .ktvLyrics { z-index: 2; }

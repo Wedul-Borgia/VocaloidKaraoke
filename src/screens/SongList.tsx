@@ -67,7 +67,7 @@ export function SongList({
             >
               <span className={"cover " + (s.id === "demo" ? "art" : "")}>
                 {s.cover ? (
-                  <img loading="lazy" alt="" src={s.cover} />
+                  <img loading="lazy" decoding="async" alt="" src={s.cover} />
                 ) : (
                   s.id !== "demo" && <RecordArt name={s.name} />
                 )}

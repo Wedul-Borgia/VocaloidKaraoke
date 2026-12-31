@@ -23,6 +23,7 @@ try {
     if (input.base === "駅") await slow;
     await route.fulfill({ json: { entry: { meaning: input.base + "释义" } } });
   });
+  await page.route("**/api/storage",r=>r.fulfill({json:{active:false}}));
   await page.goto("http://127.0.0.1:5173/");
   await click("开始练习");
   await click("学习模式");
@@ -61,6 +62,9 @@ try {
   await sentence.filter({ hasText: "夕焼" }).waitFor();
   await click("听整句");
   await page.waitForFunction(() => !document.querySelector("audio").paused);
+  await click("停止整句");
+  await page.waitForFunction(() => document.querySelector("audio").paused);
+  await click("听整句");
   await click("精读 追いかけて");
   await page.waitForFunction(() => document.querySelector("audio").paused);
   assert(await audio.evaluate((a) => a.currentTime >= 5 && a.currentTime < 10));

@@ -1,5 +1,5 @@
 :root {
-  --partner-height: min(32dvh, 310px, 24vw);
+  --partner-height: min(50dvh, 48vw);
 }
 
 /* Shared viewport geometry. Only the model's interactive area catches input. */

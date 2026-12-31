@@ -96,6 +96,7 @@ export function videoKey(raw: string) {
   throw Error("请使用完整视频网址");
 }
 export function source(k: string) {
+  if (k.startsWith("local:")) return k.startsWith("local:video:") ? "本地视频" : "本地音频";
   return k === "demo"
     ? "本地示例"
     : k.startsWith("yt:")
@@ -228,7 +229,9 @@ export function validate(data: { version: number; songs: Song[] }) {
       if (
         v.key === "demo"
           ? s.id !== "demo" || v.url !== ""
-          : videoKey(v.url) !== v.key
+          : v.key.startsWith("local:")
+            ? !/^local:(audio|video):[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(v.key) || v.url !== ""
+            : videoKey(v.url) !== v.key
       )
         throw Error();
       keys.add(v.key);

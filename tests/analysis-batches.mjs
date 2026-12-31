@@ -11,7 +11,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("request", (r) => {
-    if (r.url().includes("/api/")) errors.push(r.url());
+    if (r.url().includes("/api/") && !(new URL(r.url()).pathname === "/api/storage" && r.postData() === '{"op":"status"}')) errors.push(r.url());
   });
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();

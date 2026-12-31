@@ -94,7 +94,8 @@ try {
   await canvas.waitFor();
   assert.equal(await page.locator(".companionHint").count(), 0);
   await menu();
-  await click("清除记忆");
+  await page.getByRole("button", {name: /^清除记忆 /}).click();
+  await click("确认清除");
   await button("记住此模型").waitFor();
   await toggle("练习提示").check();
   await close();

@@ -17,6 +17,7 @@ import {
   Repeat1,
   Sparkles,
   Volume2,
+  Square,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -178,6 +179,7 @@ export function Study({
   const i = lines.indexOf(line);
   const timing = bounds(v.lines, line, v.lyricLeadMs ?? 0, reading.duration);
   function playLine() {
+    if(preview==="line")return stopSample();
     if (!timing) return warn("本句没有有效的起止时间，请在编辑模式检查。");
     warn(
       listen(timing.a, timing.b, "line")
@@ -359,12 +361,12 @@ export function Study({
         <div className="sentenceActions">
           <button
             className="listenLine"
-            aria-label="听整句"
+            aria-label={preview==="line"?"停止整句":"听整句"}
             data-playing={preview === "line"}
             onClick={playLine}
           >
-            <Volume2 />
-            {preview === "line" ? "试听中" : "听整句"}
+            {preview==="line"?<Square fill="currentColor"/>:<Volume2 />}
+            {preview === "line" ? "停止整句" : "听整句"}
           </button>
           <button
             aria-label={loop ? "停止循环" : "循环本句"}

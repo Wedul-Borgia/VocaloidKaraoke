@@ -1,3 +1,4 @@
+import {otherExamples,termKey,vocabularyStats} from "../domain/japanese";
 import { lazy, Suspense, useState } from "react";
 import { LoadingSkeleton } from "../components/ui/skeleton";
 import { useConfirm } from "@/components/ui/confirm";
@@ -63,6 +64,7 @@ export function VocabularyScreen({
         />
       </Suspense>
     );
+  const stats = vocabularyStats(lines);
   const matches = matchesReview(view);
   const songs = new Map<string, Song>(),
     groups = new Map<string, Group>();
@@ -103,7 +105,7 @@ export function VocabularyScreen({
         )
       )
         continue;
-      const key = JSON.stringify([term.base, term.pos]);
+      const key = termKey(term);
       if (!groups.has(key)) groups.set(key, { key, rows: [] });
       groups.get(key)!.rows.push({ ...row, term });
       total++;
@@ -161,6 +163,12 @@ export function VocabularyScreen({
           </button>
         )}
       </PageHeading>
+      {stats.total>0 && !sentence && <div className="wordStats" aria-label="个人词汇统计">
+        <span>全库收藏 <b>{stats.total}</b> 词</span>
+        <span>全部出处已掌握 <b>{stats.known}</b> 词</span>
+        <span>跨歌曲收藏 <b>{stats.shared}</b> 词</span>
+        <progress aria-label="收藏词掌握进度" value={stats.known} max={stats.total}/>
+      </div>}
       {sentence ? (
         <ReviewWorkspace
           {...shared}
@@ -269,6 +277,7 @@ export function VocabularyScreen({
                 <h3 lang="ja">{rows[0].term.base}</h3>
                 <small>{rows[0].term.pos}</small>
               </div>
+              <Examples key={key} rows={rows} lines={lines} enter={enter}/>
               {rows.map((source) => {
                 const { s, v, l, term } = source;
                 const id = JSON.stringify([v.key, l.id, term.surface]);
@@ -344,4 +353,25 @@ export function VocabularyScreen({
       )}
     </>
   );
+}
+
+
+function Examples({rows,lines,enter}:{rows:Source[];lines:LineRef[];enter:Enter}) {
+  const [open,setOpen]=useState(false);
+  const [limit,setLimit]=useState(5);
+  const examples=open?otherExamples(lines,rows):[];
+  return <section className="wordExamples">
+    <button className="link" aria-expanded={open} onClick={()=>setOpen(!open)}>
+      {open?"收起其他歌曲例句":"查找其他歌曲例句"}
+    </button>
+    {open && <>
+      <small>{examples.length ? "匹配 "+examples.length+" 首歌曲，每首展示一句。按原形或写法匹配，词义可能不同。" : "其他歌曲暂未匹配到相同写法。"}</small>
+      {examples.slice(0,limit).map(({s,v,l})=>
+        <button className="exampleLine" key={s.id} onClick={()=>enter(v,l,true)}>
+          <span lang="ja">{l.jp}</span>
+          <small>{s.name} · {v.label} · {clock(l.a)} ↗</small>
+        </button>)}
+      {examples.length>limit && <button className="link" onClick={()=>setLimit(limit+5)}>更多例句</button>}
+    </>}
+  </section>;
 }

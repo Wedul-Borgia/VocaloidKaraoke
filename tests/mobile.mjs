@@ -12,6 +12,7 @@ try {
   p.setDefaultTimeout(8000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  await p.route("**/api/storage",r=>r.fulfill({json:{active:false}}));
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:5173/");
   const tap = (name) =>
     p.getByRole("button", { name, exact: true }).first().tap();

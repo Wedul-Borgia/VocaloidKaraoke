@@ -4,7 +4,7 @@ import { CoverPicker } from "../features/library/Cover";
 import { useLibrary } from "../features/library/useLibrary";
 import { useState, useEffect, Suspense, lazy } from "react";
 import type { LibraryRepository, Snapshot } from "../domain/repository";
-import { Download, Upload, Check, FileWarning, Music2 } from "lucide-react";
+import { Archive,Download, Upload, Check, FileWarning, Music2 } from "lucide-react";
 import { backup } from "../browser/download";
 import { Modal } from "../components/Modal";
 import { planImport, parseBackup, mergeBackup } from "../domain/library.ts";
@@ -68,6 +68,7 @@ export function App({
       returnOffset: undefined as number | undefined,
     });
   const [modal, show] = useState(""),
+    [catalogPage, setCatalogPage] = useState(1),
     [query, search] = useState(""),
     [filter, choose] = useState(""),
     [collection, selectCollection] = useState<Collection>("全部歌曲"),
@@ -222,9 +223,11 @@ export function App({
     ]);
     enter(v);
   }
+  const [transfer,setTransfer]=useState(false);
   function backupActions(libraryPage: boolean) {
     return (
       <>
+        <Button disabled={!!failed || outdated} onClick={()=>setTransfer(true)}><Archive/>备份与迁移</Button>
         <button onClick={() => backup(songs)}>
           <Download />
           {libraryPage ? "导出曲库" : "导出备份"}
@@ -280,6 +283,7 @@ export function App({
   }
   return (
     <CompanionProvider>
+      {transfer && <Suspense fallback={<Modal title="备份与迁移" icon={Archive} close={()=>setTransfer(false)}><LoadingSkeleton label="正在加载备份工具…"/></Modal>}><BackupCenter songs={songs} update={update} close={()=>setTransfer(false)}/></Suspense>}
       <AppHeader page={page} go={go} versions={versions} enter={enter} />
       <main className="wrap" key={page} data-screen={page}>
         {outdated && !failed && page !== 4 && (
@@ -352,6 +356,7 @@ export function App({
             pending={pending}
             go={(page) => {
               if (page === 1) {
+                setCatalogPage(1);
                 search("");
                 choose("");
                 selectCollection("全部歌曲");
@@ -363,6 +368,10 @@ export function App({
         )}
         {page === 1 && (
           <LibraryScreen
+            catalogPage={catalogPage}
+            setCatalogPage={setCatalogPage}
+            songs={songs}
+            update={update}
             inspect={inspect}
             library={library}
             missing={missing}
@@ -606,3 +615,5 @@ export function App({
     </CompanionProvider>
   );
 }
+
+const BackupCenter = lazy(()=>import("../features/library/BackupCenter"));

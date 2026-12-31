@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { App } from "./App";
 import { trackKeyboard } from "../browser/keyboard";
 import { browserLibrary } from "../browser/store";
+import { LoadingSkeleton } from "@/components/ui/skeleton";
 export default function ClientApp() {
   const [initial, setInitial] = useState<Snapshot>();
   const [status, setStatus] = useState<"loading" | "blocked" | "failed">(
@@ -54,17 +55,26 @@ export default function ClientApp() {
         </ConfirmationProvider>
       </TooltipProvider>
     );
-  if (status === "blocked")
-    return (
-      <p role="status">
-        正在升级本地曲库。请先关闭其他旧版练歌页面，关闭后会自动继续。
-      </p>
-    );
-  if (status === "failed")
-    return (
-      <p style={{ color: "white" }}>
-        曲库读取或升级失败。请检查浏览器存储权限和可用空间，保留站点数据后刷新重试。
-      </p>
-    );
-  return null;
+  return (
+    <main className="libraryStartup">
+      {status === "loading" ? (
+        <LoadingSkeleton label="正在打开曲库…" />
+      ) : status === "blocked" ? (
+        <p role="status">
+          正在升级本地曲库。请先关闭其他旧版练歌页面，关闭后会自动继续。
+        </p>
+      ) : (
+        <>
+          <h2>无法打开曲库</h2>
+          <p role="alert">
+            请检查本机服务、Node.js
+            24、数据目录和浏览器存储权限，保留原数据后重试。
+          </p>
+          <button className="primary" onClick={() => location.reload()}>
+            重新加载曲库
+          </button>
+        </>
+      )}
+    </main>
+  );
 }

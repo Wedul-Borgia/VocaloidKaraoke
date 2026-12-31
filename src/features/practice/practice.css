@@ -102,6 +102,78 @@
 }
 .followBar .link[aria-pressed="false"] {
   color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  border-radius: var(--radius-sm);
+  padding-inline: 6px;
+}
+.practice .transport .timeline {
+  font-variant-numeric: tabular-nums;
+  gap: 10px;
+}
+.practice .transport .timeline small:first-child {
+  color: var(--mint);
+}
+.practice .transport .timeline input[type="range"] {
+  min-width: 0;
+  margin: 0;
+  height: 26px;
+  cursor: pointer;
+  --rail:
+    var(--cues),
+    linear-gradient(90deg, var(--mint) var(--played), #41566b var(--played));
+}
+@media (forced-colors: none) {
+  .practice .transport .timeline input[type="range"] {
+    appearance: none;
+    background: transparent;
+    border: 0;
+  }
+  .practice .timeline input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--rail);
+  }
+  .practice .timeline input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 0 2px var(--panel);
+  }
+  .practice .timeline input::-moz-range-track {
+    height: 6px;
+    background: var(--rail);
+    border-radius: 6px;
+  }
+  .practice .timeline input::-moz-range-thumb {
+    background: var(--mint);
+    border: 2px solid var(--panel);
+  }
+}
+@media (max-width: 940px), (pointer: coarse) {
+  .practice .transport .timeline input[type="range"] {
+    height: 40px;
+  }
+  .practice .timeline input::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+  }
+}
+@media (max-width: 380px) and (max-height: 620px) {
+  .practice .stage:not(.ktv) .transport .timeline input[type="range"] {
+    height: 30px;
+  }
+}
+.practice
+  .transport
+  .playbackButtons
+  button[data-action="loop"][aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--mint);
+  border-color: var(--accent-border);
 }
 .singingRoom .list {
   overflow-anchor: none;

@@ -70,7 +70,7 @@ export function StagePlacement({ partner }: { partner: Partner }) {
       </div>
       {!partner.model.expressions.唱歌 && (
         <small>
-          未载入唱歌表情。若文件夹含「唱歌.exp3.json」，请在首页重新选择模型并替换记忆。
+          未载入唱歌表情。若文件夹含「唱歌.exp3.json」，请在首页重新选择模型并保存为新模型。
         </small>
       )}
       {partner.model.credits && <small>{partner.model.credits}</small>}
@@ -79,6 +79,7 @@ export function StagePlacement({ partner }: { partner: Partner }) {
 }
 
 type Props = {
+  target?: HTMLElement;
   feedback?: Feedback;
   line?: Line;
   lyrics: Line[];
@@ -90,6 +91,7 @@ type Props = {
 };
 
 export function StageCompanion({
+  target,
   feedback,
   line,
   lyrics,
@@ -145,11 +147,12 @@ export function StageCompanion({
   const available = !!toggle;
   useLayoutEffect(() => {
     setStage({
+      target,
       frame,
       feedback,
       toggle: available ? () => toggleRef.current?.() : undefined,
     });
     return () => setStage(null);
-  }, [setStage, frame, feedback, available]);
+  }, [setStage, frame, feedback, available, target]);
   return null;
 }

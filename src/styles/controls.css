@@ -237,6 +237,15 @@ summary:focus-visible {
 html:has(dialog:modal) {
   overflow: hidden;
 }
+.libraryStartup {
+  width: min(440px, 90vw);
+  margin: 18vh auto;
+  padding: var(--space-6);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  line-height: 1.7;
+}
 .appModal {
   --modal-padding: 24px;
   padding: 0 var(--modal-padding) var(--modal-padding);

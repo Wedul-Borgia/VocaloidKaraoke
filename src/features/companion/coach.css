@@ -1,0 +1,20 @@
+.practiceCoach {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  border-top: 1px solid #315062;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.practiceCoach summary { color: var(--mint); font-weight: 600; cursor: pointer; }
+.practiceCoach[open] summary { margin-bottom: 12px; }
+.practiceCoach p { margin: 8px 0; color: #eaf5ff; }
+.practiceCoach small { display:block; color: #b5c9d9; line-height: 1.6; font-size: 13px; }
+.coachChoices { display: flex; flex-wrap: wrap; gap: 7px; }
+.coachChoices button { border-radius: 10px; padding: 7px 12px; min-height: 36px; }
+.coachChoices button[aria-pressed=true] { color: var(--mint); background: #123c42; border-color: #41bcb1; }
+.coachAdvice { padding: 12px 14px; background: #0b1b29; border-radius: 12px; margin: 12px 0; display:grid; gap:7px; grid-template-columns:minmax(0,1fr); }
+.coachAdvice .link { justify-self: start; color: var(--mint); }
+.coachAdvice [role=alert] { color: #ffb2aa; }
+.coachReply { white-space: pre-wrap; border-left: 2px solid var(--mint); padding-left: 12px; }

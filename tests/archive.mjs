@@ -8,7 +8,7 @@ try {
   const p = await browser.newPage({ viewport: { width: 1366, height: 880 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message)).on("request", (r) => {
-    if (r.method() === "POST" && r.url().includes("/api/"))
+    if (r.method() === "POST" && r.url().includes("/api/") && !(new URL(r.url()).pathname === "/api/storage" && r.postData() === '{"op":"status"}'))
       errors.push("unexpected POST");
   });
   p.setDefaultTimeout(16000);
@@ -201,6 +201,10 @@ try {
   await btn("暂停B 轨").waitFor();
   assert(Number(await p.getByLabel("B 轨定位").inputValue()) >= 300);
   await click("暂停B 轨");
+  await p.getByLabel("成长参考人声").selectOption("range-only");
+  await click("分析同段变化");
+  await archive.locator(".rangeHistory").waitFor();
+  assert.equal(await archive.locator(".rangeHistory>div").count(), 3);
   await p.getByLabel("成长参考人声").selectOption(id);
   await click("分析同段变化");
   await archive.locator(".archiveChart").waitFor();

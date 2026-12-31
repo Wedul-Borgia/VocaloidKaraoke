@@ -451,3 +451,8 @@ dialog.appModal.recordArchive {
     flex-wrap: wrap;
   }
 }
+
+.rangeHistory { display:grid; gap:9px; border-radius:12px; padding:12px; background:#13273b; }
+.rangeHistory > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center; font-size:13px; font-variant-numeric:tabular-nums; }
+.rangeHistory b { color:var(--mint); }
+.rangeHistory time { color:var(--muted); }

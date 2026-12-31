@@ -1,3 +1,5 @@
+import { CoachAdvice } from "../companion/CoachAdvice";
+import { voiceBrief } from "../../domain/coach";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AudioLines,
@@ -14,6 +16,7 @@ import {
   comparePitch,
   hop,
   pitchStats,
+  vocalProfile,
   type PitchIssue,
 } from "../../domain/pitch";
 import type { Take } from "../../domain/recording";
@@ -99,10 +102,12 @@ function Analysis({
   const track = mine?.track,
     reference = other?.track;
   const stats = useMemo(() => track && pitchStats(track), [track]);
+  const profile = useMemo(() => track && vocalProfile(track), [track]);
   const comparison = useMemo(
     () => (track && reference ? comparePitch(track, reference) : undefined),
     [track, reference],
   );
+  const brief = stats && voiceBrief(stats,profile,comparison,!!history);
   const refStats = useMemo(
     () => reference && pitchStats(reference),
     [reference],
@@ -169,6 +174,17 @@ function Analysis({
                 ? "弱声或噪声较多，建议戴耳机复测。"
                 : "仅反映周期清晰度，混音仍可能误判。"}
             </small>
+            {profile && <section className="vocalProfile" aria-label="本段常用音域">
+              <strong>常用音域 · {profile.low.label}–{profile.high.label} · {profile.span} 半音</strong>
+              <div>
+                {([profile.low, profile.middle, profile.high]).map((point, index) =>
+                  <button key={index} onClick={() => replay(Math.max(0,point.at-600),Math.min(length,point.at+900))}>
+                    <Play />{["低端","中位","高端"][index]} {point.label}
+                  </button>
+                )}
+              </div>
+              <small>取本段高可信帧的第 5、50、95 百分位。点击回听对应位置，范围仅描述这次录音。</small>
+            </section>}
             <label className="pitchSelect">
               参考人声
               <select
@@ -195,6 +211,16 @@ function Analysis({
             </small>
             {source && !other && <p role="status">正在分析参考人声…</p>}
             {other?.error && <p role="alert">{other.error}</p>}
+            {comparison?.distribution && <section className="pitchBalance" aria-label="偏差分布">
+              <strong>平均绝对偏差 {comparison.distribution.meanAbsolute} 音分</strong>
+              <div aria-hidden="true">
+                {(["low","near","high","far"] as const).map(key => <i key={key}
+                  data-band={key} style={{width: 100 * comparison.distribution![key] / comparison.overlap + "%"}} />)}
+              </div>
+              <small>偏低 {seconds(comparison.distribution.low)} · 接近 {seconds(comparison.distribution.near)} · 偏高 {seconds(comparison.distribution.high)}
+                {comparison.distribution.far > 0 && " · 大幅偏差 " + seconds(comparison.distribution.far)}</small>
+              <small>仅统计双方高可信的重叠时段。相差不足 50 音分算接近，超过 600 音分单列。{history && "历史录音仅供比较。"}</small>
+            </section>}
             <div className="pitchReadout">
               <span>录音 {f ? Math.round(f) + " Hz" : "—"}</span>
               {reference && (
@@ -280,6 +306,14 @@ function Analysis({
               ) : (
                 <p>可比部分没有发现持续 0.24 秒以上的明显偏差。</p>
               ))}
+            {brief && !retry && (!source || !!other) && <details className="practiceCoach">
+              <summary>录音复练教练</summary>
+              <p>{brief.tip}</p>
+              {first && other?.buffer && reference && <button onClick={()=>{pause();setRetry(first);}}>
+                复练最长偏差段
+              </button>}
+              <CoachAdvice summary={brief.summary} question={brief.question}/>
+            </details>}
             {retry && other?.buffer && reference && (
               <PitchRetry
                 issue={retry}

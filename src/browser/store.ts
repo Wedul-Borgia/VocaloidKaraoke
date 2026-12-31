@@ -1,3 +1,11 @@
+import {
+  disk,
+  connect,
+  diskLoad,
+  diskCommit,
+  readItem,
+  writeItems,
+} from "./disk";
 import { sample, validate } from "../domain/model.ts";
 import type { Song, Version } from "../domain/types.ts";
 import {
@@ -29,6 +37,7 @@ function restoreLead(v: Version) {
   if (
     v.lyricLeadMs === undefined &&
     v.key !== "demo" &&
+    !v.key.startsWith("local:") &&
     !v.key.startsWith("yt:")
   ) {
     try {
@@ -141,6 +150,40 @@ async function loadSnapshot(db: IDBDatabase): Promise<Snapshot> {
   return { songs: validate({ version: 1, songs }), revisions };
 }
 
+// Keep files out of JSON snapshots. Retry uses the same pending blobs.
+export const pendingMedia = new Map<string, File>();
+export async function localFile(
+  key: string,
+  replacement?: File,
+): Promise<File | undefined> {
+  if (!key.startsWith("local:")) throw Error("Invalid media key");
+  if (disk) {
+    if (!replacement) return readItem<File>("media", key);
+    await writeItems("media", [[key, replacement]]);
+    return replacement;
+  }
+  const db = await open();
+  try {
+    const tx = db.transaction(
+      "library",
+      replacement ? "readwrite" : "readonly",
+    );
+    const store = tx.objectStore("library");
+    if (!replacement) return await read(store.get(key));
+    const catalog: CatalogEntry[] = await read(store.get("catalog"));
+    if (!catalog.some((row) => row.keys.includes(key)))
+      throw Error("版本不存在");
+    store.put(replacement, key);
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+    return replacement;
+  } finally {
+    db.close();
+  }
+}
+
 function updateContent(
   tx: IDBTransaction,
   current: CatalogEntry[],
@@ -175,7 +218,15 @@ function updateContent(
     : Array.from(catalog.values());
   if (next.length !== catalog.size || next.some((x) => !x))
     throw Error("Invalid order");
-  tx.objectStore("library").put(next, "catalog");
+  const media = tx.objectStore("library");
+  for (const old of current)
+    for (const key of old.keys)
+      if (key.startsWith("local:") && !keys.has(key)) media.delete(key);
+  for (const key of keys) {
+    const file = pendingMedia.get(key);
+    if (file) media.put(file, key);
+  }
+  media.put(next, "catalog");
 }
 
 async function commit(db: IDBDatabase, changes: Changes) {
@@ -240,6 +291,8 @@ async function commit(db: IDBDatabase, changes: Changes) {
     throw error;
   }
   await finished;
+  for (const { song } of changes.songs)
+    for (const v of song.versions) pendingMedia.delete(v.key);
 }
 
 export function createBrowserLibrary(): LibraryRepository {
@@ -256,13 +309,17 @@ export function createBrowserLibrary(): LibraryRepository {
         if (channel === listener) channel = undefined;
       };
     },
-    load(onBlocked) {
+    async load(onBlocked) {
+      if (await connect()) return diskLoad();
       connection ??= open(onBlocked);
       return connection.then(loadSnapshot);
     },
     async commit(changes) {
-      if (!connection) throw Error("Library not loaded");
-      await commit(await connection, changes);
+      if (disk) await diskCommit(changes, pendingMedia);
+      else {
+        if (!connection) throw Error("Library not loaded");
+        await commit(await connection, changes);
+      }
       // Invalidation only. Never send songs or credentials to another tab.
       if (changes.songs.length || changes.order)
         channel?.postMessage("changed");
@@ -270,3 +327,65 @@ export function createBrowserLibrary(): LibraryRepository {
   };
 }
 export const browserLibrary = createBrowserLibrary();
+
+// Read the file index without loading audio or video into JS memory.
+export async function mediaInventory(songs: Song[]) {
+  if (disk) {
+    const items = [];
+    for (const s of songs)
+      for (const v of s.versions)
+        if (v.key.startsWith("local:"))
+          items.push({ key: v.key, file: await localFile(v.key) });
+    return items;
+  }
+  const db = await open();
+  try {
+    const store = db.transaction("library").objectStore("library");
+    const keys = songs
+      .flatMap((s) => s.versions.map((v) => v.key))
+      .filter((k) => k.startsWith("local:"));
+    return await Promise.all(
+      keys.map(async (key) => ({
+        key,
+        file: await read<File | undefined>(store.get(key)),
+      })),
+    );
+  } finally {
+    db.close();
+  }
+}
+
+// Fill only absent files. Recheck the catalog inside the write transaction.
+export async function restoreMedia(media: { key: string; file: File }[]) {
+  if (!media.length) return 0;
+  if (disk)
+    return writeItems(
+      "media",
+      media.map((m) => [m.key, m.file]),
+      true,
+    );
+  const db = await open();
+  try {
+    const tx = db.transaction("library", "readwrite");
+    const store = tx.objectStore("library");
+    const catalog: CatalogEntry[] = await read(store.get("catalog"));
+    const keys = new Set(catalog.flatMap((row) => row.keys));
+    let count = 0;
+    for (const { key, file } of media) {
+      if (!keys.has(key) || !key.startsWith("local:")) continue;
+      const lookup = store.getKey(key);
+      lookup.onsuccess = () => {
+        if (lookup.result === undefined) {
+          store.add(file, key);
+          count++;
+        }
+      };
+    }
+    return await new Promise<number>((resolve, reject) => {
+      tx.oncomplete = () => resolve(count);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}

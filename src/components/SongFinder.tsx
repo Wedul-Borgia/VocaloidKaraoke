@@ -55,7 +55,7 @@ export function SongFinder({
             s.singer,
             v.label,
             source(v.key),
-            v.key !== "demo" && !v.key.startsWith("yt:") ? "B站 bilibili" : "",
+            v.key !== "demo" && !v.key.startsWith("local:") && !v.key.startsWith("yt:") ? "B站 bilibili" : "",
           ]
             .join(" ")
             .normalize("NFKC")

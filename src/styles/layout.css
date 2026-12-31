@@ -176,3 +176,8 @@ main.wrap {
 .deepRead > button {
   justify-self: end;
 }
+
+/* The moving selection marker may still have its desktop offset during resize. */
+@media (max-width: 760px) {
+  .siteHeader .bar nav { overflow-x: clip; overflow-clip-margin: 4px; }
+}

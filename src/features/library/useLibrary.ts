@@ -29,7 +29,10 @@ export function useLibrary(
   const latest = useRef(songs);
   const [coverStatus, status] = useState(""),
     [busyCover, fetching] = useState(false);
-  const missing = index.library.filter((s) => !s.cover && s.id !== "demo");
+  const missing = useMemo(
+    () => index.library.filter((s) => !s.cover && s.id !== "demo" && s.versions.some(v => !v.key.startsWith("local:"))),
+    [index.library],
+  );
   async function completeCovers() {
     fetching(true);
     const results = new Map<string, string>();
@@ -37,6 +40,7 @@ export function useLibrary(
       for (const [i, s] of missing.entries()) {
         status("正在获取 " + (i + 1) + " / " + missing.length + " · " + s.name);
         for (const v of s.versions) {
+          if (v.key.startsWith("local:")) continue;
           try {
             results.set(s.id, await fetchCover(v.key));
             break;

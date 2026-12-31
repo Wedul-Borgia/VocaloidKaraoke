@@ -51,3 +51,16 @@ test("首页精读按歌词校准取句，间奏定位到下一句", () => {
   v.lines = [];
   assert.equal(readingLine(v), undefined);
 });
+
+test("曲库兼容平假名、片假名、半角浊音，歌名按自然数字排序", () => {
+  const songs = ["ガラス10", "がらす2"].map((name) => ({ ...sample(), name }));
+  const entries = catalog(songs);
+  for (const q of ["がらす", "ガラス", "ｶﾞﾗｽ"]) {
+    assert.deepEqual(
+      findSongs(entries, q, "", "全部歌曲", "歌名排序").results.map(
+        (r) => r.s.name,
+      ),
+      ["がらす2", "ガラス10"],
+    );
+  }
+});

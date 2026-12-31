@@ -1,3 +1,5 @@
+import {coachPlan} from "../domain/coach";
+import {CoachAdvice} from "../features/companion/CoachAdvice";
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarCheck2,
@@ -49,6 +51,7 @@ export function useDailyPlan({ lines, minutes }: DailyProps) {
   return { day, plan };
 }
 export function DailyPractice({
+  lines,
   day,
   plan,
   minutes,
@@ -73,6 +76,7 @@ export function DailyPractice({
         ? next - day + " 天后"
         : "";
   const ready = chosen.length > 0;
+  const [coachOpen, showCoach] = useState(false);
   return (
     <section className="dailyPractice" aria-label="今日练习">
       <div className="dailyBar">
@@ -139,6 +143,10 @@ export function DailyPractice({
           </p>
         )}
       </div>
+      <details className="practiceCoach" onToggle={e=>showCoach(e.currentTarget.open)}>
+        <summary>私人练歌教练</summary>
+        {coachOpen && <DailyCoach key={day+":"+minutes} {...{plan,lines,day,minutes,startDaily}} />}
+      </details>
       {ready && (
         <div className="dailyList" id="dailyList" hidden={!open}>
           <div className="dailyMeta">
@@ -176,4 +184,23 @@ export function DailyPractice({
       )}
     </section>
   );
+}
+
+
+function DailyCoach({plan,lines,day,minutes,startDaily}:Omit<DailyProps,"setMinutes"> & {day:number;plan:DailyPlan}) {
+  const {choices,summary,question}=useMemo(()=>coachPlan(plan,lines,day,minutes),[plan,lines,day,minutes]);
+  const [index,pick]=useState(0);
+  const choice=choices[index] ?? choices[0];
+  if(!choice) return <p>先导入带起止时间的歌词，或收藏一个生词，就可以开始练习。</p>;
+  return <>
+    <div className="coachChoices" role="group" aria-label="选择练习方案">
+      {choices.map((item,i)=><button key={item.name} aria-pressed={choice===item}
+        onClick={()=>pick(i)}>{item.name} · {item.plan.preview.length}</button>)}
+    </div>
+    <p>{choice.tip}</p>
+    <small>本轮约 {Math.ceil(choice.plan.seconds/60)} 分钟 · {choice.plan.preview.slice(0,3).map(({source})=>
+      "term" in source ? source.term.surface : source.l.jp).join(" / ")}{choice.plan.preview.length>3?" …":""}</small>
+    <CoachAdvice {...{question,summary}} options={choices.length} onPick={pick}/>
+    <button className="primary" onClick={()=>startDaily(choice.plan)}>开始{choice.name}</button>
+  </>;
 }

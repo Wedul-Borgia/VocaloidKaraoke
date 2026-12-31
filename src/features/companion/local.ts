@@ -1,3 +1,4 @@
+import { readMotions } from "./motions.ts";
 export const actions = {
   唱歌: "唱歌",
   比心: "比心",
@@ -89,13 +90,12 @@ export async function readModel(files: File[]) {
     textures,
     physics,
     expressions,
+    motions: await readMotions(byPath, root),
     credits,
     groups: json.Groups,
     name: entry.name.slice(0, -12),
   };
 }
 
-export type LocalModel = Awaited<ReturnType<typeof readModel>> & {
-  builtin?: boolean;
-};
+export type LocalModel = Awaited<ReturnType<typeof readModel>>;
 export type Preview = { model: LocalModel; limit: number };

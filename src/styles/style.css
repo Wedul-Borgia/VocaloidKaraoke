@@ -1211,3 +1211,10 @@ details.panel {
 .coverPicker [role="alert"] {
   color: #ffba86;
 }
+.mediaImport { display:grid; gap:14px; padding:16px; max-height:70dvh; overflow:auto; }
+.mediaImport label { display:grid; gap:6px; font-size:14px; overflow-wrap:anywhere; min-width:0; }
+.mediaImport input:not([hidden]), .mediaImport select { min-width:0; width:100%; padding:9px; border-radius:8px; border:1px solid #476072; background:#102536; color:#f1f7ff; }
+.mediaImport small { color:#aac4d5; line-height:1.6; }
+.mediaImport .mediaDrop { display:grid; justify-items:center; gap:8px; border:1px dashed var(--mint); border-radius:13px; padding:22px 12px; color:var(--mint); background:#113236; }
+.mediaImport [role=alert] {color:#ffadad}
+.stage .screen video.localVideo { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:black; }

@@ -7,8 +7,11 @@ next-env.d.ts
 .test-*/
 .test-*.png
 public/kuromoji/
+public/unrar.wasm
 public/live2d/
 *.moc3
 *.model3.json
-!public/companions/miku/miku.moc3
-!public/companions/miku/miku.model3.json
+
+public/companions/
+
+/data/

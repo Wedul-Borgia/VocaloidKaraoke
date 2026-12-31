@@ -6,26 +6,28 @@ import type {
 } from "pixi-live2d-display/cubism4";
 import type { Renderer, Texture } from "pixi.js";
 
+import { coreSource, integrity } from "./core";
+
 let core: Promise<void> | undefined;
 export function loadCore() {
   if (!core)
-    core = new Promise<void>((resolve, reject) => {
+    core = coreSource().then(src => new Promise<void>((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/live2d/live2dcubismcore.min.js";
-      script.integrity =
-        "sha384-MeKqhuhBpq1ZqqshjOzqDOQJ/00BuDVdnNeYgPKul9hmgROzmT17WkmUeFJ9Jlrb";
-      script.onload = () => resolve();
+      script.src = src;
+      script.integrity = integrity;
+      script.onload = () => { URL.revokeObjectURL(src); resolve(); };
       script.onerror = () => {
         core = undefined;
+        URL.revokeObjectURL(src);
         script.remove();
         reject(
           new ModelError(
-            "未能加载 Cubism Core，请按 README 中的说明安装本机运行库。",
+            "未能加载 Cubism Core，请在练歌伴侣面板导入官方 Web SDK。",
           ),
         );
       };
       document.head.append(script);
-    });
+    })).catch(error => { core = undefined; throw error; });
   return core;
 }
 
@@ -143,6 +145,31 @@ export async function render(
   actor.textures = textures;
   actor.emit("modelLoaded", inner);
   if (physics) inner.physics = runtime.createPhysics(inner.coreModel, physics);
+  const manager = inner.motionManager;
+  const group = "Local";
+  const motions = model.motions ?? [];
+  manager.definitions[group] = motions.map(({file}) => ({File: file.name}));
+  manager.motionGroups[group] = [];
+  let request = 0;
+  canvas.addEventListener("local-motion", async event => {
+    const index = (event as CustomEvent<number>).detail;
+    const serial = ++request;
+    manager.stopAllMotions();
+    delete canvas.dataset.motion;
+    if (!motions[index]) return;
+    try {
+      const slots = manager.motionGroups[group]!;
+      if (!slots[index]) {
+        const data = JSON.parse(await motions[index].file.text());
+        if (signal.aborted || serial !== request) return;
+        slots[index] = manager.createMotion(data, group, manager.definitions[group]![index]);
+      }
+      if (await manager.startMotion(group, index, live.MotionPriority.FORCE))
+        canvas.dataset.motion = String(index);
+    } catch {
+      canvas.dispatchEvent(new Event("motion-error"));
+    }
+  }, {signal});
   const view = renderer;
   const miku =
     model.name.toLowerCase() === "miku" && expressions.比心 && expressions.水印;
@@ -243,6 +270,7 @@ export async function render(
     pitch = 0;
   function perform(frame: VocalFrame) {
     const { phase, mouth, sway, nod } = frame;
+    const rhythm = Number(canvas.dataset.rhythm ?? 100) / 100;
     if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
     const singing = phase === "sing";
     const blend = reduced.matches ? 1 : 1 - Math.exp(-dt / 65);
@@ -253,8 +281,8 @@ export async function render(
     const core = inner.coreModel;
     core.setParameterValueById("ParamMouthOpenY", mouth);
     if (!reduced.matches) {
-      tilt += (sway - tilt) * blend;
-      pitch += (nod - pitch) * blend;
+      tilt += (sway * rhythm - tilt) * blend;
+      pitch += (nod * rhythm - pitch) * blend;
       core.addParameterValueById("ParamAngleZ", tilt * 5);
       core.addParameterValueById("ParamBodyAngleX", tilt * 3.5);
       core.addParameterValueById("ParamAngleY", pitch * 3);
@@ -269,6 +297,8 @@ export async function render(
       delete canvas.dataset.phase;
       mic = leek = tilt = pitch = 0;
     }
+    if (canvas.dataset.voice !== undefined)
+      inner.coreModel.setParameterValueById("ParamMouthOpenY", Number(canvas.dataset.voice));
     const age = performance.now() - reaction;
     if (action && age < 2400) {
       const weight = reduced.matches

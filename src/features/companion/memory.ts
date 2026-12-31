@@ -1,10 +1,16 @@
+import { disk, rpc, readItem, writeItems } from "../../browser/disk";
 import { clampPosition } from "./position";
 import type { LocalModel } from "./local";
 
 export type Position = { x: number; y: number };
 export const defaults = {
   limit: 2048,
-  marked: true,
+  height: 50,
+  clickAction: "",
+  rewardAction: "",
+  rhythm: 100,
+  opacity: 100,
+  marked: false,
   mini: false,
   hints: true,
   feedback: true,
@@ -52,7 +58,6 @@ function readDisplay() {
     return null;
   }
 }
-const builtinKey = "uta-note:miku-display";
 // Older releases stored offsets relative to the home banner and video.
 function restorePreferences(
   saved:
@@ -68,6 +73,8 @@ function restorePreferences(
   return {
     ...defaults,
     ...prefs,
+    height: Math.min(80, Math.max(20, Number(prefs.height) || 50)),
+    opacity: Math.min(100, Math.max(30, Number(prefs.opacity) || 100)),
     dock: prefs.dock ?? (stage === "left" ? "left" : null),
     stageHidden: prefs.stageHidden ?? stage === "off",
     position:
@@ -76,68 +83,124 @@ function restorePreferences(
         : null,
   };
 }
-export function builtinPreferences(): Preferences {
-  try {
-    return restorePreferences(
-      JSON.parse(localStorage.getItem(builtinKey) ?? "null"),
-    );
-  } catch {
-    return defaults;
-  }
+export type LibraryItem = { id: string; name: string };
+type Info = LibraryItem & { preferences: Preferences };
+const infoKey = (id: string) => "info:" + id;
+const fileKey = (id: string) => "model:" + id;
+
+export function saveDisplay(id: string, preferences: Preferences) {
+  localStorage.setItem(key + ":" + id, JSON.stringify(preferences));
+  localStorage.setItem(key, JSON.stringify({ id, preferences }));
 }
-export function saveBuiltin(preferences: Preferences) {
-  localStorage.setItem(builtinKey, JSON.stringify(preferences));
-}
-export function prefersBuiltin(id: string) {
-  const display = readDisplay();
-  return display?.id === id && display.builtin === true;
-}
-export function saveDisplay(
-  id: string,
-  preferences: Preferences,
-  builtin = false,
-) {
-  localStorage.setItem(key, JSON.stringify({ id, preferences, builtin }));
-}
-export function recall() {
-  return access<Saved | null>("readonly", (store, finish) => {
-    const info = store.get("info");
-    info.onsuccess = () => {
-      if (!info.result) return finish(null);
+
+// Move the single-model record atomically. Subsequent listings read metadata only.
+export function library() {
+  if (disk) return rpc<LibraryItem[]>({ op: "list", bucket: "models" });
+  return access<LibraryItem[]>("readwrite", (store, finish) => {
+    function list() {
+      const req = store.getAll(IDBKeyRange.bound("info:", "info;"));
+      req.onsuccess = () =>
+        finish(req.result.map(({ id, name }) => ({ id, name })));
+    }
+    const old = store.get("info");
+    old.onsuccess = () => {
+      if (!old.result) return list();
       const files = store.get("model");
       files.onsuccess = () => {
+        if (!files.result) return store.transaction.abort();
+        const { id } = old.result;
         const display = readDisplay();
-        const { id, preferences } = info.result;
-        finish({
-          id,
-          model: files.result,
-          preferences: restorePreferences(
-            display?.id === id ? display.preferences : preferences,
-          ),
-        });
+        const preferences =
+          display?.id === id ? display.preferences : old.result.preferences;
+        store.put({ id, name: files.result.name, preferences }, infoKey(id));
+        store.put(files.result, fileKey(id));
+        store.delete("info");
+        store.delete("model");
+        list();
       };
     };
   });
 }
-export function remember(model: LocalModel, preferences: Preferences) {
+
+export async function recall(items: LibraryItem[], selected?: string) {
+  const display = readDisplay();
+  const id =
+    selected ??
+    items.find((item) => item.id === display?.id)?.id ??
+    items[0]?.id;
+  if (!id) return null;
+  const stored = disk ? await readItem<Saved>("models", id) : undefined;
+  if (disk && !stored) throw Error("Model unavailable");
+  const record = stored
+    ? { info: stored, model: stored.model }
+    : await access<{ info: Info; model: LocalModel }>(
+        "readonly",
+        (store, finish) => {
+          const info = store.get(infoKey(id));
+          const files = store.get(fileKey(id));
+          files.onsuccess = () =>
+            finish({ info: info.result, model: files.result });
+        },
+      );
+  if (!record.info || !record.model) throw new Error("Model unavailable");
+  let prefs = record.info.preferences;
+  try {
+    prefs =
+      display?.id === id
+        ? display.preferences
+        : (JSON.parse(localStorage.getItem(key + ":" + id) ?? "null") ?? prefs);
+  } catch {
+    /* Fall back to the saved defaults. */
+  }
+  return { id, model: record.model, preferences: restorePreferences(prefs) };
+}
+
+export function remember(
+  model: LocalModel,
+  preferences: Preferences,
+  name: string,
+) {
   const id = crypto.randomUUID();
+  if (disk)
+    return writeItems("models", [[id, { id, model, preferences, name }]]).then(
+      () => ({ model, preferences, id }),
+    );
   return access<Saved>("readwrite", (store, finish) => {
-    store.put(model, "model");
-    store.put({ preferences, id }, "info");
+    store.add(model, fileKey(id));
+    store.add({ preferences, id, name }, infoKey(id));
     finish({ model, preferences, id });
   });
 }
-export async function forgetModel(id: string) {
-  await access<void>("readwrite", (store) => {
-    const info = store.get("info");
-    info.onsuccess = () => {
-      // An older tab must never replace or erase a newly selected model.
-      if (info.result?.id !== id) {
-        store.transaction.abort();
-        return;
-      }
-      store.clear();
+
+export function renameModel(id: string, name: string) {
+  if (disk)
+    return rpc<void>({
+      op: "patch",
+      bucket: "models",
+      ids: [id],
+      patch: { name },
+    });
+  return access<void>("readwrite", (store) => {
+    const req = store.get(infoKey(id));
+    req.onsuccess = () => {
+      if (!req.result) return store.transaction.abort();
+      store.put({ ...req.result, name }, infoKey(id));
     };
   });
-  if (readDisplay()?.id === id) localStorage.removeItem(key);
+}
+
+export async function forgetModel(id: string) {
+  if (disk)
+    await rpc({ op: "patch", bucket: "models", ids: [id], patch: null });
+  else
+    await access<void>("readwrite", (store) => {
+      store.delete(infoKey(id));
+      store.delete(fileKey(id));
+    });
+  try {
+    localStorage.removeItem(key + ":" + id);
+    if (readDisplay()?.id === id) localStorage.removeItem(key);
+  } catch {
+    /* Deleted models are never restored from preferences alone. */
+  }
 }

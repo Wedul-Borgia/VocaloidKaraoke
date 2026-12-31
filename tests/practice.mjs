@@ -10,6 +10,7 @@ try {
   const click = (name) => button(name).click();
   const audio = p.locator("audio");
   const position = () => audio.evaluate((a) => a.currentTime);
+  await p.route("**/api/storage",r=>r.fulfill({json:{active:false}}));
   await p.goto("http://127.0.0.1:5173/");
   await click("开始练习");
   await button("播放").waitFor();

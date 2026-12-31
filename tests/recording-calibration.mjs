@@ -7,7 +7,7 @@ try {
   const p = await browser.newPage({ viewport: { width: 1366, height: 860 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message)).on("request", (r) => {
-    if (r.method() === "POST" && r.url().includes("/api/"))
+    if (r.method() === "POST" && r.url().includes("/api/") && !(new URL(r.url()).pathname === "/api/storage" && r.postData() === '{"op":"status"}'))
       errors.push("unexpected upload");
   });
   p.setDefaultTimeout(17000);

@@ -195,6 +195,8 @@ export function WordDetail({
         <div className="wordStepper">
           <button
             aria-label="上一个词"
+            title="上一个词 (↑)"
+            aria-keyshortcuts="ArrowUp"
             disabled={!position}
             onClick={() => move(-1)}
           >
@@ -205,6 +207,8 @@ export function WordDetail({
           </span>
           <button
             aria-label="下一个词"
+            title="下一个词 (↓)"
+            aria-keyshortcuts="ArrowDown"
             disabled={position + 1 === total}
             onClick={() => move(1)}
           >

@@ -1,3 +1,5 @@
+import {blank,normalizeAnswer} from "../../domain/japanese";
+import {ListeningAnswer} from "./ListeningAnswer";
 import { RoundFeedback } from "../companion/Feedback";
 import { useState, useRef } from "react";
 import {
@@ -74,6 +76,8 @@ export function TrainingSetup({
   // interleaves ratings from multiple versions.
   const byVersion = new Map<string, LineRef[]>();
   for (const row of candidates) {
+    if (style === "fill" && !blank(row.l.jp)) continue;
+    if (style === "dictation" && !normalizeAnswer(row.l.jp)) continue;
     if (!trainingWindow(row.v, row.l, duration, 0)) continue;
     if (!byVersion.has(row.v.key)) byVersion.set(row.v.key, []);
     byVersion.get(row.v.key)!.push(row);
@@ -109,6 +113,8 @@ export function TrainingSetup({
             echo: "听完一句，原声暂停。按当前倍速留出同样长的时间给你唱。",
             fade: "每句五遍，从完整提示逐步过渡到脱稿。按住 H 可看原文。",
             mask: "隐藏部分词语，保留上下文。按住 H 可看原文。",
+            dictation: "听完后写下整句，按 Enter 核对。听写结果与演唱自评分开记录。",
+            fill: "听歌补全一个空缺词。按住 H 可查看原文，每句只统计首次核对。",
             blind: "只看起唱倒计时和本句进度。按住 H 可看原文。",
           }[style]
         }
@@ -336,7 +342,10 @@ export function TrainingPanel({
   const [saving, setSaving] = useState(false),
     [failed, setFailed] = useState(false);
   const busy = useRef(false);
+  const writing = round.style === "dictation" || round.style === "fill";
+  const [firstCheck, setFirstCheck] = useState<boolean>();
   const index = round.answers.length;
+  const checks = [...(round.checks ?? []), firstCheck ?? null];
   const total = round.items.length;
   const done = index === total || round.finished;
   async function answer(grade: string) {
@@ -358,19 +367,23 @@ export function TrainingPanel({
         setSaving(false);
       }
     }
-    update({ ...round, answers: [...round.answers, grade] });
+    update({ ...round, checks: writing ? checks : undefined, answers: [...round.answers, grade] });
   }
   if (done) {
-    const { smooth, improved, retry, rated } = trainingSummary(round);
+    const { smooth, improved, retry: singingRetry, rated } = trainingSummary(round);
+    const retry = writing ? round.items.flatMap((item,i) =>
+      round.checks?.[i] === true ? [] : [{...item, before:round.answers[i] || item.before}]
+    ) : singingRetry;
     return (
       <section className="trainingPanel trainingResult">
         <Check />
         <h3>{index === total ? "本轮练习完成" : "本轮已结束"}</h3>
         <p>
-          已评 {rated} / {total} 句 · 已唱顺 {smooth} 句 · 待练 {retry.length}{" "}
+          已评 {rated} / {total} 句 · 已唱顺 {smooth} 句 · {writing ? "待核对或订正" : "待练"} {retry.length}{" "}
           句
         </p>
-        {rated > 0 && (
+        {writing && <p>{round.checks?.some(x=>x!=null) ? "首次核对正确 "+round.checks.filter(Boolean).length+" / "+round.checks.filter(x=>x!=null).length+" 句" : "本轮尚未核对答案"}</p>}
+        {rated > 0 && !writing && (
           <RoundFeedback>
             {retry.length
               ? "下一轮先听一句，再跟唱一句。卡住时可以进入精读拆开听。"
@@ -395,7 +408,7 @@ export function TrainingPanel({
           <button
             className="primary"
             onClick={() =>
-              update({ ...round, answers: [], items: retry, finished: false })
+              update({ ...round, answers: [], checks: [], items: retry, finished: false })
             }
           >
             <RotateCcw />
@@ -445,6 +458,7 @@ export function TrainingPanel({
           </>
         )}
       </div>
+      {writing && line && <ListeningAnswer line={line} fill={round.style==="fill"} onFirst={setFirstCheck}/>}
       <div className="trainingControls">
         <button
           className="primary"
@@ -459,7 +473,7 @@ export function TrainingPanel({
           ) : (
             <>
               <Play />
-              练唱本句
+              {writing ? "重听本句" : "练唱本句"}
             </>
           )}
         </button>
@@ -500,13 +514,13 @@ export function TrainingPanel({
             disabled={saving}
             onClick={() => {
               stop();
-              update({ ...round, finished: true });
+              update({ ...round, checks: writing ? checks : undefined, finished: true });
             }}
           >
             结束本轮
           </button>
           <button className="link" disabled={saving} onClick={() => answer("")}>
-            跳过本句
+            {writing && firstCheck !== undefined ? "下一题（不自评）" : "跳过本句"}
             <SkipForward />
           </button>
         </div>

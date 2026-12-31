@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { useVoice } from "./useVoice";
 import {
   createContext,
   useCallback,
@@ -18,6 +20,7 @@ import "./companion.css";
 import "./stage.css";
 
 type Performance = {
+  target?: HTMLElement;
   frame: (now: number) => VocalFrame;
   toggle?: () => void;
   feedback?: Feedback;
@@ -25,6 +28,9 @@ type Performance = {
 type Stage = Performance | "hidden" | null;
 const Layer = createContext<{
   size: number;
+  play: (value: string) => void;
+  voice: ReturnType<typeof useVoice>;
+  motionError: boolean;
   trigger: (action: Reaction) => void;
   setStage: (stage: Stage) => void;
 } | null>(null);
@@ -53,7 +59,42 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
   const active = wide && model && !hidden;
   const [stage, setStage] = useState<Stage>(null);
   const singing = stage === "hidden" ? null : stage;
+  // Keep the portal container stable so fullscreen changes preserve WebGL and textures.
+  const [host] = useState(() => typeof document === "undefined" ? null : document.createElement("div"));
+  const target = singing?.target;
+  useLayoutEffect(() => {
+    if (!host || !active) return;
+    host.className = "partnerHost";
+    (target ?? document.body).append(host);
+    return () => host.remove();
+  }, [host, target, active]);
   const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--partner-height", "min(" + prefs.height + "dvh, 100vw)");
+    return () => { root.style.removeProperty("--partner-height"); };
+  }, [prefs.height]);
+  const actor = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = actor.current;
+    if (!element) return;
+    function zoom(event: WheelEvent) {
+      if (event.ctrlKey || !event.deltaY) return;
+      event.preventDefault();
+      preferences({ height: Math.max(20, Math.min(80, prefs.height - Math.sign(event.deltaY) * 5)) });
+    }
+    element.addEventListener("wheel", zoom, { passive: false });
+    return () => element.removeEventListener("wheel", zoom);
+  }, [active, prefs.height, preferences]);
+  const voice = useVoice(canvas, active && stage !== "hidden" ? model.token + limit : undefined);
+  const [motionError, setMotionError] = useState(false);
+  useLayoutEffect(() => {
+    const node = canvas.current;
+    setMotionError(false);
+    const report = () => setMotionError(true);
+    node?.addEventListener("motion-error", report);
+    return () => node?.removeEventListener("motion-error", report);
+  }, [active, limit]);
   const [size, setSize] = useState(0);
   const drag = useCompanionDrag(prefs.dock, prefs.position, (position) =>
     preferences({ position, dock: null }),
@@ -76,7 +117,15 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
     },
     [available, size],
   );
-  const context = useMemo(() => ({ size, trigger, setStage }), [size, trigger]);
+  const play = useCallback((value: string) => {
+    setMotionError(false);
+    if (value.startsWith("motion:")) {
+      canvas.current?.dispatchEvent(new CustomEvent("local-motion", {detail: Number(value.slice(7))}));
+    } else if (available.includes(value as Reaction)) trigger(value as Reaction);
+  }, [available, trigger]);
+  const canClick = available.length > 0 || !!prefs.clickAction;
+  const context = useMemo(() => ({ size, trigger, setStage, play, voice, motionError }),
+    [size, trigger, play, voice.status, voice.toggle, motionError]);
 
   useAvatar(
     canvas,
@@ -88,13 +137,13 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
   );
   const feedback = singing?.feedback;
   useLayoutEffect(() => {
-    if (feedback?.celebrate) trigger("脸红");
-  }, [feedback, trigger]);
+    if (feedback?.celebrate) play(prefs.rewardAction || "脸红");
+  }, [feedback, play, prefs.rewardAction]);
 
   return (
     <Layer.Provider value={context}>
       {children}
-      {active && (
+      {active && host && createPortal(
         <div
           className={
             singing
@@ -107,25 +156,28 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
           data-moved-left={drag.position.x < 0.5}
           data-near-hint={drag.position.x > 0.42 && drag.position.x < 0.76}
           data-dragging={drag.dragging}
+          ref={actor}
           style={drag.style}
         >
           <canvas
             ref={canvas}
+            style={size ? {opacity: prefs.opacity / 100} : undefined}
             key={model.token + limit}
             data-watermark={marked}
             data-ready={!!size}
+            data-rhythm={prefs.rhythm}
             data-mini={mini}
             aria-label={singing ? "Live2D 伴唱" : "Live2D 练歌伴侣"}
             {...(singing
               ? { role: "img" }
               : {
                   ...drag.handlers,
-                  role: available.length ? "button" : undefined,
-                  tabIndex: available.length ? 0 : undefined,
-                  title: available.length
+                  role: canClick ? "button" : undefined,
+                  tabIndex: canClick ? 0 : undefined,
+                  title: canClick
                     ? "拖动调整位置，点击切换动作"
                     : "拖动调整位置",
-                  onClick: () => trigger(available[index.current]),
+                  onClick: () => play(prefs.clickAction || available[index.current] || ""),
                   onKeyDown: (e: React.KeyboardEvent<HTMLCanvasElement>) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -134,6 +186,9 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
                   },
                 })}
           />
+          {voice.status === "on" && (
+            <button className="voiceStop" onClick={voice.toggle} title="停止麦克风口型">麦克风开启 · 停止</button>
+          )}
           {!size && <span role="status">正在加载伴侣…</span>}
           {singing && !!size && (
             <button
@@ -155,7 +210,7 @@ export function CompanionProvider({ children }: { children: ReactNode }) {
               side={drag.position.x < 0.5 ? "left" : "right"}
             />
           )}
-        </div>
+        </div>, host
       )}
     </Layer.Provider>
   );

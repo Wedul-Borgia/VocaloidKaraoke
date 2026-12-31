@@ -9,6 +9,7 @@ try {
   p.setDefaultTimeout(8000);
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();
+  await p.route("**/api/storage",r=>r.fulfill({json:{active:false}}));
   await p.goto("http://127.0.0.1:5173/");
   await click("开始练习");
   for (const mode of ["练歌模式", "学习模式", "编辑模式"]) {

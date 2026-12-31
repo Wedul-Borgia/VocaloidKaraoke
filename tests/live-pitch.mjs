@@ -9,7 +9,7 @@ try {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("request", (r) => {
-    if (r.method() === "POST" && r.url().includes("/api/"))
+    if (r.method() === "POST" && r.url().includes("/api/") && !(new URL(r.url()).pathname === "/api/storage" && r.postData() === '{"op":"status"}'))
       errors.push("unexpected upload");
   });
   await p.addInitScript(() => {
@@ -85,6 +85,7 @@ try {
   await button("停止录音").waitFor();
   await panel.locator("strong").waitFor();
   assert.match(await panel.locator("strong").innerText(), /A4\s*4[2345]\d Hz/);
+  await panel.locator(".liveTuner i").waitFor();
   await p.waitForFunction(() =>
     document
       .querySelector(".livePitchPlot path")

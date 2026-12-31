@@ -2,12 +2,7 @@ import { AudioLines } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { liveSeconds } from "./livePitch";
 
-const notes = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-const semitone = (hz: number) => 69 + 12 * Math.log2(hz / 440);
-function note(pitch: number) {
-  const key = Math.round(pitch);
-  return notes[key % 12] + (Math.floor(key / 12) - 1);
-}
+import { note, semitone, nearestCents } from "../../domain/pitch";
 
 export function LivePitch({ hz }: { hz?: Float32Array | null }) {
   const panel = useRef<HTMLElement>(null);
@@ -55,6 +50,12 @@ export function LivePitch({ hz }: { hz?: Float32Array | null }) {
             {hz === null ? "仅录音" : hz ? "暂无稳定音高" : "等待开唱"}
           </small>
         )}
+      </div>
+      <div className="liveTuner" aria-label="与最近音名的距离">
+        <span>−50</span>
+        <div>{!!current && <i style={{left: nearestCents(current) + 50 + "%"}} />}</div>
+        <span>+50</span>
+        <span>{current ? (nearestCents(current) > 0 ? "+" : "") + nearestCents(current) : "—"} 音分</span>
       </div>
       <div className="livePitchPlot" aria-hidden="true">
         {[mid + span, mid, mid - span].map((key) => (

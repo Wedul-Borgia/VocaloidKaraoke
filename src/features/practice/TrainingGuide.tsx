@@ -1,3 +1,4 @@
+import {blank} from "../../domain/japanese";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Eye, AudioLines } from "lucide-react";
 import type { Line } from "../../domain/types";
@@ -68,13 +69,13 @@ export function useTrainingGuide(
     if (!hint.masked) return line;
     return {
       ...line,
-      jp: maskKeywords(line.jp),
+      jp: round?.style === "fill" ? blank(line.jp)?.prompt ?? "" : maskKeywords(line.jp),
       kana: "",
       ruby: undefined,
       zh: "",
       analysis: undefined,
     };
-  }, [active, line, hint.hidden, hint.masked, peek]);
+  }, [active, line, hint.hidden, hint.masked, peek, round?.style]);
   if (!active) return;
   const pos = (echo ?? position) + offset;
   const left = line.a - pos;
@@ -201,7 +202,7 @@ export function GuideText({
         ) : (
           <span className="blindCue" lang="zh">
             <AudioLines />
-            凭记忆唱
+            {g.label==="听写整句" ? "听写整句" : "凭记忆唱"}
           </span>
         )}
       </div>

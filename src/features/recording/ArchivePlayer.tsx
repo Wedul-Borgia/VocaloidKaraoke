@@ -1,3 +1,4 @@
+import { vocalProfile, pitchStats } from "../../domain/pitch";
 import { useEffect, useRef, useState } from "react";
 import { ChartNoAxesCombined, AudioLines } from "lucide-react";
 import { clock } from "../../domain/model";
@@ -166,6 +167,8 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
   const [file, setFile] = useState<File>();
   const [progress, setProgress] = useState("");
   const [error, report] = useState("");
+  const standalone = source === "range-only";
+  const [ranges, setRanges] = useState<{id:string; profile:ReturnType<typeof vocalProfile>; steady:number}[]>();
   const [out, setOut] = useState<{
     ids: string[];
     overlap: number;
@@ -181,6 +184,7 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
   function clear() {
     session.current?.abort();
     setOut(undefined);
+    setRanges(undefined);
     setProgress("");
     report("");
   }
@@ -193,12 +197,12 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
     const { a, b } = current.range;
     try {
       setProgress("正在读取参考人声…");
-      const guide = ref ? await getVoice(ref) : await decode(file!);
+      const guide = standalone ? undefined : ref ? await getVoice(ref) : await decode(file!);
       signal.throwIfAborted();
       const offset = ref ? 0 : a;
-      if (!ref && guide.duration * 1000 + 1 < b)
+      if (guide && !ref && guide.duration * 1000 + 1 < b)
         throw Error("参考音频没有覆盖整段，请选择与视频时间一致的整曲清唱。");
-      const baseline = await analyzePitch(guide, offset, b - a, signal);
+      const baseline = guide && await analyzePitch(guide, offset, b - a, signal);
       const tracks = [];
       for (const t of history) {
         signal.throwIfAborted();
@@ -210,6 +214,12 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
         tracks.push(await analyzePitch(buffer, 0, b - a, signal));
       }
       signal.throwIfAborted();
+      if (!baseline) {
+        setRanges(tracks.map((track,i) => ({
+          id: history[i].id, profile: vocalProfile(track), steady: pitchStats(track).longest,
+        })));
+        return;
+      }
       const result = pitchHistory(tracks, baseline);
       if (result.errors)
         setOut({
@@ -259,6 +269,7 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
               }}
             >
               <option value="">本地整曲清唱</option>
+              <option value="range-only">无参考 · 音域与平稳段</option>
               {group.length >= 3 &&
                 group.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -267,7 +278,7 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
                 ))}
             </select>
           </label>
-          {!ref && (
+          {!ref && !standalone && (
             <input
               aria-label="选择成长参考音频"
               type="file"
@@ -278,22 +289,36 @@ export function Growth({ current, all }: { current: Take; all: Take[] }) {
               }}
             />
           )}
-          <small>
+          {standalone ? <small>按时间查看最近 {history.length} 次同段录音。各次独立统计，不评判音准。</small> : <small>
             用同一份参考对照最近 {history.length}{" "}
             次同段录音。只比较每次都清晰的部分。
             {ref
               ? "与历史录音更接近，并不代表唱得更准。"
               : "请选择同调、与视频时间对齐的清唱，仅本次使用。"}
-          </small>
+          </small>}
           <button
             className="archiveAnalyze"
-            disabled={!ref && !file}
+            disabled={!standalone && !ref && !file}
             onClick={progress ? clear : analyze}
           >
-            {progress ? "取消分析" : out ? "重新分析" : "分析同段变化"}
+            {progress ? "取消分析" : out || ranges ? "重新分析" : "分析同段变化"}
           </button>
           {progress && <small role="status">{progress}</small>}
           {error && <small role="alert">{error}</small>}
+          {ranges && <section className="rangeHistory" aria-label="同段音域变化">
+            <strong>常用音域与最长平稳段</strong>
+            {ranges.map(({id,profile,steady}) => {
+              const take = group.find(t => t.id === id)!;
+              return <div key={id} title={stampTake(take)}>
+                <time>{archiveDay(take.created).slice(5)} {new Date(take.created).toLocaleTimeString("zh-CN",{hour12:false})}</time>
+                {profile ? <>
+                  <span>{profile.low.label}–{profile.high.label}</span>
+                  <b>{(steady/1000).toFixed(2)} 秒</b>
+                </> : <small>清晰人声不足 0.4 秒</small>}
+              </div>;
+            })}
+            <small>音域取高可信帧的中间 90%。平稳段指连续可辨音高跨度不超过 70 音分的最长时段。唱法和停顿也会影响结果。</small>
+          </section>}
           {out && (
             <div className="archiveChart" ref={chart}>
               <strong>

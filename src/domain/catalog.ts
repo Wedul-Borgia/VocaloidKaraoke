@@ -23,8 +23,14 @@ export function practiceSummary(v: Version) {
 }
 export type Summary = ReturnType<typeof practiceSummary>;
 
+const titleOrder = new Intl.Collator("ja", { numeric: true });
 function normalize(text: string) {
-  return text.normalize("NFKC").toLowerCase();
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[ァ-ヶヽヾ]/g, (c) =>
+      String.fromCharCode(c.charCodeAt(0) - 0x60),
+    );
 }
 export function catalog(songs: Song[]) {
   return songs.map((s) => ({
@@ -37,7 +43,11 @@ export function catalog(songs: Song[]) {
           [
             v.label,
             source(v.key),
-            v.key !== "demo" && !v.key.startsWith("yt:") ? "B站 bilibili" : "",
+            v.key !== "demo" &&
+            !v.key.startsWith("local:") &&
+            !v.key.startsWith("yt:")
+              ? "B站 bilibili"
+              : "",
           ].join(" "),
         ),
       }))
@@ -53,7 +63,7 @@ export function findSongs(
   collection: Collection,
   order: string,
 ) {
-  const terms = normalize(query).trim().split(/\s+/);
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
   const results: SongChoice[] = [];
   const counts = { 全部歌曲: 0, 待复习: 0, 缺歌词: 0, 多版本: 0 };
   for (const { s, keywords, versions } of entries) {
@@ -62,7 +72,9 @@ export function findSongs(
       !(filter === "会唱" ? states.indexOf(s.state) > 1 : s.state === filter)
     )
       continue;
-    const extra = terms.filter((t) => !keywords.includes(t));
+    const extra = terms.length
+      ? terms.filter((t) => !keywords.includes(t))
+      : terms;
     const matches = extra.length
       ? versions.filter((item) => extra.every((t) => item.keywords.includes(t)))
       : versions;
@@ -78,9 +90,7 @@ export function findSongs(
     if (selected) results.push({ s, selected });
   }
   if (order === "歌名排序")
-    results.sort((a, b) =>
-      a.s.name.localeCompare(b.s.name, "ja", { numeric: true }),
-    );
+    results.sort((a, b) => titleOrder.compare(a.s.name, b.s.name));
   return { results, counts };
 }
 

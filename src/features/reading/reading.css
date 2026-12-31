@@ -50,6 +50,32 @@
 .readingMatches rt {
   color: var(--mint);
 }
+.readingMatches .exampleRow {
+  margin-top: var(--space-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface);
+  overflow:hidden;
+}
+.readingMatches .exampleRow button {
+  margin:0;
+  border:0;
+  border-radius:0;
+  padding:10px 12px;
+  overflow-wrap:anywhere;
+}
+.readingMatches .exampleRow .examplePlay {
+  display:flex;
+  min-height:44px;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  background:var(--accent-soft);
+  color:var(--mint);
+}
+.examplePlay svg {width:16px;height:16px;}
+.readingMatches .examplePlay[data-playing=true]{color:var(--foreground);background:var(--control-hover);}
+.readingMatches [role=alert]{display:block;color:var(--warning);margin-top:8px;}
 .analysisDialog {
   width: min(660px, 95vw);
   padding: 20px;

@@ -1,8 +1,15 @@
 import type { useReadingLayout } from "../settings/reading-layout";
 import { useConfirm } from "@/components/ui/confirm";
-import { useEffect, useState, useRef, type ComponentProps } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useRef,
+  type ComponentProps,
+} from "react";
 import { WordDetail } from "./WordDetail";
-import { Search, Bookmark, ChevronDown } from "lucide-react";
+import { Search, Bookmark, ChevronDown, Square, Volume2 } from "lucide-react";
+import { useExampleAudio } from "./useExampleAudio";
 import {
   clock,
   type Line,
@@ -38,48 +45,124 @@ function Examples({
   songId,
   enter,
   word,
-}: Pick<ReadingProps, "songs" | "songId" | "enter"> & { word: Token }) {
+  audio,
+}: Pick<ReadingProps, "songs" | "songId" | "enter"> & {
+  word: Token;
+  audio: ReturnType<typeof useExampleAudio>;
+}) {
   const [search, start] = useState(false);
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  const [failed, setFailed] = useState(false);
   const [results, set] = useState<Awaited<ReturnType<typeof examples>>>();
   useEffect(() => {
     if (!search || results) return;
     const controller = new AbortController();
     const signal = controller.signal;
-    examples(songs, songId, word, readTokens, signal).then((items) => {
-      if (!signal.aborted) set(items);
-    });
+    setFailed(false);
+    examples(songs, songId, word, readTokens, signal)
+      .then((items) => {
+        if (!signal.aborted)
+          set(
+            items.sort(
+              (a, b) =>
+                Number(b.version.key.startsWith("local:")) -
+                Number(a.version.key.startsWith("local:")),
+            ),
+          );
+      })
+      .catch(() => {
+        if (!signal.aborted) setFailed(true);
+      });
     return () => controller.abort();
     // Snapshot the library on request. Playback updates song positions continuously.
   }, [search]);
+  useLayoutEffect(() => {
+    const button = toggleButton.current;
+    const body = button?.closest<HTMLElement>(".termBody");
+    const first =
+      button?.parentElement?.querySelector<HTMLElement>(".exampleRow");
+    if (!search || !button || !body || !first) return;
+    const box = body.getBoundingClientRect();
+    const top = button.getBoundingClientRect().top;
+    if (top < box.top - 1 || top >= box.bottom) return;
+    const overflow = first.getBoundingClientRect().bottom - box.bottom;
+    if (overflow > 0)
+      body.scrollTop += Math.min(overflow + 10, Math.max(0, top - box.top - 8));
+  }, [search, results]);
   return (
     <>
       {" "}
-      <button aria-expanded={search} onClick={() => start(!search)}>
+      <button
+        ref={toggleButton}
+        aria-expanded={search}
+        onClick={() => {
+          audio.stop();
+          start(!search);
+        }}
+      >
         <Search size={14} />
         {search ? "收起例句" : "曲库例句"}
       </button>{" "}
       {search && (
         <div className="readingMatches">
           <small role="status">
-            {!results
-              ? "正在查找其他歌曲…"
-              : results.length
-                ? "其他歌曲中的「" + describe(word).base + "」 · 最多 6 句"
-                : "其他歌曲中暂无同原形、同词性的例句。"}
+            {failed
+              ? "查找失败，请收起后重试。"
+              : !results
+                ? "正在查找其他歌曲…"
+                : results.length
+                  ? "其他歌曲中的「" +
+                    describe(word).base +
+                    "」 · " +
+                    results.length +
+                    " 句"
+                  : "其他歌曲中暂无同原形、同词性的例句。"}
           </small>
           {results?.map(({ song, version, line, match }) => (
-            <button key={line.jp} onClick={() => enter(version, line)}>
-              <small>
-                {song.name} · {clock(line.a)} ↗
-              </small>
-              <span lang="ja">
-                <Furigana text={line.jp} manual={line.kana} ruby={line.ruby} />
-              </span>
-              <small>
-                <b>{match}</b> {line.zh}
-              </small>
-            </button>
+            <div key={line.jp} className="exampleRow">
+              <button
+                className="exampleOpen"
+                onClick={() => {
+                  audio.stop();
+                  enter(version, line);
+                }}
+              >
+                <small>
+                  {song.name} · {clock(line.a)} ↗
+                </small>
+                <span lang="ja">
+                  <Furigana
+                    text={line.jp}
+                    manual={line.kana}
+                    ruby={line.ruby}
+                  />
+                </span>
+                <small>
+                  <b>{match}</b> {line.zh}
+                </small>
+              </button>
+              {version.key.startsWith("local:") && (
+                <button
+                  className="examplePlay"
+                  data-playing={audio.active === line}
+                  onClick={() => audio.toggle(version, line)}
+                >
+                  {audio.active === line ? (
+                    <>
+                      <Square />
+                      {audio.loading ? "取消加载" : "停止例句"}
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 />
+                      试听例句
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           ))}
+          {audio.error && <small role="alert">{audio.error}</small>}
         </div>
       )}{" "}
     </>
@@ -117,10 +200,12 @@ export function WordCard({
 }) {
   const [error, warn] = useState("");
   const duration = props.duration;
+  const exampleAudio = useExampleAudio(pause);
   const row = useWordClip(line, tokens, token, duration, lead);
   const attempted = useRef<number | null>(null);
   const series = typeof preview === "object" ? preview : null;
   function play(kind: ListenKind = "word") {
+    exampleAudio.stop();
     if (
       (kind === "repeat" && series) ||
       (kind === "line" && preview === "line")
@@ -177,7 +262,7 @@ export function WordCard({
             <small key={t}>{t}</small>
           ))}
           <div className="readActions dictionaryLinks">
-            <Examples {...props} word={token} />
+            <Examples {...props} word={token} audio={exampleAudio} />
           </div>
           <div className="sampleTiming">
             <small role="status">
@@ -192,7 +277,11 @@ export function WordCard({
             </small>
             <WordRangeEditor
               key={lead}
-              {...{ line, tokens, lead, duration, row, pause }}
+              {...{ line, tokens, lead, duration, row }}
+              pause={() => {
+                exampleAudio.stop();
+                pause();
+              }}
               listen={props.listen}
               save={(l) => {
                 warn("");

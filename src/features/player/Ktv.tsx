@@ -27,7 +27,8 @@ import {
 import "./ktv.css";
 
 const palette = ["#ff799c", "#39e5cf", "#ffcf63", "#b59aff"];
-const defaults = { size: 100, outline: 2, color: palette[0], overlay: true };
+const fonts = ["inherit", '"Yu Mincho", "Songti SC", serif', '"Yu Gothic", "Microsoft YaHei", sans-serif'];
+const defaults = { partner: false, font: 0, lift: 0, cue: 5, hide: 3, size: 100, outline: 2, color: palette[0], overlay: true };
 const prefKey = "uta.ktv.v1";
 function preferences() {
   try {
@@ -43,7 +44,13 @@ function preferences() {
       palette.includes(p.color) &&
       typeof p.overlay === "boolean"
     )
-      return { ...defaults, ...p } as typeof defaults;
+      return { ...defaults, ...p,
+        partner: p.partner === true,
+        font: [0,1,2].includes(p.font) ? p.font : 0,
+        lift: [0,5,10,15,20].includes(p.lift) ? p.lift : 0,
+        cue: [0,3,5,10].includes(p.cue) ? p.cue : 5,
+        hide: [0,3,5,8].includes(p.hide) ? p.hide : 3,
+      } as typeof defaults;
   } catch {}
   return defaults;
 }
@@ -63,14 +70,14 @@ export function useKtv(
   function wake() {
     clearTimeout(timer.current);
     setIdle(false);
-    if (playing && !settings)
-      timer.current = setTimeout(() => setIdle(true), 3000);
+    if (playing && !settings && prefs.hide)
+      timer.current = setTimeout(() => setIdle(true), prefs.hide * 1000);
   }
   useEffect(() => {
     if (!active) return;
     wake();
     return () => clearTimeout(timer.current);
-  }, [active, playing, settings]);
+  }, [active, playing, settings, prefs.hide]);
   useEffect(() => {
     if (!active) return;
     const el = stage.current!;
@@ -85,6 +92,7 @@ export function useKtv(
       for (const sibling of node.parentElement?.children ?? []) {
         if (
           sibling !== node &&
+          !sibling.classList.contains("partnerHost") &&
           sibling instanceof HTMLElement &&
           !sibling.inert
         ) {
@@ -162,6 +170,7 @@ export function useKtv(
 }
 
 export function KtvHeader({
+  partnerAvailable,
   mode,
   lineNumber,
   count,
@@ -171,6 +180,7 @@ export function KtvHeader({
   toggleKana,
   toggleZh,
 }: {
+  partnerAvailable: boolean;
   mode: ReturnType<typeof useKtv>;
   lineNumber: number;
   count: number;
@@ -256,6 +266,16 @@ export function KtvHeader({
               </button>
             ))}
           </div>
+          <label>字体
+            <select value={prefs.font} onChange={e => update({font: +e.target.value})}>
+              {["默认", "明朝体", "黑体"].map((name,i) => <option key={name} value={i}>{name}</option>)}
+            </select>
+          </label>
+          {prefs.overlay && <label>歌词上移
+            <input type="range" min={0} max={20} step={5} value={prefs.lift}
+              onChange={e => update({lift: +e.target.value})} />
+            {prefs.lift}%
+          </label>}
           <label>
             字号
             <input
@@ -291,6 +311,22 @@ export function KtvHeader({
               />
             ))}
           </div>
+          <strong>播放与伴唱</strong>
+          <label>起唱倒计时
+            <select value={prefs.cue} onChange={e => update({cue: +e.target.value})}>
+              {[0,3,5,10].map(n => <option key={n} value={n}>{n ? n+" 秒" : "关闭"}</option>)}
+            </select>
+          </label>
+          <label>控制栏隐藏
+            <select value={prefs.hide} onChange={e => update({hide: +e.target.value})}>
+              {[0,3,5,8].map(n => <option key={n} value={n}>{n ? n+" 秒后" : "始终显示"}</option>)}
+            </select>
+          </label>
+          <div className="ktvOptions">
+            <button disabled={!partnerAvailable} aria-pressed={prefs.partner && partnerAvailable}
+              onClick={() => update({partner: !prefs.partner})}>全屏显示伴侣</button>
+          </div>
+          {!partnerAvailable && <small>请在桌面练歌模式中先启用并显示伴侣。</small>}
           <small>
             空格 播放 / 暂停　← → 上一句 / 下一句
             <br />R 循环　K 假名　C 中文　F 全屏　Esc 返回
@@ -308,18 +344,20 @@ export function KtvHeader({
 }
 
 export function CaptionRest({
+  cue = 5,
   remaining,
   rest,
   intro,
 }: {
+  cue?: number;
   remaining: number;
   rest: number;
   intro: boolean;
 }) {
   if (rest < 2000 || remaining <= 0) return null;
   const seconds = Math.ceil(remaining / 1000);
-  const countdown = seconds <= 5;
-  const leadIn = Math.min(5000, rest);
+  const countdown = seconds <= cue;
+  const leadIn = Math.min(cue * 1000, rest);
   return (
     <small className="ktvRest">
       {countdown ? (
@@ -477,6 +515,8 @@ export function KtvLyrics({
   const remaining = next ? next.a - pos : 0;
   const rest = next ? next.a - (current?.b || 0) : 0;
   const style = {
+    "--ktv-font": fonts[prefs.font],
+    "--lift": prefs.lift + "dvh",
     "--sung": prefs.color,
     "--outline": prefs.outline + "px",
     "--scale": prefs.size / 100,
@@ -531,6 +571,7 @@ export function KtvLyrics({
               )}
               {!row && !singing && next && (
                 <CaptionRest
+                  cue={prefs.cue}
                   remaining={remaining}
                   rest={rest}
                   intro={index < 0}

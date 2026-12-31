@@ -1,3 +1,4 @@
+import { MediaImport } from "../features/library/MediaImport";
 import { useState, useRef, useLayoutEffect, useMemo } from "react";
 import { useSelectionTrack, moveSelection } from "../components/selection";
 import { allowsInterfaceMotion, motionPreference } from "../browser/motion";
@@ -14,6 +15,7 @@ import { Plus, SearchX, BookOpen, Pencil, Play } from "lucide-react";
 import { source, states } from "../domain/model.ts";
 import { SongList, VersionProgress } from "./SongList";
 import { Modal } from "../components/Modal";
+import { ChevronLeft,ChevronRight } from "lucide-react";
 import {
   catalog,
   collections,
@@ -22,6 +24,8 @@ import {
   type Collection,
 } from "../domain/catalog";
 export function LibraryScreen({
+  catalogPage,setCatalogPage,
+  songs, update,
   library,
   inspect,
   collection,
@@ -42,6 +46,10 @@ export function LibraryScreen({
   choose,
   enter,
 }: {
+  catalogPage:number;
+  setCatalogPage:(page:number)=>void;
+  songs: Song[];
+  update: (next: Song[]) => Promise<boolean>;
   library: Song[];
   inspect: (key: string) => void;
   collection: Collection;
@@ -62,6 +70,7 @@ export function LibraryScreen({
   choose: (s: string) => void;
   enter: Enter;
 }) {
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [grid, setGrid] = useState(() => {
     try {
       return localStorage.getItem("uta:libraryView") === "grid";
@@ -133,29 +142,42 @@ export function LibraryScreen({
     };
   }, [grid]);
   const entries = useMemo(() => catalog(library), [library]);
-  const { results, counts } = findSongs(
+  const { results, counts } = useMemo(()=>findSongs(
     entries,
     query,
     filter,
     collection,
     order,
-  );
+  ),[entries,query,filter,collection,order]);
+  const pageSize=60;
+  const pages=Math.ceil(results.length/pageSize);
+  const page=Math.max(1,Math.min(pages,catalogPage));
+  const start=(page-1)*pageSize;
+  const pager=pages>1&&<div className="catalogPager">
+    <Button aria-label="上一页" disabled={page===1} onClick={()=>setCatalogPage(page-1)}><ChevronLeft/>上一页</Button>
+    <select aria-label="跳转曲库页码" value={page} onChange={e=>setCatalogPage(Number(e.target.value))}>
+      {Array.from({length:pages},(_,i)=><option key={i} value={i+1}>第 {i+1} / {pages} 页</option>)}
+    </select>
+    <Button aria-label="下一页" disabled={page===pages} onClick={()=>setCatalogPage(page+1)}>下一页<ChevronRight/></Button>
+  </div>;
   useLayoutEffect(() => {
     // When searching from the pinned toolbar, show the first new result.
     if (list.current && list.current.getBoundingClientRect().top < 0)
       window.scrollTo(0, 0);
-  }, [query, filter, order, collection]);
+  }, [query, filter, order, collection,page]);
   const [editing, setEditing] = useState<string>();
   const current = editing
     ? entries.find((item) => item.s.id === editing)
     : undefined;
   const reset = () => {
+    setCatalogPage(1);
     search("");
     choose("");
     selectCollection("全部歌曲");
   };
   return (
     <>
+      {mediaOpen && <MediaImport songs={songs} update={update} done={()=>{setMediaOpen(false);reset();}}/>}
       <PageHeading page={1}>
         <div className="libraryActions">
           {!!missing.length && (
@@ -168,6 +190,7 @@ export function LibraryScreen({
             </button>
           )}
           {actions}
+          <Button onClick={()=>setMediaOpen(true)}>本地导入</Button>
           <Button variant="primary" onClick={onAdd}>
             <Plus />
             添加歌曲
@@ -185,12 +208,12 @@ export function LibraryScreen({
             label="搜索曲库"
             placeholder="搜索歌名、别名、歌手或版本"
             value={query}
-            onChange={search}
+            onChange={value=>{setCatalogPage(1);search(value);}}
           />
           <select
             aria-label="掌握状态"
             value={filter}
-            onChange={(e) => choose(e.target.value)}
+            onChange={(e) => {setCatalogPage(1);choose(e.target.value);}}
           >
             <option value="">全部状态</option>
             {["会唱", ...states].map((x) => (
@@ -200,7 +223,7 @@ export function LibraryScreen({
           <select
             aria-label="曲库排序"
             value={order}
-            onChange={(e) => sort(e.target.value)}
+            onChange={(e) => {setCatalogPage(1);sort(e.target.value);}}
           >
             <option>最近练习</option>
             <option>歌名排序</option>
@@ -217,7 +240,7 @@ export function LibraryScreen({
             <button
               key={name}
               aria-pressed={name === collection}
-              onClick={() => selectCollection(name)}
+              onClick={() => {setCatalogPage(1);selectCollection(name);}}
             >
               {name}
               <span>{counts[name]}</span>
@@ -260,6 +283,7 @@ export function LibraryScreen({
           })}
         </div>
       </div>
+      {pager}
       <section
         ref={list}
         className={
@@ -270,7 +294,7 @@ export function LibraryScreen({
           <SongList
             inspect={inspect}
             enter={enter}
-            choices={results}
+            choices={results.slice(start,start+pageSize)}
             review={collection === "待复习"}
             manage={({ s }) => setEditing(s.id)}
           />
@@ -282,6 +306,7 @@ export function LibraryScreen({
           </EmptyState>
         )}
       </section>
+      {pager}
       {current && (
         <Modal
           title={current.s.name}
